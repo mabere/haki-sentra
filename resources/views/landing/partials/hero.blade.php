@@ -61,7 +61,7 @@
                             <div class="flex-1 flex items-center gap-2 px-3 bg-white/5 rounded-xl">
                                 <i data-lucide="search" class="w-5 h-5 text-slate-400" aria-hidden="true"></i>
                                 <input type="text" id="search-code" onkeydown="if(event.key==='Enter') checkStatus()"
-                                    placeholder="Cek No. Permohonan (Cth: EC00202512345)..."
+                                    placeholder="No. permohonan / pencatatan"
                                     class="w-full bg-transparent py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none">
                             </div>
                             <button type="button" id="btn-search-status" onclick="checkStatus()"

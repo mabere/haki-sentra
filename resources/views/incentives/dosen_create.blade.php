@@ -151,7 +151,6 @@
                         </label>
                         <input type="text" name="bank_name" required
                             value="{{ old('bank_name', $lastIncentive->bank_name ?? 'Bank Mandiri') }}"
-                            placeholder="Contoh: Bank Mandiri, BNI, BCA..."
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
 
@@ -161,7 +160,6 @@
                         </label>
                         <input type="text" name="bank_account_number" required
                             value="{{ old('bank_account_number', $lastIncentive->bank_account_number ?? '') }}"
-                            placeholder="Contoh: 1370012345678"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
                     </div>
 
@@ -188,7 +186,7 @@
                     </label>
                     <input type="file" name="statement_letter" accept=".pdf"
                         class="w-full text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
-                    <p class="text-[11px] text-slate-400 mt-1">Format PDF, maksimal ukuran 10 MB.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Maks. 10 MB.</p>
                 </div>
             </div>
 

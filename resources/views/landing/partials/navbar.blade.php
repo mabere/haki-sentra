@@ -55,45 +55,36 @@
                             class="absolute left-0 top-full pt-2 w-72 hidden group-hover:block transition-all duration-200 z-50">
                             <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-2 space-y-1">
                                 <a href="#tentang"
-                                    class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
+                                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
                                     <div
-                                        class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-blue-600 group-hover/item:text-white transition-colors">
+                                        class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover/item:bg-blue-600 group-hover/item:text-white transition-colors">
                                         <i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i>
                                     </div>
-                                    <div>
-                                        <div
-                                            class="text-sm font-bold text-slate-900 group-hover/item:text-blue-600 transition-colors">
-                                            Tentang Sentra KI</div>
-                                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Visi &amp; profil unit LPPM</p>
-                                    </div>
+                                    <div
+                                        class="text-sm font-bold text-slate-900 group-hover/item:text-blue-600 transition-colors">
+                                        Tentang Sentra KI</div>
                                 </a>
 
                                 <a href="#layanan"
-                                    class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
+                                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
                                     <div
-                                        class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-amber-600 group-hover/item:text-white transition-colors">
+                                        class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover/item:bg-amber-600 group-hover/item:text-white transition-colors">
                                         <i data-lucide="layers" class="w-4 h-4" aria-hidden="true"></i>
                                     </div>
-                                    <div>
-                                        <div
-                                            class="text-sm font-bold text-slate-900 group-hover/item:text-amber-600 transition-colors">
-                                            Katalog Layanan KI</div>
-                                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Hak Cipta, Paten &amp; Merek</p>
-                                    </div>
+                                    <div
+                                        class="text-sm font-bold text-slate-900 group-hover/item:text-amber-600 transition-colors">
+                                        Katalog Layanan KI</div>
                                 </a>
 
                                 <a href="#layanan"
-                                    class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
+                                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
                                     <div
-                                        class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-emerald-600 group-hover/item:text-white transition-colors">
+                                        class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover/item:bg-emerald-600 group-hover/item:text-white transition-colors">
                                         <i data-lucide="badge-percent" class="w-4 h-4" aria-hidden="true"></i>
                                     </div>
-                                    <div>
-                                        <div
-                                            class="text-sm font-bold text-slate-900 group-hover/item:text-emerald-600 transition-colors">
-                                            Biaya &amp; Tarif Layanan</div>
-                                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Tarif resmi DJKI</p>
-                                    </div>
+                                    <div
+                                        class="text-sm font-bold text-slate-900 group-hover/item:text-emerald-600 transition-colors">
+                                        Biaya &amp; Tarif Layanan</div>
                                 </a>
                             </div>
                         </div>
@@ -113,62 +104,48 @@
                             class="absolute left-0 top-full pt-2 w-72 hidden group-hover:block transition-all duration-200 z-50">
                             <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-2 space-y-1">
                                 <a href="#alur"
-                                    class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
+                                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
                                     <div
-                                        class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-indigo-600 group-hover/item:text-white transition-colors">
+                                        class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 group-hover/item:bg-indigo-600 group-hover/item:text-white transition-colors">
                                         <i data-lucide="git-merge" class="w-4 h-4" aria-hidden="true"></i>
                                     </div>
-                                    <div>
-                                        <div
-                                            class="text-sm font-bold text-slate-900 group-hover/item:text-indigo-600 transition-colors">
-                                            Alur &amp; SOP Layanan</div>
-                                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Tahapan hingga sertifikat</p>
-                                    </div>
+                                    <div
+                                        class="text-sm font-bold text-slate-900 group-hover/item:text-indigo-600 transition-colors">
+                                        Alur &amp; SOP Layanan</div>
                                 </a>
 
                                 <a href="#dokumen"
-                                    class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
+                                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
                                     <div
-                                        class="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-purple-600 group-hover/item:text-white transition-colors">
+                                        class="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 group-hover/item:bg-purple-600 group-hover/item:text-white transition-colors">
                                         <i data-lucide="file-down" class="w-4 h-4" aria-hidden="true"></i>
                                     </div>
-                                    <div>
-                                        <div
-                                            class="text-sm font-bold text-slate-900 group-hover/item:text-purple-600 transition-colors">
-                                            Unduh Template Berkas</div>
-                                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Formulir &amp; surat resmi</p>
-                                    </div>
+                                    <div
+                                        class="text-sm font-bold text-slate-900 group-hover/item:text-purple-600 transition-colors">
+                                        Unduh Template Berkas</div>
                                 </a>
 
                                 <a href="#faq"
-                                    class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
+                                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
                                     <div
-                                        class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-rose-600 group-hover/item:text-white transition-colors">
+                                        class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 group-hover/item:bg-rose-600 group-hover/item:text-white transition-colors">
                                         <i data-lucide="help-circle" class="w-4 h-4" aria-hidden="true"></i>
                                     </div>
-                                    <div>
-                                        <div
-                                            class="text-sm font-bold text-slate-900 group-hover/item:text-rose-600 transition-colors">
-                                            Tanya Jawab (FAQ)</div>
-                                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Pertanyaan umum HKI</p>
-                                    </div>
+                                    <div
+                                        class="text-sm font-bold text-slate-900 group-hover/item:text-rose-600 transition-colors">
+                                        Tanya Jawab (FAQ)</div>
                                 </a>
 
                                 <div class="pt-1 border-t border-slate-100">
                                     <a href="{{ route('informasi.index') }}"
-                                        class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 hover:bg-navy-900 hover:text-white transition-colors group/item">
+                                        class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 hover:bg-navy-900 hover:text-white transition-colors group/item">
                                         <div
-                                            class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-white/20 group-hover/item:text-white transition-colors">
+                                            class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 group-hover/item:bg-white/20 group-hover/item:text-white transition-colors">
                                             <i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i>
                                         </div>
-                                        <div>
-                                            <div
-                                                class="text-sm font-bold text-slate-900 group-hover/item:text-white transition-colors">
-                                                Pusat Informasi Lengkap</div>
-                                            <p
-                                                class="text-[11px] text-slate-500 group-hover/item:text-slate-300 leading-tight mt-0.5">
-                                                Semua panduan, unduhan &amp; pengumuman</p>
-                                        </div>
+                                        <div
+                                            class="text-sm font-bold text-slate-900 group-hover/item:text-white transition-colors">
+                                            Pusat Informasi Lengkap</div>
                                     </a>
                                 </div>
                             </div>

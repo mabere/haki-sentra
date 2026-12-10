@@ -16,8 +16,6 @@
                     </div>
                 </div>
                 <p class="text-sm leading-relaxed text-slate-400">
-                    Pusat Layanan {{ app_setting('sentra_hki_name', 'Hak Kekayaan Intelektual') }}
-                    {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}.
                     {{ app_setting('app_tagline', 'Melindungi karya, mewujudkan inovasi mandiri.') }}
                 </p>
                 <div class="pt-2">
@@ -65,8 +63,10 @@
                 <p class="text-sm leading-relaxed text-slate-400">
                     {{ app_setting('lppm_building', 'Gedung LPPM Lantai 2, Kampus Universitas Panca Sakti Bekasi') }}<br>
                     {{ app_setting('institution_address', 'Jl. Raya Hankam, Pondok Melati, Kota Bekasi, Jawa Barat.') }}<br>
-                    Email: {{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}<br>
-                    Telepon / WA: {{ app_setting('institution_phone', '+62 812-3456-7890') }}
+                    Email: {{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}
+                    @if (filled(app_setting('institution_phone')))
+                        <br>Telepon / WA: {{ app_setting('institution_phone') }}
+                    @endif
                 </p>
             </div>
         </div>
@@ -75,6 +75,5 @@
             class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-col sm:flex-row items-center justify-between text-sm text-slate-500">
             <p>&copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra KI') }} &bull;
                 {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}.</p>
-            <p class="mt-2 sm:mt-0">Hak Cipta Dilindungi.</p>
         </div>
     </footer>

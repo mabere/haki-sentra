@@ -6,7 +6,6 @@
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl font-bold text-slate-900">Riwayat Log &amp; Audit Trail Verifikasi</h1>
-            <p class="text-sm text-slate-500">Catatan riwayat persetujuan, permintaan revisi, dan penolakan oleh tim verifikator LPPM.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -50,7 +49,7 @@
     <!-- Filter Pencarian Catatan -->
     <form method="GET" action="{{ route('verification.logs') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
         <div class="relative flex-1 max-w-md">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari catatan log verifikasi..."
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari catatan..."
                 class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />

@@ -18,7 +18,7 @@
     <div id="toast" role="status" aria-live="polite"
         class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-navy-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700">
         <i data-lucide="check-circle-2" class="w-5 h-5 text-gold-500" aria-hidden="true"></i>
-        <span id="toast-message" class="text-sm font-medium">Notifikasi berhasil</span>
+        <span id="toast-message" class="text-sm font-medium"></span>
     </div>
 
     <!-- JavaScript Interactivity -->
@@ -124,7 +124,7 @@
                                 <span>Permohonan Tidak Ditemukan</span>
                             </div>
                             <p class="text-sm text-slate-300">${escapeHtml(json.message || 'Data permohonan tidak ditemukan.')}</p>
-                            <p class="text-[11px] text-slate-400">Tip: Gunakan Nomor Permohonan (misal: <strong>EC00202512345</strong>), Nomor Pencatatan (misal: <strong>000789123</strong>), atau hubungi LPPM.</p>
+                            <p class="text-[11px] text-slate-400">Periksa kembali nomor permohonan atau pencatatan Anda, atau hubungi LPPM.</p>
                         </div>
                     `;
                     refreshIcons();
@@ -237,7 +237,6 @@
                             </div>
                             <div>
                                 <h3 class="font-heading font-bold text-xl text-navy-900">Formulir Pengajuan HKI</h3>
-                                <p class="text-sm text-slate-500">Silakan lengkapi data usulan awal Anda.</p>
                             </div>
                         </div>
 
@@ -257,16 +256,16 @@
                             <input type="hidden" name="_token" value="{{ csrf_token() }}">
                             <div>
                                 <label for="modal-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap &amp; Gelar</label>
-                                <input id="modal-nama" type="text" name="nama" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" placeholder="Cth: Dr. Budi Santoso, M.Kom" value="{{ auth()->check() ? auth()->user()->name : '' }}">
+                                <input id="modal-nama" type="text" name="nama" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" value="{{ auth()->check() ? auth()->user()->name : '' }}">
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label for="modal-email" class="block text-sm font-semibold text-slate-700 mb-1">Email / Kontak</label>
-                                    <input id="modal-email" type="email" name="email" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" placeholder="email@kampus.ac.id" value="{{ auth()->check() ? auth()->user()->email : '' }}">
+                                    <input id="modal-email" type="email" name="email" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" value="{{ auth()->check() ? auth()->user()->email : '' }}">
                                 </div>
                                 <div>
                                     <label for="modal-phone" class="block text-sm font-semibold text-slate-700 mb-1">No. WhatsApp</label>
-                                    <input id="modal-phone" type="tel" name="phone" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" placeholder="081234567890" value="{{ auth()->check() ? auth()->user()->phone ?? '' : '' }}">
+                                    <input id="modal-phone" type="tel" name="phone" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" value="{{ auth()->check() ? auth()->user()->phone ?? '' : '' }}">
                                 </div>
                             </div>
                             <div>
@@ -281,11 +280,11 @@
                             </div>
                             <div>
                                 <label for="modal-title" class="block text-sm font-semibold text-slate-700 mb-1">Judul Ciptaan / Inovasi</label>
-                                <input id="modal-title" type="text" name="title" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" placeholder="Tuliskan judul lengkap karya...">
+                                <input id="modal-title" type="text" name="title" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900">
                             </div>
                             <div>
                                 <label for="modal-notes" class="block text-sm font-semibold text-slate-700 mb-1">Catatan Tambahan (Opsional)</label>
-                                <textarea id="modal-notes" name="notes" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" placeholder="Deskripsi ringkas karya atau catatan untuk tim ahli LPPM..."></textarea>
+                                <textarea id="modal-notes" name="notes" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900"></textarea>
                             </div>
                             <div id="modal-submit-error" class="text-sm text-rose-600 hidden bg-rose-50 p-2.5 rounded-xl border border-rose-200"></div>
                             <button type="submit" id="btn-submit-pengajuan" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm shadow-lg hover:bg-navy-800 transition-colors mt-2 flex items-center justify-center gap-2 cursor-pointer">
@@ -301,7 +300,6 @@
                             <i data-lucide="book-open" class="w-6 h-6" aria-hidden="true"></i>
                         </div>
                         <h3 class="font-heading font-bold text-xl text-navy-900">Panduan &amp; Syarat Hak Cipta</h3>
-                        <p class="text-sm text-slate-500">Berlaku untuk buku, karya ilmiah, modul, karya seni, lagu, film, dan program komputer.</p>
                         <ul class="text-sm text-slate-600 space-y-2 list-disc pl-5">
                             <li>Scan KTP Asli Pencipta / Pemegang Hak Cipta.</li>
                             <li>Surat Pernyataan Keaslian Karya (bermaterai 10.000).</li>
@@ -321,7 +319,6 @@
                             <i data-lucide="cpu" class="w-6 h-6" aria-hidden="true"></i>
                         </div>
                         <h3 class="font-heading font-bold text-xl text-navy-900">Panduan &amp; Syarat Paten</h3>
-                        <p class="text-sm text-slate-500">Berlaku untuk invensi teknologi, alat tepat guna, formula, dan pembaharuan proses.</p>
                         <ul class="text-sm text-slate-600 space-y-2 list-disc pl-5">
                             <li>Deskripsi Invensi / Spesifikasi Teknis Paten (Latar belakang, klaim, uraian ringkas).</li>
                             <li>Gambar teknik atau skema alat/proses (format jelas).</li>
@@ -341,7 +338,6 @@
                             <i data-lucide="tag" class="w-6 h-6" aria-hidden="true"></i>
                         </div>
                         <h3 class="font-heading font-bold text-xl text-navy-900">Panduan &amp; Syarat Merek Dagang</h3>
-                        <p class="text-sm text-slate-500">Melindungi nama usaha, logo brand produk kuliner, jasa, atau karya startup.</p>
                         <ul class="text-sm text-slate-600 space-y-2 list-disc pl-5">
                             <li>Label / Etiket Logo Merek dengan resolusi tinggi (format JPG/PNG).</li>
                             <li>Kelas Merek / Klasifikasi jenis barang atau jasa yang diperdagangkan.</li>
@@ -361,7 +357,6 @@
                             <i data-lucide="layout" class="w-6 h-6" aria-hidden="true"></i>
                         </div>
                         <h3 class="font-heading font-bold text-xl text-navy-900">Panduan &amp; Syarat Desain Industri</h3>
-                        <p class="text-sm text-slate-500">Melindungi bentuk 3 dimensi, konfigurasi, estetika produk fisik.</p>
                         <ul class="text-sm text-slate-600 space-y-2 list-disc pl-5">
                             <li>Gambar atau foto produk dari berbagai sudut pandang (perspektif, tampak atas, bawah, depan, samping).</li>
                             <li>Uraian dan klaim kebaruan desain industri.</li>
@@ -383,7 +378,6 @@
                             </div>
                             <div>
                                 <h3 class="font-heading font-bold text-xl text-navy-900">Rincian Pelacakan Permohonan</h3>
-                                <p class="text-sm text-slate-500">Status resmi pendaftaran HKI di Sentra KI LPPM</p>
                             </div>
                         </div>
 

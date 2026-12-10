@@ -66,7 +66,6 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl font-bold text-slate-900">Master Data & Pengaturan Tarif LPPM</h1>
-            <p class="text-sm text-slate-500">Kelola skema insentif publikasi & KI, plafon anggaran, serta struktur fakultas dan program studi.</p>
         </div>
 
         <!-- Tab Buttons -->
@@ -99,10 +98,7 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-sm font-semibold uppercase tracking-wider text-slate-400 block">Total Skema</span>
-            <div class="flex items-center justify-between mt-1">
-                <span class="text-2xl font-extrabold text-slate-900">{{ $stats['total_schemes'] }}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] sm:text-sm font-bold bg-indigo-50 text-indigo-700">Skema</span>
-            </div>
+            <span class="text-2xl font-extrabold text-slate-900 mt-1 block">{{ $stats['total_schemes'] }}</span>
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
@@ -115,18 +111,12 @@
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-sm font-semibold uppercase tracking-wider text-slate-400 block">Total Fakultas</span>
-            <div class="flex items-center justify-between mt-1">
-                <span class="text-2xl font-extrabold text-slate-900">{{ $stats['total_faculties'] }}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] sm:text-sm font-bold bg-blue-50 text-blue-700">Fakultas</span>
-            </div>
+            <span class="text-2xl font-extrabold text-slate-900 mt-1 block">{{ $stats['total_faculties'] }}</span>
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-sm font-semibold uppercase tracking-wider text-slate-400 block">Program Studi</span>
-            <div class="flex items-center justify-between mt-1">
-                <span class="text-2xl font-extrabold text-slate-900">{{ $stats['total_departments'] }}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] sm:text-sm font-bold bg-purple-50 text-purple-700">Jurusan</span>
-            </div>
+            <span class="text-2xl font-extrabold text-slate-900 mt-1 block">{{ $stats['total_departments'] }}</span>
         </div>
     </div>
 
@@ -136,7 +126,6 @@
             <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h3 class="text-sm sm:text-base font-bold text-slate-900">Daftar Skema & Besaran Insentif Luaran Dosen</h3>
-                    <p class="text-sm text-slate-500">Standar tarif pencairan dana insentif publikasi internasional, nasional, paten, dan hak cipta.</p>
                 </div>
 
                 <button type="button"
@@ -349,7 +338,7 @@
                 @csrf
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Nama Skema Insentif *</label>
-                    <input type="text" name="name" required placeholder="Contoh: Insentif Jurnal Bereputasi Scopus Q1"
+                    <input type="text" name="name" required
                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                 </div>
 
@@ -364,7 +353,7 @@
 
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1.5">Tier / Tingkat</label>
-                        <input type="text" name="tier" placeholder="Contoh: Q1, Q2, S1, paten_granted"
+                        <input type="text" name="tier" placeholder="Q1, S1, paten_granted"
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                     </div>
                 </div>
@@ -372,7 +361,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1.5">Nominal Insentif (Rp) *</label>
-                        <input type="number" name="amount" min="0" step="50000" required placeholder="Contoh: 15000000"
+                        <input type="number" name="amount" min="0" step="50000" required
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-indigo-700 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                     </div>
 
@@ -385,7 +374,7 @@
 
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Keterangan / Kriteria Tambahan</label>
-                    <textarea name="description" rows="2" placeholder="Ketentuan khusus penerimaan insentif..."
+                    <textarea name="description" rows="2"
                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition"></textarea>
                 </div>
 
@@ -479,11 +468,11 @@
                 @csrf
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Nama Fakultas *</label>
-                    <input type="text" name="name" required placeholder="Contoh: Fakultas Ilmu Pendidikan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
+                    <input type="text" name="name" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
                 </div>
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Kode Singkatan *</label>
-                    <input type="text" name="code" required placeholder="Contoh: FIP" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
+                    <input type="text" name="code" required placeholder="FIP" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
                 </div>
                 <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
                     <button type="button" @click="facultyModalOpen = false" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">Batal</button>
@@ -512,11 +501,11 @@
                 </div>
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Nama Program Studi *</label>
-                    <input type="text" name="name" required placeholder="Contoh: Pendidikan Bahasa Inggris" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 outline-hidden transition">
+                    <input type="text" name="name" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 outline-hidden transition">
                 </div>
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Kode Prodi *</label>
-                    <input type="text" name="code" required placeholder="Contoh: PBI" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase text-slate-900 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 outline-hidden transition">
+                    <input type="text" name="code" required placeholder="PBI" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase text-slate-900 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 outline-hidden transition">
                 </div>
                 <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
                     <button type="button" @click="deptModalOpen = false" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">Batal</button>

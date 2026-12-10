@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Masuk ke Sistem - {{ app_setting('app_name', 'SIM-KIPUB') }} |
+    <title>Masuk ke Sistem - {{ app_setting('app_name', 'Sentra KI') }} |
         {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</title>
 
     <!-- Favicon -->
@@ -35,7 +35,7 @@
                     class="h-16 w-16 mx-auto object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-200">
             </a>
             <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                {{ app_setting('app_name', 'SIM-KIPUB') }}
+                {{ app_setting('app_name', 'Sentra KI') }}
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
                 {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}
@@ -112,7 +112,7 @@
                             </svg>
                         </div>
                         <input type="text" name="login_id" id="login_id" required autofocus
-                            value="{{ old('login_id') }}" placeholder="Email atau NIDN"
+                            value="{{ old('login_id') }}"
                             class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-2xs transition">
                     </div>
                 </div>
@@ -137,7 +137,6 @@
                             </svg>
                         </div>
                         <input :type="showPassword ? 'text' : 'password'" name="password" id="password" required
-                            placeholder="Kata Sandi"
                             class="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-2xs transition">
 
                         <button type="button" @click="showPassword = !showPassword"
@@ -164,7 +163,7 @@
                     <label class="flex items-center gap-2 cursor-pointer text-slate-600 hover:text-slate-800">
                         <input type="checkbox" name="remember"
                             class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 shadow-2xs">
-                        <span>Remember Me</span>
+                        <span>Ingat saya</span>
                     </label>
                 </div>
 
@@ -195,7 +194,7 @@
 
     <!-- Footer Copyright -->
     <footer class="w-full max-w-lg mx-auto text-center text-xs text-slate-500 pt-6">
-        &copy; {{ date('Y') }} {{ app_setting('app_name', 'SIM-KIPUB') }} &bull;
+        &copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra KI') }} &bull;
         {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}.
     </footer>
 
@@ -223,7 +222,6 @@
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Bantuan Akses Akun</h3>
-                        <p class="text-xs text-slate-500">Panduan Lupa Kata Sandi &amp; Aktivasi</p>
                     </div>
                 </div>
 
@@ -243,15 +241,17 @@
 
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
                     <div class="font-semibold text-slate-800">{{ app_setting('lppm_name', 'LPPM') }}</div>
-                    <div class="text-slate-600 font-mono">Telepon:
-                        {{ app_setting('institution_phone', '(021) 84978888') }}</div>
+                    @if (filled(app_setting('institution_phone')))
+                        <div class="text-slate-600 font-mono">Telepon:
+                            {{ app_setting('institution_phone') }}</div>
+                    @endif
                     <div class="text-slate-600 font-mono">Email:
                         {{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}</div>
                 </div>
             </div>
 
             <div class="pt-3.5 border-t border-slate-100 flex items-center justify-end gap-2">
-                <a href="mailto:{{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}?subject=Bantuan%20Akses%20Login%20SIM-KIPUB"
+                <a href="mailto:{{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}?subject=Bantuan%20Akses%20Login%20{{ urlencode(app_setting('app_name', 'Sentra KI')) }}"
                     class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition">
                     Kirim Email ke LPPM
                 </a>

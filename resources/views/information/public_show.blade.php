@@ -44,15 +44,17 @@
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-navy-900 selection:text-white min-h-screen flex flex-col justify-between">
 
     <!-- Top Bar Informasi Singkat -->
-    <div class="bg-navy-950 text-slate-300 text-sm py-2 px-4 border-b border-navy-900">
+    <div class="bg-navy-950 text-slate-300 text-xs sm:text-sm py-2 px-4 border-b border-navy-900">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Lembaga Penelitian &amp; Pengabdian kepada Masyarakat (LPPM) Universitas Panca Sakti Bekasi</span>
+            <div class="flex items-center gap-2 text-center sm:text-left">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" aria-hidden="true"></span>
+                <span>LPPM {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</span>
             </div>
-            <div class="flex items-center gap-5 text-slate-400">
-                <span class="hidden md:inline">🕒 Jam Layanan: Sen - Jum (08.00 - 16.00 WIB)</span>
-                <a href="mailto:sentrahki@pancasakti.ac.id" class="hover:text-gold-400 transition">✉️ sentrahki@pancasakti.ac.id</a>
+            <div class="flex items-center gap-5 text-slate-300">
+                <span class="hidden md:inline"><span aria-hidden="true">🕒</span> Sen–Jum, 08.00–16.00 WIB</span>
+                <a href="mailto:{{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}" class="hover:text-gold-400 transition">
+                    <span aria-hidden="true">✉️</span> {{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}
+                </a>
             </div>
         </div>
     </div>
@@ -154,7 +156,7 @@
                     <a href="{{ route('informasi.unduh', $information->slug) }}"
                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition shrink-0">
                         <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Unduh File Sekarang</span>
+                        <span>Unduh</span>
                     </a>
                 </div>
             @endif
@@ -231,7 +233,7 @@
                     </div>
                 </div>
                 <p class="text-sm leading-relaxed text-slate-400">
-                    Pusat Layanan {{ app_setting('sentra_hki_name', 'Hak Kekayaan Intelektual') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}. {{ app_setting('app_tagline', 'Melindungi karya, mewujudkan inovasi mandiri.') }}
+                    {{ app_setting('app_tagline', 'Melindungi karya, mewujudkan inovasi mandiri.') }}
                 </p>
             </div>
 
@@ -259,18 +261,20 @@
                 <div class="text-sm space-y-2 text-slate-400 leading-relaxed">
                     <p class="flex items-center gap-2">
                         <i data-lucide="mail" class="w-4 h-4 text-gold-500 shrink-0"></i>
-                        <span>{{ app_setting('institution_email', 'sentrahki@pancasakti.ac.id') }}</span>
+                        <span>{{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}</span>
                     </p>
-                    <p class="flex items-center gap-2">
-                        <i data-lucide="phone" class="w-4 h-4 text-gold-500 shrink-0"></i>
-                        <span>{{ app_setting('institution_phone', '(021) 8497-8183') }}</span>
-                    </p>
+                    @if (filled(app_setting('institution_phone')))
+                        <p class="flex items-center gap-2">
+                            <i data-lucide="phone" class="w-4 h-4 text-gold-500 shrink-0"></i>
+                            <span>{{ app_setting('institution_phone') }}</span>
+                        </p>
+                    @endif
                 </div>
             </div>
         </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-            <p>&copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra KI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}. Hak Cipta Dilindungi Undang-Undang.</p>
+            <p>&copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra KI') }} &bull; {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}.</p>
         </div>
     </footer>
 

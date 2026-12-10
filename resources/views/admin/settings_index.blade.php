@@ -28,11 +28,7 @@
 
         <!-- Page Header -->
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Pengaturan Aplikasi &amp; Identitas
-                Institusi</h1>
-            <p class="text-sm text-slate-500 mt-1">
-                Atur logo, identitas institusi, pejabat LPPM, dan modul sistem.
-            </p>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Pengaturan Aplikasi &amp; Identitas Institusi</h1>
         </div>
 
         <!-- Navigation Tabs -->
@@ -116,12 +112,8 @@
                                             <span
                                                 class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Kustom
                                                 Aktif</span>
-                                        @else
-                                            <span
-                                                class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200"></span>
                                         @endif
                                     </h3>
-                                    <p class="text-sm text-slate-500 mt-0.5"></p>
                                 </div>
                             </div>
 
@@ -196,12 +188,8 @@
                                             <span
                                                 class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Kustom
                                                 Aktif</span>
-                                        @else
-                                            <span
-                                                class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200"></span>
                                         @endif
                                     </h3>
-                                    <p class="text-sm text-slate-500 mt-0.5"></p>
                                 </div>
                             </div>
 
@@ -282,7 +270,6 @@
                             </label>
                             <input type="text" name="app_full_name"
                                 value="{{ old('app_full_name', app_setting('app_full_name', 'Sistem Informasi Manajemen Kekayaan Intelektual & Publikasi Ilmiah')) }}"
-                                placeholder="Nama lengkap sistem"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
 
@@ -292,7 +279,6 @@
                             </label>
                             <input type="text" name="app_tagline"
                                 value="{{ old('app_tagline', app_setting('app_tagline', 'Melindungi Karya, Mewujudkan Inovasi Mandiri')) }}"
-                                placeholder="Tagline aplikasi"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
                     </div>
@@ -323,7 +309,7 @@
                             </label>
                             <input type="text" name="institution_legal_name"
                                 value="{{ old('institution_legal_name', app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi')) }}"
-                                required placeholder="Nama resmi institusi"
+                                required
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
 
@@ -333,7 +319,6 @@
                             </label>
                             <input type="text" name="institution_short_name"
                                 value="{{ old('institution_short_name', app_setting('institution_short_name', 'UPS Bekasi')) }}"
-                                placeholder="Singkatan kampus"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
 
@@ -343,7 +328,7 @@
                             </label>
                             <input type="text" name="institution_name"
                                 value="{{ old('institution_name', app_setting('institution_name', 'Universitas Panca Sakti')) }}"
-                                required placeholder="Nama tampilan kampus"
+                                required
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
 
@@ -354,9 +339,7 @@
                             </label>
                             <input type="text" name="institution_city"
                                 value="{{ old('institution_city', app_setting('institution_city', 'Bekasi')) }}" required
-                                placeholder="Kota domisili"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
-                            <p class="text-[11px] text-slate-400 mt-1"></p>
                         </div>
 
                         <div>
@@ -365,7 +348,6 @@
                             </label>
                             <input type="text" name="institution_postal_code"
                                 value="{{ old('institution_postal_code', app_setting('institution_postal_code', '17414')) }}"
-                                placeholder="Kode pos"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
                     </div>
@@ -374,7 +356,7 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-1">
                             Alamat Lengkap Kampus
                         </label>
-                        <textarea name="institution_address" rows="2" placeholder="Alamat lengkap kampus"
+                        <textarea name="institution_address" rows="2"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">{{ old('institution_address', app_setting('institution_address', 'Jl. Raya Hankam No. 54, Pondok Gede, Kota Bekasi, Jawa Barat')) }}</textarea>
                     </div>
                 </div>
@@ -397,7 +379,6 @@
                             </label>
                             <input type="text" name="institution_phone"
                                 value="{{ old('institution_phone', app_setting('institution_phone', '(021) 84978888')) }}"
-                                placeholder="Contoh: (021) 84978888"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
 
@@ -407,7 +388,6 @@
                             </label>
                             <input type="email" name="institution_email"
                                 value="{{ old('institution_email', app_setting('institution_email', 'lppm@panca-sakti.ac.id')) }}"
-                                placeholder="Contoh: lppm@panca-sakti.ac.id"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
 
@@ -417,7 +397,6 @@
                             </label>
                             <input type="url" name="institution_website"
                                 value="{{ old('institution_website', app_setting('institution_website', 'https://panca-sakti.ac.id')) }}"
-                                placeholder="Contoh: https://panca-sakti.ac.id"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
                     </div>
@@ -450,7 +429,7 @@
                                 </label>
                                 <input type="text" name="head_lppm_name"
                                     value="{{ old('head_lppm_name', app_setting('head_lppm_name', 'Dr. H. Ahmad Fauzi, M.T.')) }}"
-                                    required placeholder="Nama lengkap & gelar"
+                                    required
                                     class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                             </div>
 
@@ -460,7 +439,6 @@
                                 </label>
                                 <input type="text" name="head_lppm_nidn"
                                     value="{{ old('head_lppm_nidn', app_setting('head_lppm_nidn', '0412057801')) }}"
-                                    placeholder="Contoh: 0412057801 / 19780512..."
                                     class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                             </div>
 
@@ -470,7 +448,7 @@
                                 </label>
                                 <input type="text" name="head_lppm_title"
                                     value="{{ old('head_lppm_title', app_setting('head_lppm_title', 'Ketua Lembaga Penelitian dan Pengabdian kepada Masyarakat (LPPM)')) }}"
-                                    required placeholder="Contoh: Ketua LPPM atau Kepala LPPM"
+                                    required
                                     class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                             </div>
                         </div>
@@ -487,7 +465,6 @@
                                     </label>
                                     <input type="text" name="head_sentra_name"
                                         value="{{ old('head_sentra_name', app_setting('head_sentra_name', 'Dr. H. Ahmad Fauzi, M.T.')) }}"
-                                        placeholder="Nama Ketua Sentra KI"
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                                 </div>
 
@@ -497,7 +474,6 @@
                                     </label>
                                     <input type="text" name="head_sentra_nidn"
                                         value="{{ old('head_sentra_nidn', app_setting('head_sentra_nidn', '0412057801')) }}"
-                                        placeholder="NIDN/NIP..."
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                                 </div>
 
@@ -507,7 +483,6 @@
                                     </label>
                                     <input type="text" name="head_sentra_title"
                                         value="{{ old('head_sentra_title', app_setting('head_sentra_title', 'Ketua Sentra KI Universitas')) }}"
-                                        placeholder="Contoh: Ketua Sentra KI Universitas"
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                                 </div>
                             </div>
@@ -556,8 +531,6 @@
                                                 class="px-3 py-1.5 border border-emerald-300 bg-emerald-50 text-emerald-800 rounded text-[10px] font-bold tracking-wider uppercase font-mono shadow-2xs">
                                                 [ DITANDATANGANI SECARA ELEKTRONIK ]
                                             </div>
-                                            <p class="text-[10px] text-slate-400">Belum ada file stempel grafis;
-                                                menggunakan cap digital otomatis.</p>
                                         </div>
                                     @endif
                                 </template>
@@ -616,7 +589,7 @@
                             </label>
                             <input type="text" name="lppm_name"
                                 value="{{ old('lppm_name', app_setting('lppm_name', 'Lembaga Penelitian dan Pengabdian kepada Masyarakat (LPPM)')) }}"
-                                required placeholder="Nama lembaga LPPM"
+                                required
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
 
@@ -626,7 +599,7 @@
                             </label>
                             <input type="text" name="sentra_hki_name"
                                 value="{{ old('sentra_hki_name', app_setting('sentra_hki_name', 'Sentra Kekayaan Intelektual (Sentra KI)')) }}"
-                                required placeholder="Contoh: Sentra Kekayaan Intelektual (Sentra KI)"
+                                required
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
 
@@ -636,7 +609,6 @@
                             </label>
                             <input type="text" name="lppm_building"
                                 value="{{ old('lppm_building', app_setting('lppm_building', 'Gedung LPPM Lantai 2, Kampus Universitas Panca Sakti Bekasi')) }}"
-                                placeholder="Lokasi gedung / ruang layanan"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
                     </div>
@@ -653,9 +625,6 @@
                         class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                         <div>
                             <h3 class="text-base font-bold text-slate-900">Pengaturan Modul Opsional</h3>
-                            <p class="text-sm text-slate-500 mt-0.5">
-                                Aktifkan atau nonaktifkan fitur sesuai kebijakan insentif di perguruan tinggi Anda.
-                            </p>
                         </div>
                         @if (incentive_enabled())
                             <span
@@ -678,8 +647,7 @@
                                 Fitur Pengajuan &amp; Pencairan Insentif Publikasi/KI
                             </label>
                             <p class="text-sm text-slate-600 leading-relaxed max-w-2xl">
-                                Mengaktifkan menu pengajuan &amp; pencairan insentif di dashboard serta sidebar. Jika
-                                nonaktif, data lama tetap tersimpan aman.
+                                Menampilkan menu insentif di sidebar. Data lama tetap aman saat nonaktif.
                             </p>
                         </div>
 
@@ -700,13 +668,7 @@
             <!-- BOTTOM STICKY ACTION BAR                                                  -->
             <!-- ========================================================================= -->
             <div
-                class="sticky bottom-4 z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-300 p-4 shadow-lg flex items-center justify-between gap-4">
-                <div class="flex items-center gap-2 text-sm text-slate-600">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="hidden sm:inline">Simpan perubahan untuk memperbarui konfigurasi sistem.</span>
-                    <span class="sm:hidden font-semibold">Siap menyimpan</span>
-                </div>
-
+                class="sticky bottom-4 z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-300 p-4 shadow-lg flex items-center justify-end gap-4">
                 <div class="flex items-center gap-3">
                     <a href="{{ route('dashboard') }}"
                         class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">

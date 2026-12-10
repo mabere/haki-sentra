@@ -32,7 +32,7 @@
             <div>
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Manajemen Role Pengguna</h1>
                 <p class="text-sm text-slate-500 mt-1">
-                    Atur satu atau beberapa role sekaligus per pengguna (misalnya Dosen yang juga menjabat Pimpinan / Kepala LPPM).
+                    Satu pengguna dapat memiliki lebih dari satu role.
                 </p>
             </div>
         </div>
@@ -64,7 +64,7 @@
             class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col sm:flex-row gap-3">
             <div class="flex-1">
                 <input type="text" name="q" value="{{ request('q') }}"
-                    placeholder="Cari nama, email, atau NIDN/NIP pengguna..."
+                    placeholder="Cari nama, email, atau NIDN/NIP..."
                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
             </div>
             <div class="sm:w-56">

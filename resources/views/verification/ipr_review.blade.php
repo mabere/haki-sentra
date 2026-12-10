@@ -232,7 +232,6 @@
                     </div>
                     <div>
                         <p class="text-sm font-bold text-slate-900">Sertifikat Resmi DJKI</p>
-                        <p class="text-[11px] text-slate-500">Kemenkumham RI</p>
                     </div>
                 </div>
 
@@ -255,7 +254,6 @@
                     </div>
                     <div>
                         <p class="text-sm font-bold text-slate-900">Deskripsi / Uraian Ciptaan</p>
-                        <p class="text-[11px] text-slate-500">Dokumen pendukung usulan</p>
                     </div>
                 </div>
 
@@ -294,7 +292,6 @@
                                 class="text-emerald-600 focus:ring-emerald-500">
                             <div>
                                 <p class="text-sm font-bold">1. Setujui (Approve)</p>
-                                <p class="text-[10px] text-slate-500">Data valid & siap diproses LPPM/DJKI</p>
                             </div>
                         </label>
 
@@ -305,7 +302,6 @@
                                 class="text-amber-600 focus:ring-amber-500">
                             <div>
                                 <p class="text-sm font-bold">2. Minta Revisi</p>
-                                <p class="text-[10px] text-slate-500">Perlu perbaikan berkas/identitas</p>
                             </div>
                         </label>
 
@@ -316,7 +312,6 @@
                                 class="text-rose-600 focus:ring-rose-500">
                             <div>
                                 <p class="text-sm font-bold">3. Tolak KI</p>
-                                <p class="text-[10px] text-slate-500">Tidak memenuhi ketentuan LPPM</p>
                             </div>
                         </label>
                     </div>
@@ -333,7 +328,6 @@
                             </svg>
                             <span>Pembaruan Progres DJKI & Sertifikat (Kemenkumham)</span>
                         </h4>
-                        <span class="text-[10px] text-slate-500 italic">Dapat diperbarui sewaktu-waktu oleh LPPM</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -369,7 +363,7 @@
                                 Sertifikat</label>
                             <input type="text" name="registration_number"
                                 value="{{ old('registration_number', $intellectualProperty->registration_number) }}"
-                                placeholder="Contoh: 000492104"
+                                placeholder="000492104"
                                 class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500">
                             @error('registration_number')
                                 <p class="text-[10px] text-rose-500 mt-1">{{ $message }}</p>
@@ -396,8 +390,7 @@
                         </label>
                         <input type="file" name="certificate_file" accept=".pdf"
                             class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
-                        <p class="text-[10px] text-slate-400 mt-1">Jika diunggah, file sertifikat resmi ini akan
-                            menggantikan file sebelumnya dan dapat diunduh pemohon.</p>
+                        <p class="text-[10px] text-slate-400 mt-1">Menggantikan file lama dan tersedia untuk pemohon.</p>
                         @error('certificate_file')
                             <p class="text-[10px] text-rose-500 mt-1">{{ $message }}</p>
                         @enderror
@@ -412,7 +405,6 @@
                             revisi/tolak)</span>
                     </label>
                     <textarea name="notes" rows="3"
-                        placeholder="Tuliskan catatan perbaikan data/berkas, atau rekomendasi pendaftaran ke DJKI..."
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">{{ old('notes', $intellectualProperty->verification_note) }}</textarea>
                     @error('notes')
                         <p class="text-sm text-rose-600 mt-1">{{ $message }}</p>

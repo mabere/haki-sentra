@@ -69,20 +69,6 @@
         </div>
     </div>
 
-    <!-- Compact Guidance Strip -->
-    <div class="bg-sky-50/80 border border-sky-200/80 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 text-sm text-sky-900">
-            <span class="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center font-bold text-sm shrink-0">i</span>
-            <span>
-                Layanan terpadu <strong>{{ app_setting('sentra_hki_name', 'Sentra KI') }}</strong>: lengkapi berkas persyaratan dan tautan DOI sebelum mengajukan validasi atau klaim insentif.
-            </span>
-        </div>
-        <a href="{{ url('/#alur') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-sky-700 hover:text-sky-900 transition shrink-0 whitespace-nowrap">
-            <span>Lihat Alur Layanan</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        </a>
-    </div>
-
     <!-- Stats Overview Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
 
@@ -117,7 +103,6 @@
                 <div class="space-y-1">
                     <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Pengajuan Insentif</p>
                     <p class="text-3xl font-extrabold text-slate-900">{{ $stats['incentives_total'] }}</p>
-                    <p class="text-sm text-indigo-600 font-medium">Total klaim diajukan</p>
                 </div>
                 <div class="h-12 w-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z"/></svg>
@@ -129,7 +114,6 @@
                 <div class="space-y-1">
                     <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Insentif Dicairkan</p>
                     <p class="text-2xl font-extrabold text-slate-900">Rp {{ number_format($stats['incentives_disbursed'], 0, ',', '.') }}</p>
-                    <p class="text-sm text-slate-500 font-medium">Total dana diterima</p>
                 </div>
                 <div class="h-12 w-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
@@ -144,7 +128,6 @@
                 <div class="space-y-1">
                     <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Antrian Publikasi</p>
                     <p class="text-3xl font-extrabold text-amber-600">{{ $stats['pending_publications'] }}</p>
-                    <p class="text-sm text-slate-500 font-medium">Menunggu validasi</p>
                 </div>
                 <div class="h-12 w-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -155,7 +138,6 @@
                 <div class="space-y-1">
                     <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Antrian KI</p>
                     <p class="text-3xl font-extrabold text-amber-600">{{ $stats['pending_ipr'] }}</p>
-                    <p class="text-sm text-slate-500 font-medium">Menunggu validasi</p>
                 </div>
                 <div class="h-12 w-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -166,7 +148,6 @@
                 <div class="space-y-1">
                     <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Total Antrian</p>
                     <p class="text-3xl font-extrabold text-slate-900">{{ $stats['total_pending'] }}</p>
-                    <p class="text-sm text-slate-500 font-medium">Seluruh berkas masuk</p>
                 </div>
                 <div class="h-12 w-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
@@ -177,7 +158,6 @@
                 <div class="space-y-1">
                     <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Divalidasi Saya</p>
                     <p class="text-3xl font-extrabold text-emerald-600">{{ $stats['verified_by_me'] }}</p>
-                    <p class="text-sm text-emerald-600 font-medium">Berkas telah diproses</p>
                 </div>
                 <div class="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -212,7 +192,6 @@
                 <div class="space-y-1">
                     <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Dosen Terdaftar</p>
                     <p class="text-3xl font-extrabold text-slate-900">{{ $stats['total_lecturers'] }}</p>
-                    <p class="text-sm text-indigo-600 font-medium">Dosen aktif terdaftar</p>
                 </div>
                 <div class="h-12 w-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
@@ -246,9 +225,6 @@
                     </svg>
                     <span>Analitik &amp; Tren Kinerja</span>
                 </h2>
-                <p class="text-sm text-slate-500 mt-0.5">
-                    Ringkasan pertumbuhan luaran publikasi, portofolio KI, dan kontribusi fakultas.
-                </p>
             </div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-200 self-start sm:self-auto">
                 <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span> Tahun {{ date('Y') }}
@@ -260,7 +236,6 @@
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-4">
                 <div class="border-b border-slate-100 pb-3">
                     <h3 class="text-base font-bold text-slate-900">Pertumbuhan Luaran Ilmiah (5 Tahun Terakhir)</h3>
-                    <p class="text-sm text-slate-500">Perbandingan publikasi terverifikasi dan pengajuan karya KI</p>
                 </div>
                 <div class="h-64 sm:h-72">
                     <canvas id="trendOutputChart"></canvas>
@@ -271,7 +246,6 @@
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-4">
                 <div class="border-b border-slate-100 pb-3">
                     <h3 class="text-base font-bold text-slate-900">Komposisi Portofolio KI</h3>
-                    <p class="text-sm text-slate-500">Distribusi jenis kekayaan intelektual</p>
                 </div>
                 @php
                     $totalIprCategories = collect($analytics['ipr_categories'] ?? [])->sum();
@@ -294,7 +268,6 @@
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-4">
                 <div class="border-b border-slate-100 pb-3">
                     <h3 class="text-base font-bold text-slate-900">Sebaran Capaian per Fakultas</h3>
-                    <p class="text-sm text-slate-500">Komparasi produktivitas publikasi dan KI antar fakultas</p>
                 </div>
                 @if(count($analytics['faculty_labels'] ?? []) > 0)
                     <div class="h-64 sm:h-72">
@@ -310,10 +283,7 @@
             <!-- Top 5 Dosen Kontributor (1 col) -->
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Top 5 Dosen Kontributor</h3>
-                        <p class="text-sm text-slate-500">Produktivitas KI &amp; publikasi tertinggi</p>
-                    </div>
+                    <h3 class="text-base font-bold text-slate-900">Top 5 Dosen Kontributor</h3>
                 </div>
 
                 <div class="space-y-2.5">
@@ -378,10 +348,7 @@
                     <div class="h-9 w-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                         <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Publikasi Ilmiah Terbaru</h3>
-                        <p class="text-sm text-slate-500">Artikel jurnal &amp; prosiding seminar</p>
-                    </div>
+                    <h3 class="text-base font-bold text-slate-900">Publikasi Ilmiah Terbaru</h3>
                 </div>
                 <a href="{{ $pubSeeAllRoute }}"
                    class="text-sm font-semibold text-blue-600 hover:text-blue-700 shrink-0">Lihat Semua &rarr;</a>
@@ -443,10 +410,7 @@
                     <div class="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                         <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                     </div>
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Hak Kekayaan Intelektual Terbaru</h3>
-                        <p class="text-sm text-slate-500">Hak cipta, paten, dan desain industri</p>
-                    </div>
+                    <h3 class="text-base font-bold text-slate-900">Hak Kekayaan Intelektual Terbaru</h3>
                 </div>
                 <a href="{{ $iprSeeAllRoute }}"
                    class="text-sm font-semibold text-blue-600 hover:text-blue-700 shrink-0">Lihat Semua &rarr;</a>
@@ -495,10 +459,7 @@
                 <div class="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                     <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">Pengajuan Insentif Terbaru</h3>
-                    <p class="text-sm text-slate-500">Riwayat klaim insentif luaran publikasi &amp; KI</p>
-                </div>
+                <h3 class="text-base font-bold text-slate-900">Pengajuan Insentif Terbaru</h3>
             </div>
             <a href="{{ $dashboardRole === 'dosen' ? route('dosen.incentives.index') : ($dashboardRole === 'pimpinan' ? route('reports.summary') : route('admin.incentives.index')) }}"
                class="text-sm font-semibold text-blue-600 hover:text-blue-700 shrink-0">Lihat Semua &rarr;</a>

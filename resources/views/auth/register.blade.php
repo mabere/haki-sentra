@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar Akun - {{ app_setting('app_name', 'SIM-KIPUB') }} |
+    <title>Daftar Akun - {{ app_setting('app_name', 'Sentra KI') }} |
         {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</title>
 
     <!-- Favicon -->
@@ -34,7 +34,7 @@
                     class="h-16 w-16 mx-auto object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-200">
             </a>
             <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                {{ app_setting('app_name', 'SIM-KIPUB') }}
+                {{ app_setting('app_name', 'Sentra KI') }}
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
                 {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}
@@ -45,10 +45,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/90 p-7 sm:p-9 shadow-xl shadow-slate-200/50">
 
             <div class="flex items-center justify-between gap-4 mb-6">
-                <div>
-                    <h2 class="text-xl font-bold text-slate-900 tracking-tight">Registrasi Akun Dosen</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Akun baru otomatis terdaftar dengan peran Dosen.</p>
-                </div>
+                <h2 class="text-xl font-bold text-slate-900 tracking-tight">Registrasi Akun Dosen</h2>
                 <a href="{{ route('home') }}"
                     class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-500 hover:text-blue-700 transition shrink-0">
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -80,7 +77,6 @@
                         Nama Lengkap <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" name="name" id="name" required autofocus value="{{ old('name') }}"
-                        placeholder="Nama lengkap tanpa atau dengan gelar"
                         class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-2xs transition">
                 </div>
 
@@ -90,7 +86,6 @@
                         Email <span class="text-rose-500">*</span>
                     </label>
                     <input type="email" name="email" id="email" required value="{{ old('email') }}"
-                        placeholder="nama@kampus.ac.id"
                         class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-2xs transition">
                 </div>
 
@@ -101,7 +96,6 @@
                             NIDN <span class="text-xs font-normal text-slate-400">(Opsional)</span>
                         </label>
                         <input type="text" name="nidn" id="nidn" value="{{ old('nidn') }}"
-                            placeholder="Contoh: 0412345678"
                             class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-2xs transition">
                     </div>
 
@@ -110,7 +104,6 @@
                             No. HP / WA <span class="text-xs font-normal text-slate-400">(Opsional)</span>
                         </label>
                         <input type="text" name="phone" id="phone" value="{{ old('phone') }}"
-                            placeholder="08xxxxxxxxxx"
                             class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-2xs transition">
                     </div>
                 </div>
@@ -122,7 +115,7 @@
                     </label>
                     <select name="department_id" id="department_id" required
                         class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-2xs transition">
-                        <option value="">-- Pilih Program Studi --</option>
+                        <option value="">Pilih Program Studi</option>
                         @foreach ($faculties as $faculty)
                             @if ($faculty->departments->isNotEmpty())
                                 <optgroup label="{{ $faculty->name }}">
@@ -174,7 +167,7 @@
                     </label>
                     <div class="relative">
                         <input :type="showConfirmPassword ? 'text' : 'password'" name="password_confirmation"
-                            id="password_confirmation" required minlength="8" placeholder="Ulangi kata sandi"
+                            id="password_confirmation" required minlength="8"
                             class="w-full pl-3.5 pr-10 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-2xs transition">
                         <button type="button" @click="showConfirmPassword = !showConfirmPassword"
                             title="Tampilkan / Sembunyikan Konfirmasi Kata Sandi"
@@ -221,7 +214,7 @@
 
     <!-- Footer Copyright -->
     <footer class="w-full max-w-lg mx-auto text-center text-xs text-slate-500 pt-6">
-        &copy; {{ date('Y') }} {{ app_setting('app_name', 'SIM-KIPUB') }} &bull;
+        &copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra KI') }} &bull;
         {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}.
     </footer>
 

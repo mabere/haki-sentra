@@ -7,8 +7,6 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-bold text-slate-900">Pengajuan Insentif Luaran Riset & KI</h1>
-                <p class="text-sm text-slate-500">Klaim insentif untuk publikasi ilmiah terverifikasi dan karya KI
-                    bersertifikat.</p>
             </div>
 
             <a href="{{ route('dosen.incentives.create') }}"
@@ -26,7 +24,6 @@
                 <div>
                     <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Total Diajukan</p>
                     <p class="text-2xl font-extrabold text-slate-900 mt-0.5">{{ $stats['total_submitted'] }}</p>
-                    <p class="text-sm text-slate-400">Seluruh klaim luaran</p>
                 </div>
                 <div class="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -40,7 +37,6 @@
                 <div>
                     <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Sedang Diproses</p>
                     <p class="text-2xl font-extrabold text-amber-600 mt-0.5">{{ $stats['total_pending'] }}</p>
-                    <p class="text-sm text-slate-400">Verifikasi LPPM / Keuangan</p>
                 </div>
                 <div class="h-10 w-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -55,7 +51,6 @@
                     <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Insentif Dicairkan</p>
                     <p class="text-2xl font-extrabold text-emerald-600 mt-0.5">Rp
                         {{ number_format($stats['total_disbursed'], 0, ',', '.') }}</p>
-                    <p class="text-sm text-slate-400">Telah ditransfer ke rekening</p>
                 </div>
                 <div class="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -105,7 +105,6 @@
                             </div>
                             <div>
                                 <h3 class="text-base font-bold text-slate-900">Klaim Telah Selesai Diproses (Dana Dicairkan)</h3>
-                                <p class="text-sm text-slate-500">Dana insentif luaran telah ditransfer ke rekening dosen yang bersangkutan.</p>
                             </div>
                         </div>
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800 shrink-0">
@@ -155,7 +154,6 @@
                             </div>
                             <div>
                                 <h3 class="text-base font-bold text-slate-900">Klaim Insentif Ditolak</h3>
-                                <p class="text-sm text-slate-500">Pengajuan insentif tidak memenuhi kriteria dan telah ditolak.</p>
                             </div>
                         </div>
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-rose-100 text-rose-800 shrink-0">
@@ -192,7 +190,6 @@
                                 class="text-blue-600 focus:ring-blue-500">
                             <div>
                                 <p class="text-sm font-bold">1. Verifikasi</p>
-                                <p class="text-[10px] text-slate-500">Administrasi valid</p>
                             </div>
                         </label>
 
@@ -203,7 +200,6 @@
                                 class="text-amber-600 focus:ring-amber-500">
                             <div>
                                 <p class="text-sm font-bold">2. Setujui Biaya</p>
-                                <p class="text-[10px] text-slate-500">Bagian Keuangan</p>
                             </div>
                         </label>
 
@@ -214,7 +210,6 @@
                                 class="text-emerald-600 focus:ring-emerald-500">
                             <div>
                                 <p class="text-sm font-bold">3. Cairkan Dana</p>
-                                <p class="text-[10px] text-slate-500">Transfer selesai</p>
                             </div>
                         </label>
 
@@ -225,7 +220,6 @@
                                 class="text-rose-600 focus:ring-rose-500">
                             <div>
                                 <p class="text-sm font-bold">Tolak Klaim</p>
-                                <p class="text-[10px] text-slate-500">Tidak sesuai syarat</p>
                             </div>
                         </label>
                     </div>
@@ -239,8 +233,7 @@
                         <input type="number" name="approved_amount"
                             value="{{ old('approved_amount', $incentiveRequest->approved_amount ?? $incentiveRequest->requested_amount) }}"
                             class="w-full px-3.5 py-2.5 bg-white border border-amber-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">
-                        <p class="text-[11px] text-amber-700">Nominal dapat disesuaikan jika terdapat pemotongan pajak atau
-                            regulasi internal kampus.</p>
+                        <p class="text-[11px] text-amber-700">Dapat disesuaikan bila ada potongan pajak/ketentuan kampus.</p>
                     </div>
 
                     <!-- Conditional Input for Disbursement: Tanggal & Bukti Transfer -->
@@ -268,7 +261,7 @@
                             Catatan / Keterangan Tambahan
                             <span x-show="actionType === 'reject'" class="text-rose-500">* (Wajib diisi jika ditolak)</span>
                         </label>
-                        <textarea name="notes" rows="3" placeholder="Masukkan catatan proses atau alasan penolakan..."
+                        <textarea name="notes" rows="3"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">{{ old('notes', $incentiveRequest->notes) }}</textarea>
                         @error('notes')
                             <p class="text-sm text-rose-600 mt-1">{{ $message }}</p>

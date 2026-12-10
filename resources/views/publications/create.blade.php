@@ -32,14 +32,13 @@
                     <h3 class="text-sm font-bold text-white">Tarik Metadata Otomatis via Crossref DOI</h3>
                 </div>
                 <p class="text-sm text-indigo-200">
-                    Punya nomor DOI artikel? Masukkan nomor DOI di bawah untuk mengisi judul, nama jurnal, volume, nomor,
-                    tahun, dan tim penulis secara instan.
+                    Masukkan DOI untuk mengisi data artikel otomatis.
                 </p>
 
                 <div class="flex flex-col sm:flex-row gap-2 pt-1">
                     <div class="relative flex-1">
                         <input type="text" x-model="doiInput"
-                            placeholder="Contoh: 10.1016/j.jbi.2023.104445 atau https://doi.org/..."
+                            placeholder="10.1016/... atau tautan DOI"
                             @keydown.enter.prevent="fetchMetadata()"
                             class="w-full px-4 py-2.5 bg-slate-950/70 border border-indigo-400/30 rounded-xl text-sm text-white placeholder-indigo-300/50 focus:outline-none focus:ring-2 focus:ring-indigo-400">
                     </div>
@@ -84,7 +83,7 @@
                     <label class="block text-sm font-semibold uppercase tracking-wider text-slate-700 mb-1">
                         Judul Lengkap Artikel <span class="text-rose-500">*</span>
                     </label>
-                    <textarea name="title" x-model="formData.title" rows="3" required placeholder="Masukkan judul artikel ilmiah..."
+                    <textarea name="title" x-model="formData.title" rows="3" required
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">{{ old('title') }}</textarea>
                     @error('title')
                         <p class="text-sm text-rose-600 mt-1">{{ $message }}</p>
@@ -117,7 +116,7 @@
                             Nama Jurnal / Seminar / Penerbit <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" name="journal_name" x-model="formData.journal_name" required
-                            value="{{ old('journal_name') }}" placeholder="Contoh: IEEE Access, Jurnal Komputer..."
+                            value="{{ old('journal_name') }}"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                     </div>
 
@@ -137,7 +136,7 @@
                             ISSN / ISBN
                         </label>
                         <input type="text" name="issn_isbn" x-model="formData.issn_isbn" value="{{ old('issn_isbn') }}"
-                            placeholder="Contoh: 2169-3536"
+                            placeholder="2169-3536"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                     </div>
 
@@ -147,14 +146,12 @@
                             <label
                                 class="block text-sm font-semibold uppercase tracking-wider text-slate-700 mb-1">Volume</label>
                             <input type="text" name="volume" x-model="formData.volume" value="{{ old('volume') }}"
-                                placeholder="12"
                                 class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
                             <label class="block text-sm font-semibold uppercase tracking-wider text-slate-700 mb-1">Nomor /
                                 Issue</label>
                             <input type="text" name="issue" x-model="formData.issue" value="{{ old('issue') }}"
-                                placeholder="3"
                                 class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
@@ -248,11 +245,7 @@
             <!-- Section 3: Tim Penulis (Repeater Dinamis) -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                        <h2 class="text-sm font-bold text-slate-900">3. Tim Penulis & Kolaborasi</h2>
-                        <p class="text-sm text-slate-500">Tandai status kepenulisan dan keterlibatan mahasiswa/mitra luar.
-                        </p>
-                    </div>
+                    <h2 class="text-sm font-bold text-slate-900">3. Tim Penulis & Kolaborasi</h2>
                     <button type="button" @click="addAuthor()"
                         class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-semibold text-sm transition flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -291,7 +284,6 @@
                                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Lengkap &
                                         Gelar</label>
                                     <input type="text" :name="`authors[${index}][name]`" x-model="author.name" required
-                                        placeholder="Nama Lengkap Penulis"
                                         class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 </div>
 
@@ -323,7 +315,7 @@
                             <div>
                                 <input type="text" :name="`authors[${index}][affiliation]`"
                                     x-model="author.affiliation"
-                                    placeholder="Afiliasi / Universitas (Default: Universitas)"
+                                    placeholder="Afiliasi / Universitas"
                                     class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
 
@@ -345,7 +337,7 @@
                         </label>
                         <input type="file" name="file" accept=".pdf"
                             class="w-full text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
-                        <p class="text-[11px] text-slate-400 mt-1">Format PDF, maksimal ukuran 10 MB.</p>
+                        <p class="text-[11px] text-slate-400 mt-1">PDF, maks. 10 MB.</p>
                     </div>
 
                     <!-- LoA PDF -->
@@ -355,7 +347,7 @@
                         </label>
                         <input type="file" name="loa" accept=".pdf"
                             class="w-full text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-                        <p class="text-[11px] text-slate-400 mt-1">Format PDF, maksimal ukuran 10 MB.</p>
+                        <p class="text-[11px] text-slate-400 mt-1">PDF, maks. 10 MB.</p>
                     </div>
                 </div>
             </div>

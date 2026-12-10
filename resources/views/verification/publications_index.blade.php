@@ -6,7 +6,6 @@
     <!-- Header Title -->
     <div>
         <h1 class="text-xl font-bold text-slate-900">Antrian Verifikasi Publikasi Ilmiah</h1>
-        <p class="text-sm text-slate-500">Periksa keabsahan berkas artikel, kuartil Scopus/SINTA, dan tim penulis yang diajukan dosen.</p>
     </div>
 
     <!-- Stats Filter Tabs -->
@@ -45,7 +44,7 @@
                 <input type="text"
                        name="q"
                        value="{{ request('q') }}"
-                       placeholder="Cari berdasarkan nama dosen pengusul, judul artikel, jurnal, atau DOI..."
+                       placeholder="Cari dosen, judul, jurnal, atau DOI..."
                        class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>

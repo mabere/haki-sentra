@@ -7,8 +7,6 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-bold text-slate-900">Rekapitulasi Luaran BKD & Akreditasi</h1>
-                <p class="text-sm text-slate-500">Kompilasi karya publikasi ilmiah dan KI untuk instrumen akreditasi program
-                    studi & pelaporan BKD dosen.</p>
             </div>
 
             <div class="flex items-center gap-2.5">

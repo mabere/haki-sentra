@@ -241,7 +241,7 @@
                                 <div class="sm:col-span-2">
                                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Afiliasi</label>
                                     <input type="text" :name="`inventors[${index}][affiliation]`"
-                                        x-model="inv.affiliation" placeholder="Afiliasi"
+                                        x-model="inv.affiliation"
                                         class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm">
                                 </div>
                             </div>

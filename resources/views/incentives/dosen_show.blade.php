@@ -18,10 +18,10 @@
 
         @php
             $steps = [
-                'submitted' => ['num' => 1, 'label' => 'Pengajuan Masuk', 'desc' => 'Dosen mengirim berkas'],
-                'verified' => ['num' => 2, 'label' => 'Verifikasi LPPM', 'desc' => 'Administrasi valid'],
-                'approved_finance' => ['num' => 3, 'label' => 'Persetujuan Keuangan', 'desc' => 'Nominal disetujui'],
-                'disbursed' => ['num' => 4, 'label' => 'Pencairan Selesai', 'desc' => 'Dana ditransfer'],
+                'submitted' => ['num' => 1, 'label' => 'Pengajuan Masuk'],
+                'verified' => ['num' => 2, 'label' => 'Verifikasi LPPM'],
+                'approved_finance' => ['num' => 3, 'label' => 'Persetujuan Keuangan'],
+                'disbursed' => ['num' => 4, 'label' => 'Pencairan Selesai'],
             ];
 
             $orderMap = ['submitted' => 1, 'verified' => 2, 'approved_finance' => 3, 'disbursed' => 4, 'rejected' => 0];
@@ -53,7 +53,6 @@
                 </div>
                 <div>
                     <p class="text-sm font-bold {{ $isDone ? 'text-slate-900' : 'text-slate-400' }}">{{ $s['label'] }}</p>
-                    <p class="text-[11px] text-slate-400">{{ $s['desc'] }}</p>
                 </div>
             </div>
             @endforeach

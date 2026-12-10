@@ -49,27 +49,21 @@
                     'bg' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
                     'badge' => 'bg-emerald-600 text-white',
                     'label' => 'HKI Terverifikasi (Disetujui)',
-                    'desc' =>
-                        'Karya KI dan dokumen sertifikat telah diperiksa dan disetujui oleh tim verifikator LPPM.',
                 ],
                 'pending' => [
                     'bg' => 'bg-amber-50 border-amber-200 text-amber-800',
                     'badge' => 'bg-amber-500 text-white',
                     'label' => 'Menunggu Validasi LPPM',
-                    'desc' =>
-                        'Dokumen sertifikat dan data pendaftaran sedang dalam antrian pemeriksaan verifikator LPPM.',
                 ],
                 'revision' => [
                     'bg' => 'bg-rose-50 border-rose-200 text-rose-800',
                     'badge' => 'bg-rose-600 text-white',
                     'label' => 'Perlu Perbaikan (Revisi)',
-                    'desc' => 'Verifikator meminta perbaikan data atau kelengkapan berkas sertifikat.',
                 ],
                 'rejected' => [
                     'bg' => 'bg-slate-100 border-slate-200 text-slate-800',
                     'badge' => 'bg-slate-700 text-white',
                     'label' => 'HKI Ditolak',
-                    'desc' => 'Pendaftaran data KI ini ditolak oleh verifikator LPPM.',
                 ],
             ];
             $currentStatus = $statusConfig[$intellectualProperty->verification_status] ?? $statusConfig['pending'];
@@ -92,7 +86,6 @@
                             </span>
                         @endif
                     </div>
-                    <p class="text-sm">{{ $currentStatus['desc'] }}</p>
 
                     @if ($intellectualProperty->verification_note)
                         <div class="mt-3 p-3 rounded-xl bg-white/70 border border-current/20 text-sm font-medium">
@@ -251,10 +244,7 @@
                             class="h-10 w-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
                             PDF
                         </div>
-                        <div>
-                            <p class="text-sm font-bold text-slate-900">Sertifikat Resmi DJKI</p>
-                            <p class="text-[11px] text-slate-500">Bukti pencatatan ciptaan / paten</p>
-                        </div>
+                        <p class="text-sm font-bold text-slate-900">Sertifikat Resmi DJKI</p>
                     </div>
 
                     @if ($intellectualProperty->certificate_file)
@@ -274,10 +264,7 @@
                             class="h-10 w-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
                             DOC
                         </div>
-                        <div>
-                            <p class="text-sm font-bold text-slate-900">Deskripsi / Uraian Ciptaan</p>
-                            <p class="text-[11px] text-slate-500">Spesifikasi paten atau uraian manual</p>
-                        </div>
+                        <p class="text-sm font-bold text-slate-900">Deskripsi / Uraian Ciptaan</p>
                     </div>
 
                     @if ($intellectualProperty->description_file)

@@ -44,15 +44,17 @@
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-navy-900 selection:text-white min-h-screen flex flex-col justify-between">
 
     <!-- Top Bar Informasi Singkat -->
-    <div class="bg-navy-950 text-slate-300 text-sm py-2 px-4 border-b border-navy-900">
+    <div class="bg-navy-950 text-slate-300 text-xs sm:text-sm py-2 px-4 border-b border-navy-900">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Lembaga Penelitian &amp; Pengabdian kepada Masyarakat (LPPM) Universitas Panca Sakti Bekasi</span>
+            <div class="flex items-center gap-2 text-center sm:text-left">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" aria-hidden="true"></span>
+                <span>LPPM {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</span>
             </div>
-            <div class="flex items-center gap-5 text-slate-400">
-                <span class="hidden md:inline">🕒 Jam Layanan: Sen - Jum (08.00 - 16.00 WIB)</span>
-                <a href="mailto:sentrahki@pancasakti.ac.id" class="hover:text-gold-400 transition">✉️ sentrahki@pancasakti.ac.id</a>
+            <div class="flex items-center gap-5 text-slate-300">
+                <span class="hidden md:inline"><span aria-hidden="true">🕒</span> Sen–Jum, 08.00–16.00 WIB</span>
+                <a href="mailto:{{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}" class="hover:text-gold-400 transition">
+                    <span aria-hidden="true">✉️</span> {{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}
+                </a>
             </div>
         </div>
     </div>
@@ -118,7 +120,7 @@
                     Panduan, Alur SOP &amp; Template Dokumen KI
                 </h1>
                 <p class="text-slate-300 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
-                    Akses seluruh berkas formulir permohonan, alur tahapan pengajuan hak cipta, paten, merek dagang, tanya jawab (FAQ), serta berita pengumuman resmi LPPM Universitas Panca Sakti Bekasi.
+                    Panduan, template dokumen, FAQ, dan pengumuman resmi.
                 </p>
 
                 <!-- Search Bar -->
@@ -127,7 +129,7 @@
                         <input type="hidden" name="kategori" value="{{ $kategori }}">
                         <div class="relative flex-1">
                             <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-3"></i>
-                            <input type="text" name="q" value="{{ $search }}" placeholder="Cari dokumen, syarat panduan, kata kunci FAQ..."
+                            <input type="text" name="q" value="{{ $search }}" placeholder="Cari panduan, dokumen, atau FAQ"
                                    class="w-full pl-11 pr-4 py-2.5 bg-white text-slate-900 rounded-xl text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-500 transition">
                         </div>
                         <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-sm transition-all shrink-0">
@@ -176,7 +178,6 @@
                         </div>
                         <div>
                             <h2 class="font-heading font-bold text-lg sm:text-xl text-navy-900">Pengumuman &amp; Berita Resmi</h2>
-                            <p class="text-sm text-slate-500">Informasi terbaru seputar penerimaan usulan dan kebijakan Sentra KI LPPM.</p>
                         </div>
                     </div>
 
@@ -227,7 +228,6 @@
                         </div>
                         <div>
                             <h2 class="font-heading font-bold text-lg sm:text-xl text-navy-900">Format &amp; Template Dokumen Resmi</h2>
-                            <p class="text-sm text-slate-500">Unduh berkas kelengkapan administratif (Surat Pengalihan Hak Cipta, Formulir Merek, Template Deskripsi Paten).</p>
                         </div>
                     </div>
 
@@ -286,7 +286,6 @@
                         </div>
                         <div>
                             <h2 class="font-heading font-bold text-lg sm:text-xl text-navy-900">Alur &amp; SOP Pengajuan KI</h2>
-                            <p class="text-sm text-slate-500">Tahapan usulan mulai dari konsultasi berkas, penyerahan formulir, verifikasi ahli hingga terbit sertifikat resmi.</p>
                         </div>
                     </div>
 
@@ -326,7 +325,6 @@
                         </div>
                         <div>
                             <h2 class="font-heading font-bold text-lg sm:text-xl text-navy-900">Pertanyaan yang Sering Diajukan (FAQ)</h2>
-                            <p class="text-sm text-slate-500">Jawaban cepat seputar persyaratan, durasi proses, dan ketentuan biaya pendaftaran KI.</p>
                         </div>
                     </div>
 
@@ -361,7 +359,7 @@
                     </div>
                     <h3 class="font-heading font-bold text-lg text-navy-900">Informasi Tidak Ditemukan</h3>
                     <p class="text-sm text-slate-500">
-                        Tidak ditemukan informasi atau dokumen yang cocok dengan kata kunci pencarian Anda. Silakan coba kata kunci lain atau pilih kategori Semua.
+                        Tidak ada informasi yang cocok. Coba kata kunci lain atau reset filter.
                     </p>
                     <div class="pt-2">
                         <a href="{{ route('informasi.index') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold text-sm">
@@ -372,6 +370,11 @@
             @endif
 
         </section>
+
+        @php
+            $waRaw = preg_replace('/[^0-9]/', '', (string) app_setting('institution_whatsapp', app_setting('institution_phone', '')));
+            $waNumber = $waRaw !== '' ? (str_starts_with($waRaw, '0') ? '62' . substr($waRaw, 1) : (str_starts_with($waRaw, '62') ? $waRaw : '62' . $waRaw)) : '';
+        @endphp
 
         <!-- CTA Box Bantuan & Permohonan -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
@@ -384,15 +387,17 @@
                         Punya Karya Inovasi atau Riset yang Ingin Dilindungi?
                     </h3>
                     <p class="text-slate-300 text-sm leading-relaxed">
-                        Sentra KI LPPM Universitas Panca Sakti Bekasi siap mendampingi proses usulan Anda hingga terbit sertifikat resmi Kementerian Hukum &amp; HAM RI.
+                        {{ app_setting('app_name', 'Sentra KI') }} LPPM {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }} siap mendampingi pengajuan Anda hingga terbit sertifikat resmi DJKI.
                     </p>
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 relative z-10">
-                    <a href="https://wa.me/6281234567890?text=Halo%20Sentra%20HKI%20UPS%20Bekasi,%20saya%20ingin%20konsultasi" target="_blank"
-                       class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition">
-                        <i data-lucide="phone-call" class="w-4 h-4"></i>
-                        <span>WhatsApp Helpdesk</span>
-                    </a>
+                    @if ($waNumber)
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20{{ urlencode(app_setting('app_name', 'Sentra KI')) }},%20saya%20ingin%20konsultasi" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition">
+                            <i data-lucide="phone-call" class="w-4 h-4"></i>
+                            <span>WhatsApp Helpdesk</span>
+                        </a>
+                    @endif
                     <a href="{{ route('login') }}"
                        class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-sm shadow-md transition">
                         <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
@@ -416,14 +421,16 @@
                     </div>
                 </div>
                 <p class="text-sm leading-relaxed text-slate-400">
-                    Pusat Layanan {{ app_setting('sentra_hki_name', 'Hak Kekayaan Intelektual') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}. {{ app_setting('app_tagline', 'Melindungi karya, mewujudkan inovasi mandiri.') }}
+                    {{ app_setting('app_tagline', 'Melindungi karya, mewujudkan inovasi mandiri.') }}
                 </p>
-                <div class="pt-2">
-                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', app_setting('institution_phone', '6281234567890')) }}?text=Halo%20{{ urlencode(app_setting('app_name', 'Sentra KI')) }},%20saya%20ingin%20konsultasi" target="_blank" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold hover:bg-emerald-600 hover:text-white transition">
-                        <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
-                        Chat WhatsApp Helpdesk
-                    </a>
-                </div>
+                @if ($waNumber)
+                    <div class="pt-2">
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20{{ urlencode(app_setting('app_name', 'Sentra KI')) }},%20saya%20ingin%20konsultasi" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold hover:bg-emerald-600 hover:text-white transition">
+                            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+                            Chat WhatsApp Helpdesk
+                        </a>
+                    </div>
+                @endif
             </div>
 
             <div class="space-y-3">
@@ -453,24 +460,26 @@
                 <div class="text-sm space-y-2 text-slate-400 leading-relaxed">
                     <p class="flex items-start gap-2">
                         <i data-lucide="map-pin" class="w-4 h-4 text-gold-500 shrink-0 mt-0.5"></i>
-                        <span>{{ app_setting('institution_address', 'Jl. Raya Hankam No.54, Jatirahayu, Kec. Pondok Melati, Kota Bekasi, Jawa Barat 17414') }}</span>
+                        <span>{{ app_setting('institution_address', 'Jl. Raya Hankam, Pondok Melati, Kota Bekasi, Jawa Barat.') }}</span>
                     </p>
                     <p class="flex items-center gap-2">
                         <i data-lucide="mail" class="w-4 h-4 text-gold-500 shrink-0"></i>
-                        <span>{{ app_setting('institution_email', 'sentrahki@pancasakti.ac.id') }}</span>
+                        <span>{{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}</span>
                     </p>
-                    <p class="flex items-center gap-2">
-                        <i data-lucide="phone" class="w-4 h-4 text-gold-500 shrink-0"></i>
-                        <span>{{ app_setting('institution_phone', '(021) 8497-8183') }}</span>
-                    </p>
+                    @if (filled(app_setting('institution_phone')))
+                        <p class="flex items-center gap-2">
+                            <i data-lucide="phone" class="w-4 h-4 text-gold-500 shrink-0"></i>
+                            <span>{{ app_setting('institution_phone') }}</span>
+                        </p>
+                    @endif
                 </div>
             </div>
         </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-            <p>&copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra KI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}. Hak Cipta Dilindungi Undang-Undang.</p>
+            <p>&copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra KI') }} &bull; {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}.</p>
             <div class="flex items-center gap-6">
-                <span>Didukung oleh {{ app_setting('lppm_name', 'LPPM') }} &amp; DJKI Kemenkumham RI</span>
+                <span>Didukung oleh {{ app_setting('lppm_name', 'LPPM') }} &amp; DJKI</span>
             </div>
         </div>
     </footer>

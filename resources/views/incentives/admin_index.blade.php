@@ -6,8 +6,6 @@
         <!-- Top Action & Title Header -->
         <div>
             <h1 class="text-xl font-bold text-slate-900">Kelola Pengajuan & Pencairan Insentif</h1>
-            <p class="text-sm text-slate-500">Verifikasi kelayakan klaim luaran dosen, persetujuan nominal, dan pencairan
-                dana insentif.</p>
         </div>
 
         <!-- Stats Cards -->
@@ -74,7 +72,7 @@
                 class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="sm:col-span-2 relative">
                     <input type="text" name="q" value="{{ request('q') }}"
-                        placeholder="Cari nama dosen, nomor rekening, atau nama rekening..."
+                        placeholder="Cari dosen atau rekening..."
                         class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor"
                         viewBox="0 0 24 24">

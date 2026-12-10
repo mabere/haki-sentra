@@ -6,8 +6,6 @@
         <!-- Header Title -->
         <div>
             <h1 class="text-xl font-bold text-slate-900">Antrian Verifikasi Karya KI</h1>
-            <p class="text-sm text-slate-500">Periksa keabsahan sertifikat resmi DJKI, status permohonan, dan tim inventor
-                dosen.</p>
         </div>
 
         <!-- Stats Filter Tabs -->
@@ -44,7 +42,7 @@
 
                 <div class="relative flex-1">
                     <input type="text" name="q" value="{{ request('q') }}"
-                        placeholder="Cari nama dosen, judul ciptaan, no permohonan, atau no sertifikat..."
+                        placeholder="Cari dosen, judul, atau nomor KI..."
                         class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor"
                         viewBox="0 0 24 24">

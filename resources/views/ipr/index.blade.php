@@ -7,8 +7,6 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-bold text-slate-900">Daftar Hak Kekayaan Intelektual (HKI)</h1>
-                <p class="text-sm text-slate-500">Kelola Hak Cipta, Paten, Merek Dagang, dan Desain Industri hasil karya
-                    Anda.</p>
             </div>
 
             <a href="{{ route('dosen.ipr.create') }}"
@@ -31,7 +29,7 @@
                         No. Permohonan / No. Sertifikat</label>
                     <div class="relative">
                         <input type="text" name="q" value="{{ request('q') }}"
-                            placeholder="Contoh: Sistem Cerdas, EC002025..., 000789..."
+                            placeholder="Judul, no. permohonan, atau sertifikat..."
                             class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
@@ -304,8 +302,6 @@
                                             </svg>
                                         </div>
                                         <p class="text-sm font-semibold text-slate-800">Belum ada Karya KI terdaftar</p>
-                                        <p class="text-sm text-slate-500">Daftarkan Hak Cipta, Paten, Merek, atau Desain
-                                            Industri Anda untuk pencatatan dan klaim insentif.</p>
                                         <a href="{{ route('dosen.ipr.create') }}"
                                             class="inline-block mt-2 px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-sm font-semibold">
                                             + Daftarkan Sekarang

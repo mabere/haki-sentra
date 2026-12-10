@@ -162,7 +162,6 @@
                 </div>
                 <div>
                     <p class="text-sm font-bold text-slate-900">Naskah Lengkap Artikel Publikasi</p>
-                    <p class="text-[11px] text-slate-500">Periksa isi naskah, kesesuaian afiliasi kampus, dan lampiran</p>
                 </div>
             </div>
 
@@ -195,7 +194,6 @@
                             class="text-emerald-600 focus:ring-emerald-500">
                         <div>
                             <p class="text-sm font-bold">1. Setujui (Approve)</p>
-                            <p class="text-[10px] text-slate-500">Berkas valid & sesuai ketentuan</p>
                         </div>
                     </label>
 
@@ -206,7 +204,6 @@
                             class="text-amber-600 focus:ring-amber-500">
                         <div>
                             <p class="text-sm font-bold">2. Minta Revisi</p>
-                            <p class="text-[10px] text-slate-500">Perlu perbaikan data/berkas</p>
                         </div>
                     </label>
 
@@ -217,7 +214,6 @@
                             class="text-rose-600 focus:ring-rose-500">
                         <div>
                             <p class="text-sm font-bold">3. Tolak Publikasi</p>
-                            <p class="text-[10px] text-slate-500">Tidak memenuhi syarat validasi</p>
                         </div>
                     </label>
                 </div>
@@ -229,7 +225,6 @@
                         <span x-show="decision !== 'approve'" class="text-rose-500">* (Wajib diisi)</span>
                     </label>
                     <textarea name="notes" rows="3"
-                        placeholder="Tuliskan catatan perbaikan untuk dosen pengusul atau penjelasan persetujuan..."
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">{{ old('notes', $publication->verification_note) }}</textarea>
                     @error('notes')
                         <p class="text-sm text-rose-600 mt-1">{{ $message }}</p>

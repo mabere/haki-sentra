@@ -1,13 +1,13 @@
     <!-- Statistik Singkat (Stat Bar) -->
     <section class="relative z-20 -mt-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Statistik Layanan KI">
         <div
-            class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 p-6 sm:p-8 grid grid-cols-2 md:grid-cols-4 gap-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+            class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-3 gap-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
             <div class="text-center px-4 py-2">
                 <div class="inline-flex p-3 rounded-2xl bg-blue-50 text-blue-600 mb-3">
                     <i data-lucide="book-open-check" class="w-6 h-6" aria-hidden="true"></i>
                 </div>
                 <div class="text-2xl sm:text-3xl font-bold font-heading text-navy-900">
-                    {{ isset($stats['copyright_count']) && $stats['copyright_count'] > 0 ? $stats['copyright_count'] . '+' : '1,250+' }}
+                    {{ $stats['copyright_count'] ?? 0 }}
                 </div>
                 <div class="text-sm text-slate-500 font-medium mt-1">Hak Cipta Terdaftar</div>
             </div>
@@ -16,7 +16,7 @@
                     <i data-lucide="lightbulb" class="w-6 h-6" aria-hidden="true"></i>
                 </div>
                 <div class="text-2xl sm:text-3xl font-bold font-heading text-navy-900">
-                    {{ isset($stats['patent_count']) && $stats['patent_count'] > 0 ? $stats['patent_count'] . '+' : '145+' }}
+                    {{ $stats['patent_count'] ?? 0 }}
                 </div>
                 <div class="text-sm text-slate-500 font-medium mt-1">Paten &amp; Sederhana</div>
             </div>
@@ -25,16 +25,9 @@
                     <i data-lucide="award" class="w-6 h-6" aria-hidden="true"></i>
                 </div>
                 <div class="text-2xl sm:text-3xl font-bold font-heading text-navy-900">
-                    {{ isset($stats['brand_count']) && $stats['brand_count'] > 0 ? $stats['brand_count'] . '+' : '320+' }}
+                    {{ $stats['brand_count'] ?? 0 }}
                 </div>
                 <div class="text-sm text-slate-500 font-medium mt-1">Merek &amp; Desain Industri</div>
-            </div>
-            <div class="text-center px-4 py-2 pt-4 sm:pt-2">
-                <div class="inline-flex p-3 rounded-2xl bg-purple-50 text-purple-600 mb-3">
-                    <i data-lucide="users" class="w-6 h-6" aria-hidden="true"></i>
-                </div>
-                <div class="text-2xl sm:text-3xl font-bold font-heading text-navy-900">99.8%</div>
-                <div class="text-sm text-slate-500 font-medium mt-1">Tingkat Keberhasilan</div>
             </div>
         </div>
     </section>
@@ -81,27 +74,18 @@
                     <div class="absolute inset-0 bg-gold-500/10 rounded-3xl transform rotate-3" aria-hidden="true">
                     </div>
                     <div class="relative bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xl space-y-6">
-                        <div class="flex items-center gap-4">
-                            <div
-                                class="w-14 h-14 rounded-2xl bg-navy-900 text-gold-500 flex items-center justify-center text-xl font-bold font-heading shrink-0">
-                                20
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-lg text-navy-900">Tahun Dedikasi Inovasi</h3>
-                                <p class="text-sm text-slate-500">Melayani ratusan riset dan hak cipta dosen &amp;
-                                    mahasiswa.</p>
-                            </div>
-                        </div>
                         <blockquote class="text-slate-600 text-sm italic border-l-4 border-gold-500 pl-4 py-1">
                             "Perlindungan kekayaan intelektual bukan sekadar legalitas hukum, tetapi bentuk penghargaan
                             tertinggi terhadap kreativitas dan karya anak bangsa."
                         </blockquote>
-                        <div
-                            class="flex items-center justify-between pt-4 border-t border-slate-100 text-sm text-slate-500 font-medium">
-                            <span>{{ app_setting('head_sentra_title', 'Ketua Sentra KI Universitas') }}</span>
-                            <span
-                                class="text-navy-900 font-bold">{{ app_setting('head_sentra_name', 'Dr. H. Ahmad Fauzi, M.T.') }}</span>
-                        </div>
+                        @if (filled(app_setting('head_sentra_name')))
+                            <div
+                                class="flex items-center justify-between pt-4 border-t border-slate-100 text-sm text-slate-500 font-medium">
+                                <span>{{ app_setting('head_sentra_title', 'Ketua Sentra KI Universitas') }}</span>
+                                <span
+                                    class="text-navy-900 font-bold">{{ app_setting('head_sentra_name') }}</span>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -118,10 +102,6 @@
                 <h2 class="font-heading font-bold text-3xl sm:text-4xl text-navy-900 tracking-tight">
                     Pilih Layanan KI yang Anda Butuhkan
                 </h2>
-                <p class="text-slate-600 text-sm sm:text-base">
-                    Kami melayani berbagai jenis pendaftaran Kekayaan Intelektual dengan panduan persyaratan yang jelas
-                    dan mudah.
-                </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -225,9 +205,6 @@
             <h2 class="font-heading font-bold text-3xl sm:text-4xl text-navy-900 tracking-tight">
                 Alur Mudah Pengajuan KI
             </h2>
-            <p class="text-slate-600 text-sm sm:text-base">
-                Proses pendaftaran dirancang cepat dan transparan dalam tahapan utama yang terstandarisasi.
-            </p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
@@ -368,8 +345,6 @@
                     <h2 class="font-heading font-bold text-3xl sm:text-4xl mt-3 text-white tracking-tight">
                         Template &amp; Dokumen Penting
                     </h2>
-                    <p class="text-slate-400 text-sm mt-2">Unduh format surat pernyataan dan panduan resmi pendaftaran
-                        KI.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <a href="{{ route('informasi.index', ['kategori' => 'template_dokumen']) }}"
@@ -426,7 +401,7 @@
                             </div>
                             <div class="min-w-0">
                                 <h3 class="font-bold text-base text-white truncate">Surat Pernyataan Hak Cipta</h3>
-                                <p class="text-sm text-slate-400 mt-0.5">Format DOCX • 245 KB</p>
+                                <p class="text-sm text-slate-400 mt-0.5">Format DOCX • Resmi LPPM</p>
                             </div>
                         </div>
                         <a href="{{ route('dokumen.unduh', 'surat-pernyataan-hak-cipta') }}"
@@ -491,9 +466,6 @@
             <h2 class="font-heading font-bold text-3xl sm:text-4xl text-navy-900 tracking-tight">
                 Frequently Asked Questions
             </h2>
-            <p class="text-slate-600 text-sm sm:text-base">
-                Temukan jawaban atas hal-hal yang sering ditanyakan seputar layanan KI.
-            </p>
         </div>
 
         <div class="space-y-4">
@@ -562,7 +534,7 @@
         <div class="mt-8 text-center">
             <a href="{{ route('informasi.index', ['kategori' => 'faq']) }}"
                 class="inline-flex items-center gap-2 text-sm font-semibold text-navy-900 hover:text-blue-700 transition">
-                <span>Punya Pertanyaan Lain? Lihat Pusat Informasi &amp; FAQ Lengkap &rarr;</span>
+                <span>Lihat Semua FAQ &rarr;</span>
             </a>
         </div>
     </section>

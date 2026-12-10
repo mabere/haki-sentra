@@ -27,9 +27,6 @@
         <!-- Header Section -->
         <div class="border-b border-slate-200 pb-5">
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Pengaturan Profil Pengguna</h1>
-            <p class="text-sm md:text-base text-slate-600 mt-1">
-                Kelola data pribadi, foto profil akun, dan informasi biodata akademik Anda.
-            </p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -131,11 +128,7 @@
                                         d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                 </svg>
                             </div>
-                            <div>
-                                <h2 class="text-base sm:text-lg font-bold text-slate-900">Foto Profil &amp; Data Akun</h2>
-                                <p class="text-sm text-slate-500">Unggah foto resmi untuk identitas pada sistem dan laporan.
-                                </p>
-                            </div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900">Foto Profil &amp; Data Akun</h2>
                         </div>
 
                         <!-- Upload Foto Profil Section -->
@@ -168,8 +161,7 @@
                                     Foto Profil Resmi
                                 </label>
                                 <p class="text-sm text-slate-500 leading-relaxed max-w-xl">
-                                    Format yang didukung: PNG, JPG, JPEG, atau WEBP. Ukuran maksimal 2MB. Foto berlatar
-                                    belakang rapi disarankan untuk keperluan akademik.
+                                    PNG, JPG, atau WEBP (maks. 2 MB).
                                 </p>
                                 <div class="pt-2">
                                     <input type="file" name="photo" id="photo"
@@ -218,7 +210,7 @@
                                 </label>
                                 <input type="text" name="phone" id="phone"
                                     value="{{ old('phone', $user->phone ?? ($user->lecturer->phone ?? '')) }}"
-                                    placeholder="Contoh: 081234567890"
+                                    placeholder="081234567890"
                                     class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                 @error('phone')
                                     <p class="text-sm text-rose-600 font-medium">{{ $message }}</p>
@@ -240,12 +232,8 @@
                                             d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                                     </svg>
                                 </div>
-                                <div>
-                                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Biodata Dosen &amp; Homebase
-                                    </h2>
-                                    <p class="text-sm text-slate-500">Informasi jabatan akademik, afiliasi homebase, dan
-                                        pengenal publikasi.</p>
-                                </div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900">Biodata Dosen &amp; Homebase
+                                </h2>
                             </div>
 
                             <!-- Homebase Info Box (Readonly) -->
@@ -268,7 +256,7 @@
                                 <div class="space-y-1.5">
                                     <label for="nidn" class="block text-sm font-semibold text-slate-800">NIDN</label>
                                     <input type="text" name="nidn" id="nidn"
-                                        value="{{ old('nidn', $user->lecturer->nidn) }}" placeholder="Contoh: 0012058001"
+                                        value="{{ old('nidn', $user->lecturer->nidn) }}"
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                     @error('nidn')
                                         <p class="text-sm text-rose-600 font-medium">{{ $message }}</p>
@@ -280,7 +268,7 @@
                                     <label for="nip" class="block text-sm font-semibold text-slate-800">NIP /
                                         NUPTK</label>
                                     <input type="text" name="nip" id="nip"
-                                        value="{{ old('nip', $user->lecturer->nip) }}" placeholder="Nomor Induk Pegawai"
+                                        value="{{ old('nip', $user->lecturer->nip) }}"
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                     @error('nip')
                                         <p class="text-sm text-rose-600 font-medium">{{ $message }}</p>
@@ -309,7 +297,7 @@
                                         Depan</label>
                                     <input type="text" name="front_title" id="front_title"
                                         value="{{ old('front_title', $user->lecturer->front_title) }}"
-                                        placeholder="Contoh: Dr., Prof., Ir."
+                                        placeholder="Dr., Prof."
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                 </div>
 
@@ -319,7 +307,7 @@
                                         Belakang</label>
                                     <input type="text" name="back_title" id="back_title"
                                         value="{{ old('back_title', $user->lecturer->back_title) }}"
-                                        placeholder="Contoh: M.Kom., Ph.D., S.T."
+                                        placeholder="M.Kom., Ph.D."
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                 </div>
 
@@ -329,7 +317,6 @@
                                         ID</label>
                                     <input type="text" name="sinta_id" id="sinta_id"
                                         value="{{ old('sinta_id', $user->lecturer->sinta_id) }}"
-                                        placeholder="Contoh: 6012345"
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                 </div>
 
@@ -339,7 +326,6 @@
                                         Author ID</label>
                                     <input type="text" name="scopus_id" id="scopus_id"
                                         value="{{ old('scopus_id', $user->lecturer->scopus_id) }}"
-                                        placeholder="Contoh: 57211234567"
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                 </div>
 
@@ -349,7 +335,6 @@
                                         class="block text-sm font-semibold text-slate-800">Google Scholar ID</label>
                                     <input type="text" name="google_scholar_id" id="google_scholar_id"
                                         value="{{ old('google_scholar_id', $user->lecturer->google_scholar_id) }}"
-                                        placeholder="Contoh: ABCDE12345"
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                 </div>
 
@@ -386,9 +371,6 @@
                                                 class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-800 tracking-wider">SINTA
                                                 &bull; Google Scholar</span>
                                         </h2>
-                                        <p class="text-sm text-slate-500 mt-0.5">
-                                            Sinkronisasi Data SINTA dan sitasi Google Scholar
-                                        </p>
                                     </div>
                                 </div>
 
@@ -415,8 +397,7 @@
                                     </span>
                                 </div>
                                 <span class="text-sm text-slate-500 italic">
-                                    *Jika baru mengisi SINTA ID atau Scholar ID di atas, gunakan tombol "Simpan &
-                                    Sinkronkan" di bawah.
+                                    Setelah mengubah ID di Biodata Akademik, klik "Simpan &amp; Sinkronkan".
                                 </span>
                             </div>
 
@@ -427,21 +408,18 @@
                                         Score Overall</p>
                                     <p class="text-2xl font-extrabold text-emerald-700 mt-1">
                                         {{ number_format($user->lecturer->sinta_score_overall ?? 0) }}</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Akumulasi skor seluruh luaran</p>
                                 </div>
                                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
                                     <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">SINTA
                                         Score 3-Yr</p>
                                     <p class="text-2xl font-extrabold text-blue-700 mt-1">
                                         {{ number_format($user->lecturer->sinta_score_3year ?? 0) }}</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Skor luaran 3 tahun terakhir</p>
                                 </div>
                                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
                                     <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Scholar
                                         Citations</p>
                                     <p class="text-2xl font-extrabold text-amber-700 mt-1">
                                         {{ number_format($user->lecturer->google_scholar_citations ?? 0) }}</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Total sitasi artikel publikasi</p>
                                 </div>
                                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
                                     <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">h-index /
@@ -449,7 +427,6 @@
                                     <p class="text-2xl font-extrabold text-purple-700 mt-1">
                                         {{ $user->lecturer->google_scholar_h_index ?? 0 }} /
                                         {{ $user->lecturer->google_scholar_i10_index ?? 0 }}</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Indeks produktivitas &amp; sitasi</p>
                                 </div>
                             </div>
 
@@ -506,8 +483,7 @@
                             </div>
                             <div>
                                 <h2 class="text-base sm:text-lg font-bold text-slate-900">Ganti Password (Opsional)</h2>
-                                <p class="text-sm text-slate-500">Kosongkan jika Anda tidak ingin mengubah password akun
-                                    Anda saat ini.</p>
+                                <p class="text-sm text-slate-500">Kosongkan jika tidak ingin mengganti password.</p>
                             </div>
                         </div>
 
@@ -531,7 +507,6 @@
                                     Ulangi Password Baru
                                 </label>
                                 <input type="password" name="password_confirmation" id="password_confirmation"
-                                    placeholder="Ketik ulang password baru"
                                     class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                             </div>
                         </div>

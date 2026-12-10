@@ -45,8 +45,6 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-bold text-slate-900">Data Dosen & Manajemen Akun SIM-LPPM</h1>
-                <p class="text-sm text-slate-500">Kelola master data pengajar, nomor induk (NIDN/NIP), prodi, ID
-                    SINTA/Scopus, serta status akun login.</p>
             </div>
 
             <div class="flex items-center gap-2.5">
@@ -334,19 +332,19 @@
                     @csrf
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1.5">Nama Lengkap (Tanpa Gelar) *</label>
-                        <input type="text" name="name" required placeholder="Contoh: Muhammad Ilham"
+                        <input type="text" name="name" required
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="text-sm block font-semibold text-slate-700 mb-1.5">Gelar Depan</label>
-                            <input type="text" name="front_title" placeholder="Contoh: Dr., Ir., Prof."
+                            <input type="text" name="front_title" placeholder="Dr., Prof."
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                         </div>
                         <div>
                             <label class="text-sm block font-semibold text-slate-700 mb-1.5">Gelar Belakang</label>
-                            <input type="text" name="back_title" placeholder="Contoh: M.Kom., Ph.D."
+                            <input type="text" name="back_title" placeholder="M.Kom., Ph.D."
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                         </div>
                     </div>
@@ -354,12 +352,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="text-sm block font-semibold text-slate-700 mb-1.5">NIDN *</label>
-                            <input type="text" name="nidn" required placeholder="Contoh: 0015088501"
+                            <input type="text" name="nidn" required
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                         </div>
                         <div>
                             <label class="text-sm block font-semibold text-slate-700 mb-1.5">NIP</label>
-                            <input type="text" name="nip" placeholder="Contoh: 198508152010121001"
+                            <input type="text" name="nip"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                         </div>
                     </div>
@@ -397,7 +395,7 @@
                         </div>
                         <div>
                             <label class="text-sm block font-semibold text-slate-700 mb-1.5">Password awal (minimal 12 karakter)</label>
-                            <input type="password" name="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="Buat password sementara yang kuat"
+                            <input type="password" name="password" required minlength="12" maxlength="128" autocomplete="new-password"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                         </div>
                     </div>
@@ -405,12 +403,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="text-sm block font-semibold text-slate-700 mb-1.5">SINTA ID</label>
-                            <input type="text" name="sinta_id" placeholder="Contoh: 6012345"
+                            <input type="text" name="sinta_id"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                         </div>
                         <div>
                             <label class="text-sm block font-semibold text-slate-700 mb-1.5">Scopus Author ID</label>
-                            <input type="text" name="scopus_id" placeholder="Contoh: 57210987654"
+                            <input type="text" name="scopus_id"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                         </div>
                     </div>
@@ -418,7 +416,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="text-sm block font-semibold text-slate-700 mb-1.5">Google Scholar ID</label>
-                            <input type="text" name="google_scholar_id" placeholder="Contoh: ABCDE12345"
+                            <input type="text" name="google_scholar_id"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                         </div>
                         <div>
@@ -430,7 +428,7 @@
 
                     <div>
                         <label class="text-sm block font-semibold text-slate-700 mb-1.5">Nomor WhatsApp / HP</label>
-                        <input type="text" name="phone" placeholder="Contoh: 081234567890"
+                        <input type="text" name="phone"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                     </div>
 
@@ -526,7 +524,7 @@
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1.5">Reset Password (Kosongkan jika tidak
                                 ganti)</label>
-                            <input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Minimal 12 karakter untuk mengganti"
+                            <input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Minimal 12 karakter"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-hidden transition">
                         </div>
                     </div>

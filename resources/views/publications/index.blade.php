@@ -7,7 +7,6 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl font-bold text-slate-900">Daftar Publikasi Ilmiah</h1>
-            <p class="text-sm text-slate-500">Kelola artikel jurnal internasional, nasional, dan prosiding seminar Anda.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -39,7 +38,7 @@
                     <input type="text"
                            name="q"
                            value="{{ request('q') }}"
-                           placeholder="Contoh: Machine Learning, IEEE, 10.1016..."
+                           placeholder="Judul, jurnal, atau DOI..."
                            class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -249,7 +248,6 @@
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 </div>
                                 <p class="text-sm font-semibold text-slate-800">Belum ada publikasi ditemukan</p>
-                                <p class="text-sm text-slate-500">Mulai input publikasi ilmiah Anda atau tarik otomatis metadata dari nomor DOI.</p>
                                 <a href="{{ route('dosen.publications.create') }}" class="inline-block mt-2 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-sm font-semibold">
                                     + Tambah Sekarang
                                 </a>
@@ -305,14 +303,9 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/>
                             </svg>
                         </div>
-                        <div>
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900" id="modal-title">
-                                Impor Publikasi SINTA & Google Scholar
-                            </h3>
-                            <p class="text-sm text-slate-500">
-                                Pratinjau terintegrasi dengan deduplikasi cerdas tanpa rekaman ganda.
-                            </p>
-                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900" id="modal-title">
+                            Impor Publikasi SINTA & Google Scholar
+                        </h3>
                     </div>
                     <button type="button"
                             @click="if(!importing) showModal = false"
@@ -336,7 +329,7 @@
                             </div>
                             <h4 class="text-sm sm:text-base font-bold text-amber-900">ID SINTA atau Google Scholar Belum Terisi</h4>
                             <p class="text-sm text-amber-700 max-w-md mx-auto">
-                                Agar sistem dapat menarik data artikel secara otomatis, silakan lengkapi nomor ID SINTA atau ID Google Scholar Anda pada menu Pengaturan Profil Dosen.
+                                Lengkapi SINTA ID atau Google Scholar ID pada Pengaturan Profil terlebih dahulu.
                             </p>
                             <div class="pt-2">
                                 <a href="{{ route('profile.edit') }}"
@@ -360,10 +353,7 @@
                                 </div>
                             </div>
                             <div>
-                                <h4 class="text-sm sm:text-base font-bold text-slate-900">Menghubungkan ke Portal Akademik...</h4>
-                                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
-                                    Mengambil publikasi dari SINTA & Google Scholar, menganalisis nomor DOI, dan mencocokkan data duplikasi dengan sistem SIM-LPPM.
-                                </p>
+                                <h4 class="text-sm sm:text-base font-bold text-slate-900">Memuat publikasi dari SINTA &amp; Google Scholar...</h4>
                             </div>
                         </div>
                     </template>
@@ -424,19 +414,6 @@
                             <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
                                 <span class="text-[11px] sm:text-sm font-semibold uppercase tracking-wider text-indigo-700">Dua Portal (Tergabung)</span>
                                 <p class="text-lg sm:text-xl font-black text-indigo-700 mt-0.5" x-text="summary.total_merged || 0"></p>
-                            </div>
-                        </div>
-
-                        <!-- Info Box Deduplikasi Cerdas -->
-                        <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 text-sm text-indigo-900 flex items-start gap-2.5">
-                            <svg class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                            <div class="space-y-0.5">
-                                <span class="font-bold">Deduplikasi Otomatis Aktif:</span>
-                                <p class="text-indigo-800 text-sm leading-relaxed">
-                                    Artikel yang ditemukan di <strong>SINTA dan Google Scholar</strong> telah disatukan secara otomatis sehingga tidak ada data ganda. Artikel yang sudah pernah terdaftar di SIM-LPPM dinonaktifkan dari pemilihan.
-                                </p>
                             </div>
                         </div>
 
@@ -603,21 +580,14 @@
                                 </svg>
                             </div>
                             <h4 class="text-sm sm:text-base font-bold text-emerald-900" x-text="successMessage"></h4>
-                            <p class="text-sm text-emerald-700">Halaman akan diperbarui otomatis dalam sesaat...</p>
+                            <p class="text-sm text-emerald-700">Memuat ulang halaman...</p>
                         </div>
                     </template>
 
                 </div>
 
                 <!-- Modal Footer -->
-                <div class="px-5 sm:px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div class="text-sm text-slate-600">
-                        <template x-if="hasId && !loading && articles.length > 0">
-                            <span><strong class="text-indigo-600 font-bold" x-text="selectedCount"></strong> artikel terpilih untuk dimasukkan ke data publikasi.</span>
-                        </template>
-                    </div>
-
-                    <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                <div class="px-5 sm:px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex items-center justify-end gap-2.5">
                         <button type="button"
                                 @click="if(!importing) showModal = false"
                                 :disabled="importing"
@@ -644,7 +614,6 @@
                                 <span x-text="importing ? 'Sedang Mengimpor...' : 'Impor (' + selectedCount + ') Artikel Terpilih'"></span>
                             </button>
                         </template>
-                    </div>
                 </div>
 
             </div>

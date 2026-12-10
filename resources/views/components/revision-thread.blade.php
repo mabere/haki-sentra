@@ -20,10 +20,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                 </svg>
             </div>
-            <div>
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">Catatan Revisi &amp; Dialog Verifikasi</h3>
-                <p class="text-sm text-slate-500">Komunikasi dua arah dan riwayat berkas perbaikan antara Verifikator LPPM dan Dosen pengusul.</p>
-            </div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Catatan Revisi &amp; Dialog Verifikasi</h3>
         </div>
         <span class="px-2.5 py-1 rounded-full text-sm font-bold {{ $isRevision ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-100 text-slate-600' }}">
             {{ $comments->count() }} Catatan
@@ -37,9 +34,9 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
             <div class="text-sm text-amber-900">
-                <span class="font-bold">Perhatian: Usulan Ini Memerlukan Perbaikan Berkas!</span>
-                <p class="mt-0.5 text-sm text-amber-800 leading-relaxed">
-                    Silakan baca catatan verifikator di bawah, berikan penjelasan tanggapan atau unggah berkas perbaikan, lalu kirimkan kembali untuk diajukan ulang ke antrian verifikator LPPM.
+                <span class="font-bold">Usulan Memerlukan Perbaikan</span>
+                <p class="mt-0.5 text-sm text-amber-800">
+                    Periksa catatan di bawah, unggah berkas perbaikan jika diperlukan, lalu klik "Kirim &amp; Ajukan Ulang".
                 </p>
             </div>
         </div>
@@ -53,7 +50,6 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
                 </svg>
                 <p class="text-sm text-slate-500 font-medium">Belum ada catatan revisi pada usulan ini.</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">Semua komunikasi perbaikan berkas akan tercatat di sini secara transparan.</p>
             </div>
         @else
             <div class="space-y-4">
@@ -131,7 +127,7 @@
 
                 <div>
                     <textarea name="comment" rows="3" required
-                              placeholder="{{ $isOwner ? 'Tulis penjelasan revisi yang telah Anda lakukan, klarifikasi isi usulan, atau rincian berkas yang dilampirkan...' : 'Tuliskan poin-poin yang harus diperbaiki oleh dosen pengusul secara spesifik...' }}"
+                              placeholder="{{ $isOwner ? 'Tulis tanggapan atau penjelasan revisi...' : 'Tulis poin perbaikan untuk dosen pengusul...' }}"
                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition"></textarea>
                 </div>
 

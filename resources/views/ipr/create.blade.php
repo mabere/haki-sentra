@@ -32,7 +32,7 @@
                     <label class="block text-sm font-semibold uppercase tracking-wider text-slate-700 mb-1">
                         Judul Ciptaan / Invensi / Merek <span class="text-rose-500">*</span>
                     </label>
-                    <textarea name="title" rows="3" required placeholder="Masukkan judul ciptaan atau invensi secara lengkap..."
+                    <textarea name="title" rows="3" required
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">{{ old('title') }}</textarea>
                     @error('title')
                         <p class="text-sm text-rose-600 mt-1">{{ $message }}</p>
@@ -64,7 +64,7 @@
                             Sub-Jenis / Bidang
                         </label>
                         <input type="text" name="sub_type" value="{{ old('sub_type') }}"
-                            placeholder="Contoh: Program Komputer, Karya Tulis, Modul..."
+                            placeholder="Program Komputer, Karya Tulis"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                     </div>
 
@@ -74,7 +74,7 @@
                             Pemegang Hak Cipta/Paten <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" name="rights_holder" required
-                            value="{{ old('rights_holder', 'Universitas') }}" placeholder="Universitas / Individu / Lembaga"
+                            value="{{ old('rights_holder', 'Universitas') }}"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                     </div>
 
@@ -110,7 +110,7 @@
                             Nomor Permohonan DJKI
                         </label>
                         <input type="text" name="application_number" value="{{ old('application_number') }}"
-                            placeholder="Contoh: EC00202512345"
+                            placeholder="EC00202512345"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                     </div>
 
@@ -129,7 +129,7 @@
                             Nomor Pencatatan / Sertifikat
                         </label>
                         <input type="text" name="registration_number" value="{{ old('registration_number') }}"
-                            placeholder="Contoh: 000789123"
+                            placeholder="000789123"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                     </div>
 
@@ -148,11 +148,7 @@
             <!-- Section 3: Tim Inventor / Pencipta (Repeater Dinamis) -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                        <h2 class="text-sm font-bold text-slate-900">3. Tim Inventor / Pencipta</h2>
-                        <p class="text-sm text-slate-500">Tentukan susunan pencipta/inventor beserta persentase kontribusi.
-                        </p>
-                    </div>
+                    <h2 class="text-sm font-bold text-slate-900">3. Tim Inventor / Pencipta</h2>
                     <button type="button" @click="addInventor()"
                         class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold text-sm transition flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -167,8 +163,7 @@
                     <span class="text-slate-600 font-medium">Total Persentase Kontribusi:</span>
                     <span :class="totalPercentage === 100 ? 'text-emerald-600 font-bold' : 'text-amber-600 font-bold'">
                         <span x-text="totalPercentage"></span>%
-                        <span x-show="totalPercentage !== 100" class="text-[10px] text-slate-500 font-normal ml-1">(Bisa
-                            disesuaikan total 100%)</span>
+                        <span x-show="totalPercentage !== 100" class="text-[10px] text-slate-500 font-normal ml-1">(Target 100%)</span>
                     </span>
                 </div>
 
@@ -200,7 +195,6 @@
                                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Lengkap &
                                         Gelar</label>
                                     <input type="text" :name="`inventors[${index}][name]`" x-model="inv.name" required
-                                        placeholder="Nama Lengkap Inventor"
                                         class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
 
@@ -234,7 +228,7 @@
                                         (%)</label>
                                     <input type="number" :name="`inventors[${index}][contribution_percentage]`"
                                         x-model.number="inv.contribution_percentage" min="0" max="100"
-                                        step="0.1" placeholder="Contoh: 60"
+                                        step="0.1"
                                         class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
 
@@ -243,7 +237,7 @@
                                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Institusi /
                                         Afiliasi</label>
                                     <input type="text" :name="`inventors[${index}][affiliation]`"
-                                        x-model="inv.affiliation" placeholder="Institusi (Default: Universitas)"
+                                        x-model="inv.affiliation"
                                         class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
@@ -266,8 +260,7 @@
                         </label>
                         <input type="file" name="certificate" accept=".pdf"
                             class="w-full text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
-                        <p class="text-[11px] text-slate-400 mt-1">Sertifikat pencatatan ciptaan / paten resmi (Maks 10
-                            MB).</p>
+                        <p class="text-[11px] text-slate-400 mt-1">PDF, maks. 10 MB.</p>
                     </div>
 
                     <!-- Deskripsi Invensi PDF -->
@@ -277,8 +270,7 @@
                         </label>
                         <input type="file" name="description_file" accept=".pdf"
                             class="w-full text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-                        <p class="text-[11px] text-slate-400 mt-1">Dokumen spesifikasi paten atau uraian ciptaan (Maks 10
-                            MB).</p>
+                        <p class="text-[11px] text-slate-400 mt-1">PDF, maks. 10 MB.</p>
                     </div>
                 </div>
             </div>

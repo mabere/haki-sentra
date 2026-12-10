@@ -77,7 +77,6 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Pusat Informasi &amp; Template Dokumen KI</h1>
-            <p class="text-sm text-slate-500 mt-1">Kelola data dinamis alur SOP, template berkas unduhan, tanya jawab (FAQ), pengumuman, dan panduan publik.</p>
         </div>
 
         <div class="flex items-center gap-2.5 shrink-0">
@@ -103,42 +102,27 @@
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-sm font-semibold uppercase tracking-wider text-slate-400 block">Total Data</span>
-            <div class="flex items-center justify-between mt-1">
-                <span class="text-2xl font-extrabold text-slate-900">{{ $stats['total'] }}</span>
-                <span class="px-2 py-0.5 rounded text-sm font-bold bg-slate-100 text-slate-700">Semua</span>
-            </div>
+            <span class="text-2xl font-extrabold text-slate-900 mt-1 block">{{ $stats['total'] }}</span>
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-sm font-semibold uppercase tracking-wider text-slate-400 block">Alur &amp; Syarat</span>
-            <div class="flex items-center justify-between mt-1">
-                <span class="text-2xl font-extrabold text-indigo-600">{{ $stats['alur_syarat'] }}</span>
-                <span class="px-2 py-0.5 rounded text-sm font-bold bg-indigo-50 text-indigo-700">Tahapan</span>
-            </div>
+            <span class="text-2xl font-extrabold text-indigo-600 mt-1 block">{{ $stats['alur_syarat'] }}</span>
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-sm font-semibold uppercase tracking-wider text-slate-400 block">Template Unduhan</span>
-            <div class="flex items-center justify-between mt-1">
-                <span class="text-2xl font-extrabold text-purple-600">{{ $stats['template_dokumen'] }}</span>
-                <span class="px-2 py-0.5 rounded text-sm font-bold bg-purple-50 text-purple-700">Berkas</span>
-            </div>
+            <span class="text-2xl font-extrabold text-purple-600 mt-1 block">{{ $stats['template_dokumen'] }}</span>
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-sm font-semibold uppercase tracking-wider text-slate-400 block">Tanya Jawab (FAQ)</span>
-            <div class="flex items-center justify-between mt-1">
-                <span class="text-2xl font-extrabold text-emerald-600">{{ $stats['faq'] }}</span>
-                <span class="px-2 py-0.5 rounded text-sm font-bold bg-emerald-50 text-emerald-700">Tanya Jawab</span>
-            </div>
+            <span class="text-2xl font-extrabold text-emerald-600 mt-1 block">{{ $stats['faq'] }}</span>
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs col-span-2 sm:col-span-1">
             <span class="text-sm font-semibold uppercase tracking-wider text-slate-400 block">Pengumuman</span>
-            <div class="flex items-center justify-between mt-1">
-                <span class="text-2xl font-extrabold text-amber-600">{{ $stats['pengumuman'] }}</span>
-                <span class="px-2 py-0.5 rounded text-sm font-bold bg-amber-50 text-amber-700">Berita</span>
-            </div>
+            <span class="text-2xl font-extrabold text-amber-600 mt-1 block">{{ $stats['pengumuman'] }}</span>
         </div>
     </div>
 
@@ -321,7 +305,6 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
                                 <p class="text-sm font-semibold text-slate-600">Belum ada data informasi pada kategori ini.</p>
-                                <p class="text-sm text-slate-400 mt-0.5">Klik tombol "+ Tambah Data / Dokumen" di kanan atas untuk membuat konten baru.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -341,10 +324,7 @@
     <div x-show="createModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" style="display: none;">
         <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto" @click.outside="createModalOpen = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
-                <div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900">Tambah Informasi / Template Dokumen Baru</h3>
-                    <p class="text-sm text-slate-500">Data yang ditambahkan akan langsung terhubung ke landing page publik dan laman panduan.</p>
-                </div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Tambah Informasi / Template Dokumen Baru</h3>
                 <button type="button" @click="createModalOpen = false" class="text-slate-400 hover:text-slate-600 text-2xl font-semibold leading-none">&times;</button>
             </div>
 
@@ -366,8 +346,8 @@
 
                     <!-- Urutan Tampilan -->
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1.5">Urutan Urutan Tampilan (#)</label>
-                        <input type="number" name="order" value="1" min="0" placeholder="1, 2, 3..."
+                        <label class="block font-semibold text-slate-700 mb-1.5">Urutan Tampilan (#)</label>
+                        <input type="number" name="order" value="1" min="0"
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
                     </div>
                 </div>
@@ -375,7 +355,7 @@
                 <!-- Judul -->
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Judul Informasi / Dokumen *</label>
-                    <input type="text" name="title" required placeholder="Contoh: Formulir Pendaftaran Merek Dagang LPPM"
+                    <input type="text" name="title" required
                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
                 </div>
 
@@ -383,7 +363,7 @@
                     <!-- Badge Text -->
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1.5">Badge / Label (Opsional)</label>
-                        <input type="text" name="badge_text" placeholder="Contoh: DOCX, Wajib, PDF, Baru, Langkah 1"
+                        <input type="text" name="badge_text" placeholder="DOCX, PDF, Wajib"
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
                     </div>
 
@@ -405,14 +385,14 @@
                 <!-- Deskripsi Singkat -->
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Deskripsi Singkat (Ringkasan)</label>
-                    <textarea name="description" rows="2" placeholder="Ringkasan penjelasan untuk ditampilkan pada kartu atau daftar..."
+                    <textarea name="description" rows="2"
                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition"></textarea>
                 </div>
 
                 <!-- Konten Lengkap -->
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Konten Lengkap / Penjelasan / Jawaban FAQ</label>
-                    <textarea name="content" rows="4" placeholder="Tulis rincian syarat, langkah-langkah detail, materi pengumuman, atau jawaban lengkap FAQ..."
+                    <textarea name="content" rows="4"
                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition"></textarea>
                 </div>
 
@@ -421,13 +401,13 @@
                     <label class="block font-semibold text-slate-700 mb-1.5">File Lampiran Dokumen (DOCX, PDF, XLS, ZIP)</label>
                     <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip"
                            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:text-sm file:font-semibold hover:file:bg-blue-700 transition">
-                    <p class="text-[11px] text-slate-400 mt-1">Format didukung: PDF, Word (DOC/DOCX), Excel (XLS/XLSX), ZIP. Maksimal 10 MB.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Maks. 10 MB.</p>
                 </div>
 
                 <!-- Link Eksternal -->
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Tautan Eksternal (Opsional)</label>
-                    <input type="url" name="external_link" placeholder="https://dgip.go.id atau tautan Google Drive..."
+                    <input type="url" name="external_link" placeholder="https://..."
                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
                 </div>
 
@@ -458,10 +438,7 @@
     <div x-show="editModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" style="display: none;">
         <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto" @click.outside="editModalOpen = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
-                <div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900">Edit Data Informasi / Template Dokumen</h3>
-                    <p class="text-sm text-slate-500">Perbarui rincian, berkas dokumen unduhan, atau status publikasi.</p>
-                </div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Edit Data Informasi / Template Dokumen</h3>
                 <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 text-2xl font-semibold leading-none">&times;</button>
             </div>
 
@@ -484,7 +461,7 @@
 
                     <!-- Urutan Tampilan -->
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1.5">Urutan Urutan Tampilan (#)</label>
+                        <label class="block font-semibold text-slate-700 mb-1.5">Urutan Tampilan (#)</label>
                         <input type="number" name="order" x-model="editData.order" min="0"
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
                     </div>
@@ -501,7 +478,7 @@
                     <!-- Badge Text -->
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1.5">Badge / Label (Opsional)</label>
-                        <input type="text" name="badge_text" x-model="editData.badge_text" placeholder="Contoh: DOCX, Wajib, PDF"
+                        <input type="text" name="badge_text" x-model="editData.badge_text" placeholder="DOCX, PDF, Wajib"
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
                     </div>
 
@@ -545,7 +522,7 @@
                     </template>
                     <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip"
                            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:text-sm file:font-semibold hover:file:bg-amber-700 transition">
-                    <p class="text-[11px] text-slate-400 mt-1">Unggah file baru jika ingin mengganti file yang ada saat ini. Maksimal 10 MB.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Kosongkan jika tidak diganti. Maks. 10 MB.</p>
                 </div>
 
                 <!-- Link Eksternal -->
