@@ -23,7 +23,7 @@ class TrackingController extends Controller
         if (strlen($code) < 6 || strlen($code) > 100) {
             return response()->json([
                 'success' => false,
-                'message' => 'Silakan masukkan nomor permohonan atau kode usulan HKI.',
+                'message' => 'Silakan masukkan nomor permohonan atau kode usulan KI.',
             ], 422);
         }
 
@@ -34,7 +34,7 @@ class TrackingController extends Controller
         if (!$ipr) {
             return response()->json([
                 'success' => false,
-                'message' => "Permohonan dengan nomor/kode '{$code}' tidak ditemukan dalam sistem Sentra HKI. Pastikan nomor permohonan Anda sudah benar.",
+                'message' => "Permohonan dengan nomor/kode '{$code}' tidak ditemukan dalam sistem Sentra KI. Pastikan nomor permohonan Anda sudah benar.",
             ], 404);
         }
 
@@ -74,7 +74,7 @@ class TrackingController extends Controller
 
         if ($ipr->djki_status === 'granted') {
             $currentStep = 4;
-            $statusSummary = 'Sertifikat HKI Resmi Telah Terbit (Granted)';
+            $statusSummary = 'Sertifikat KI Resmi Telah Terbit (Granted)';
             $badgeClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
         } elseif (in_array($ipr->djki_status, ['diajukan', 'pemeriksaan'])) {
             $currentStep = 3;

@@ -106,7 +106,7 @@ class AcademicProfileSyncService
         // Sesuai Buku Pedoman SINTA Kemdikbudristek:
         // Scopus: Q1=40, Q2=30, Q3=20, Q4=10, Non-Q=8
         // SINTA: S1=25, S2=20, S3=15, S4=10, S5=5, S6=3
-        // HKI: Paten=50, Paten Sederhana=30, Hak Cipta=15
+        // KI: Paten=50, Paten Sederhana=30, Hak Cipta=15
         $currentYear = (int) date('Y');
         $threeYearsAgo = $currentYear - 2;
 

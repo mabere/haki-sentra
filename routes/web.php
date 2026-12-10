@@ -4,6 +4,7 @@ use App\Http\Controllers\AppSettingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentTemplateController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IncentiveController;
 use App\Http\Controllers\InformationController;
 use App\Http\Controllers\IntellectualPropertyController;
@@ -17,45 +18,33 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RevisionCommentController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\VerificationController;
-use App\Models\Information;
-use App\Models\IntellectualProperty;
 use Illuminate\Support\Facades\Route;
 
-// Landing page Sentra HKI
-Route::get('/', function () {
-    $stats = [
-        'copyright_count' => IntellectualProperty::where('ipr_type', 'hak_cipta')->count(),
-        'patent_count' => IntellectualProperty::whereIn('ipr_type', ['paten', 'paten_sederhana'])->count(),
-        'brand_count' => IntellectualProperty::whereIn('ipr_type', ['merek', 'desain_industri'])->count(),
-    ];
-
-    $alurs = Information::where('category', 'alur_syarat')->where('is_active', true)->orderBy('order')->get();
-    $templates = Information::where('category', 'template_dokumen')->where('is_active', true)->orderBy('order')->get();
-    $faqs = Information::where('category', 'faq')->where('is_active', true)->orderBy('order')->get();
-    $announcements = Information::where('category', 'pengumuman')->where('is_active', true)->orderBy('order')->get();
-
-    return view('landing', compact('stats', 'alurs', 'templates', 'faqs', 'announcements'));
-})->name('home');
+// Landing page Sentra KI & Sitemap
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', [HomeController::class, 'sitemap'])->name('sitemap');
 
 // Pusat Informasi & Panduan Publik
 Route::get('/informasi', [PublicInformationController::class, 'index'])->name('informasi.index');
 Route::get('/informasi/{slug}', [PublicInformationController::class, 'show'])->name('informasi.show');
 Route::get('/informasi/{slug}/unduh', [PublicInformationController::class, 'download'])->name('informasi.unduh');
 
-// Pelacakan Status HKI Real-Time Publik
+// Pelacakan Status KI Real-Time Publik
 Route::get('/tracking/status', [TrackingController::class, 'track'])->middleware('throttle:20,1')->name('tracking.status');
 Route::post('/tracking/status', [TrackingController::class, 'track'])->middleware('throttle:20,1')->name('tracking.status.post');
 
 // Pusat Unduh Dokumen & Template Resmi (Kompatibilitas Tautan Lama)
 Route::get('/dokumen/unduh/{slug}', [PublicInformationController::class, 'download'])->name('dokumen.unduh');
 
-// Pengajuan Permohonan Cepat HKI Publik
+// Pengajuan Permohonan Cepat KI Publik
 Route::post('/permohonan/ajukan', [PublicSubmissionController::class, 'submit'])->middleware('throttle:5,1')->name('permohonan.ajukan');
 
 // Guest Authentication Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.post');
 });
 
 // Authenticated Routes
@@ -87,7 +76,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/publikasi/{publication}', [PublicationController::class, 'destroy'])->name('publications.destroy');
         Route::get('/publikasi/{publication}/file/{type}', [PublicationController::class, 'downloadFile'])->name('publications.file');
 
-        // Hak Kekayaan Intelektual (HKI)
+        // Hak Kekayaan Intelektual (KI)
         Route::get('/haki', [IntellectualPropertyController::class, 'index'])->name('ipr.index');
         Route::get('/haki/tambah', [IntellectualPropertyController::class, 'create'])->name('ipr.create');
         Route::post('/haki', [IntellectualPropertyController::class, 'store'])->name('ipr.store');
@@ -116,7 +105,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/publikasi/{publication}/review', [VerificationController::class, 'publicationReview'])->name('publications.review');
         Route::post('/publikasi/{publication}/verify', [VerificationController::class, 'publicationVerify'])->name('publications.verify');
 
-        // Validasi HKI
+        // Validasi KI
         Route::get('/haki', [VerificationController::class, 'iprIndex'])->name('ipr.index');
         Route::get('/haki/{intellectualProperty}/review', [VerificationController::class, 'iprReview'])->name('ipr.review');
         Route::post('/haki/{intellectualProperty}/verify', [VerificationController::class, 'iprVerify'])->name('ipr.verify');
@@ -132,7 +121,7 @@ Route::middleware('auth')->group(function () {
             ->name('logs.destroy');
     });
 
-    // Modul Admin Sentra HKI & LPPM
+    // Modul Admin Sentra KI & LPPM
     Route::prefix('admin')->name('admin.')->middleware('role:admin_lppm,verifikator')->group(function () {
         // Financial records and bank details are restricted to Admin LPPM.
         Route::middleware(['role:admin_lppm', 'incentive.enabled'])->group(function () {

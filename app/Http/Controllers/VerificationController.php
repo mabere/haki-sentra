@@ -229,13 +229,13 @@ class VerificationController extends Controller
             'user_id' => Auth::id(),
             'status_before' => $statusBefore,
             'status_after' => $statusAfter,
-            'notes' => $validated['notes'] ?? 'Karya HKI diverifikasi dan disetujui oleh Ketua LPPM / Tim Penilai.',
+            'notes' => $validated['notes'] ?? 'Karya KI diverifikasi dan disetujui oleh Ketua LPPM / Tim Penilai.',
         ]);
 
         $message = match ($statusAfter) {
-            'approved' => 'Karya HKI berhasil disetujui (Approved) oleh Ketua LPPM.',
+            'approved' => 'Karya KI berhasil disetujui (Approved) oleh Ketua LPPM.',
             'revision' => 'Permintaan revisi berkas berhasil dikirim ke dosen/pemohon.',
-            'rejected' => 'Karya HKI telah ditandai ditolak.',
+            'rejected' => 'Karya KI telah ditandai ditolak.',
         };
 
         return redirect()->route('verification.ipr.index')->with('success', $message);

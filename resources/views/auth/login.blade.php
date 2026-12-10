@@ -182,6 +182,13 @@
                 </div>
             </form>
 
+            <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs sm:text-sm text-slate-600">
+                Belum punya akun?
+                <a href="{{ route('register') }}" class="font-semibold text-blue-600 hover:text-blue-800 transition">
+                    Daftar sebagai Dosen
+                </a>
+            </div>
+
         </div>
 
     </div>

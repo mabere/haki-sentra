@@ -61,12 +61,12 @@ class IncentiveFeatureToggleTest extends TestCase
         }
 
         $payload = [
-            'app_name' => 'SENTRA HKI',
+            'app_name' => 'SENTRA KI',
             'institution_name' => 'Universitas Panca Sakti',
             'institution_legal_name' => 'Universitas Panca Sakti Bekasi',
             'institution_city' => 'Bekasi',
             'lppm_name' => 'LPPM',
-            'sentra_hki_name' => 'Sentra HKI',
+            'sentra_hki_name' => 'Sentra KI',
             'head_lppm_name' => 'Dr. H. Ahmad Fauzi, M.T.',
             'head_lppm_title' => 'Kepala LPPM',
             'feature_incentive_enabled' => '1',

@@ -75,7 +75,7 @@
                     </p>
                     <div class="text-slate-500 pt-1">
                         Jenis: <span
-                            class="font-bold text-slate-700 capitalize">{{ $incentiveRequest->claimable_type === \App\Models\Publication::class ? 'Publikasi Ilmiah' : 'Karya HKI' }}</span>
+                            class="font-bold text-slate-700 capitalize">{{ $incentiveRequest->claimable_type === \App\Models\Publication::class ? 'Publikasi Ilmiah' : 'Karya KI' }}</span>
                     </div>
                 </div>
 

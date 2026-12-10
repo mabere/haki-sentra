@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Daftarkan Karya HKI', 'header' => 'Formulir Pendaftaran HKI'])
+@extends('layouts.app', ['title' => 'Daftarkan Karya KI', 'header' => 'Formulir Pendaftaran KI'])
 
 @section('content')
     <div class="max-w-4xl mx-auto space-y-6" x-data="iprForm()">
@@ -12,7 +12,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
-                    <span>Kembali ke Daftar Karya HKI</span>
+                    <span>Kembali ke Daftar Karya KI</span>
                 </a>
                 <h1 class="text-xl font-bold text-slate-900 mt-1">Daftarkan Karya Hak Kekayaan Intelektual (HKI)</h1>
             </div>
@@ -41,10 +41,10 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
-                    <!-- Jenis HKI -->
+                    <!-- Jenis KI -->
                     <div>
                         <label class="block text-sm font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                            Jenis HKI <span class="text-rose-500">*</span>
+                            Jenis KI <span class="text-rose-500">*</span>
                         </label>
                         <select name="ipr_type" x-model="iprType" required
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
@@ -256,7 +256,7 @@
             <!-- Section 4: Berkas Sertifikat & Deskripsi Invensi -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
                 <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">4. Berkas Sertifikat &
-                    Deskripsi HKI</h2>
+                    Deskripsi KI</h2>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <!-- Sertifikat PDF -->

@@ -146,7 +146,7 @@ class DashboardController extends Controller
                 $trendIpr[] = IntellectualProperty::whereYear('application_date', $yr)->count();
             }
 
-            // Proporsi Kategori HKI
+            // Proporsi Kategori KI
             $iprCategories = [
                 'Hak Cipta' => IntellectualProperty::where('ipr_type', 'copyright')->count(),
                 'Paten Biasa' => IntellectualProperty::where('ipr_type', 'patent')->count(),

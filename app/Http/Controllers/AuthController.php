@@ -7,10 +7,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Faculty;
 use App\Models\Lecturer;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -98,6 +101,75 @@ class AuthController extends Controller
 
         return redirect()->intended(route('dashboard'))
             ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+    }
+
+    /**
+     * Show self-registration form for dosen.
+     */
+    public function showRegister()
+    {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
+        $faculties = Faculty::with(['departments' => fn ($q) => $q->orderBy('name')])
+            ->orderBy('name')
+            ->get();
+
+        return view('auth.register', compact('faculties'));
+    }
+
+    /**
+     * Handle self-registration and assign the dosen role automatically.
+     */
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'nidn' => ['nullable', 'string', 'max:20', 'unique:lecturers,nidn'],
+            'department_id' => ['required', 'exists:departments,id'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:8', 'max:128', 'confirmed'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah terdaftar di sistem.',
+            'nidn.unique' => 'NIDN ini sudah terdaftar di sistem.',
+            'department_id.required' => 'Program studi wajib dipilih.',
+            'department_id.exists' => 'Program studi yang dipilih tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
+
+        $user = DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'name' => trim($validated['name']),
+                'email' => strtolower(trim($validated['email'])),
+                'password' => Hash::make($validated['password']),
+                'role' => 'dosen',
+                'phone' => !empty($validated['phone']) ? trim($validated['phone']) : null,
+                'is_active' => true,
+            ]);
+
+            Lecturer::create([
+                'user_id' => $user->id,
+                'department_id' => $validated['department_id'],
+                'nidn' => !empty($validated['nidn']) ? trim($validated['nidn']) : null,
+                'academic_rank' => 'Tenaga Pengajar',
+                'phone' => !empty($validated['phone']) ? trim($validated['phone']) : null,
+            ]);
+
+            return $user;
+        });
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Registrasi berhasil! Selamat datang, ' . $user->name . '.');
     }
 
     /**

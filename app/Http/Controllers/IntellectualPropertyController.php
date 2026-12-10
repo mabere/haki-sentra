@@ -95,7 +95,7 @@ class IntellectualPropertyController extends Controller
             'inventors.*.affiliation' => ['nullable', 'string', 'max:255'],
         ], [
             'title.required' => 'Judul ciptaan / invensi wajib diisi.',
-            'ipr_type.required' => 'Jenis HKI wajib dipilih.',
+            'ipr_type.required' => 'Jenis KI wajib dipilih.',
             'djki_status.required' => 'Status permohonan DJKI wajib dipilih.',
             'rights_holder.required' => 'Pemegang hak wajib diisi.',
             'inventors.required' => 'Minimal harus ada 1 inventor.',
@@ -158,11 +158,11 @@ class IntellectualPropertyController extends Controller
             'user_id' => Auth::id(),
             'status_before' => 'draft',
             'status_after' => 'pending',
-            'notes' => 'Karya HKI baru didaftarkan oleh dosen pengusul.',
+            'notes' => 'Karya KI baru didaftarkan oleh dosen pengusul.',
         ]);
 
         return redirect()->route('dosen.ipr.index')
-            ->with('success', 'Data karya HKI berhasil didaftarkan dan diajukan untuk verifikasi.');
+            ->with('success', 'Data karya KI berhasil didaftarkan dan diajukan untuk verifikasi.');
     }
 
     /**
@@ -173,7 +173,7 @@ class IntellectualPropertyController extends Controller
         $user = Auth::user();
 
         if ($user->isDosen() && $intellectualProperty->user_id !== $user->id) {
-            abort(403, 'Anda tidak memiliki hak untuk melihat data HKI ini.');
+            abort(403, 'Anda tidak memiliki hak untuk melihat data KI ini.');
         }
 
         $intellectualProperty->load(['inventors.lecturer.department', 'verifier', 'verificationLogs.reviewer', 'incentiveRequests.scheme']);
@@ -189,12 +189,12 @@ class IntellectualPropertyController extends Controller
         $user = Auth::user();
 
         if ($user->isDosen() && $intellectualProperty->user_id !== $user->id) {
-            abort(403, 'Anda tidak memiliki hak untuk mengedit data HKI ini.');
+            abort(403, 'Anda tidak memiliki hak untuk mengedit data KI ini.');
         }
 
         if ($intellectualProperty->verification_status === 'approved' && !$user->isAdminLppm()) {
             return redirect()->route('dosen.ipr.show', $intellectualProperty)
-                ->with('info', 'Data HKI yang sudah disetujui tidak dapat diubah kembali.');
+                ->with('info', 'Data KI yang sudah disetujui tidak dapat diubah kembali.');
         }
 
         $intellectualProperty->load('inventors');
@@ -210,7 +210,7 @@ class IntellectualPropertyController extends Controller
         $user = Auth::user();
 
         if ($intellectualProperty->verification_status === 'approved' && !$user->isAdminLppm()) {
-            abort(403, 'Data HKI yang sudah disetujui tidak dapat diubah.');
+            abort(403, 'Data KI yang sudah disetujui tidak dapat diubah.');
         }
 
         if ($user->isDosen() && $intellectualProperty->user_id !== $user->id) {
@@ -300,12 +300,12 @@ class IntellectualPropertyController extends Controller
                 'user_id' => Auth::id(),
                 'status_before' => 'revision',
                 'status_after' => 'pending',
-                'notes' => 'Perbaikan data karya HKI telah dikirimkan kembali oleh dosen.',
+                'notes' => 'Perbaikan data karya KI telah dikirimkan kembali oleh dosen.',
             ]);
         }
 
         return redirect()->route('dosen.ipr.show', $intellectualProperty)
-            ->with('success', 'Data karya HKI berhasil diperbarui.');
+            ->with('success', 'Data karya KI berhasil diperbarui.');
     }
 
     /**
@@ -320,7 +320,7 @@ class IntellectualPropertyController extends Controller
         }
 
         if ($intellectualProperty->verification_status === 'approved' && !$user->isAdminLppm()) {
-            return redirect()->back()->withErrors(['error' => 'Data HKI yang sudah disetujui tidak dapat dihapus.']);
+            return redirect()->back()->withErrors(['error' => 'Data KI yang sudah disetujui tidak dapat dihapus.']);
         }
 
         if ($intellectualProperty->certificate_file && Storage::disk('private')->exists($intellectualProperty->certificate_file)) {
@@ -335,7 +335,7 @@ class IntellectualPropertyController extends Controller
         $intellectualProperty->delete();
 
         return redirect()->route('dosen.ipr.index')
-            ->with('success', 'Data karya HKI berhasil dihapus.');
+            ->with('success', 'Data karya KI berhasil dihapus.');
     }
 
     /**
@@ -346,7 +346,7 @@ class IntellectualPropertyController extends Controller
         $user = Auth::user();
 
         if ($user->isDosen() && $intellectualProperty->user_id !== $user->id) {
-            abort(403, 'Anda tidak memiliki hak untuk mengakses berkas HKI ini.');
+            abort(403, 'Anda tidak memiliki hak untuk mengakses berkas KI ini.');
         }
 
         $path = match ($type) {

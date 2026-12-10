@@ -140,7 +140,7 @@
                                 <td class="py-4 px-4 max-w-xs">
                                      <span
                                          class="inline-block px-2 py-0.5 rounded text-[10px] sm:text-sm font-bold uppercase mb-1 {{ $item->claimable_type === \App\Models\Publication::class ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700' }}">
-                                         {{ $item->claimable_type === \App\Models\Publication::class ? 'Publikasi' : 'Karya HKI' }}
+                                         {{ $item->claimable_type === \App\Models\Publication::class ? 'Publikasi' : 'Karya KI' }}
                                      </span>
                                      <p class="font-bold text-slate-900 leading-snug line-clamp-2">
                                          {{ $item->claimable ? $item->claimable->title : '-' }}

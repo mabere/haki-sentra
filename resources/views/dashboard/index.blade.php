@@ -50,7 +50,7 @@
                 <a href="{{ route('dosen.ipr.index') }}"
                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-2xs transition">
                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>Input Karya HKI</span>
+                    <span>Input Karya KI</span>
                 </a>
         @elseif(auth()->user()->isVerifikator())
                 <a href="{{ route('verification.publications.index') }}"
@@ -73,7 +73,7 @@
         <div class="flex items-center gap-2.5 text-sm text-sky-900">
             <span class="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center font-bold text-sm shrink-0">i</span>
             <span>
-                Layanan terpadu <strong>{{ app_setting('sentra_hki_name', 'Sentra HKI') }}</strong>: lengkapi berkas persyaratan dan tautan DOI sebelum mengajukan validasi atau klaim insentif.
+                Layanan terpadu <strong>{{ app_setting('sentra_hki_name', 'Sentra KI') }}</strong>: lengkapi berkas persyaratan dan tautan DOI sebelum mengajukan validasi atau klaim insentif.
             </span>
         </div>
         <a href="{{ url('/#alur') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-sky-700 hover:text-sky-900 transition shrink-0 whitespace-nowrap">
@@ -98,10 +98,10 @@
                 </div>
             </div>
 
-            <!-- Stat 2: HKI Saya -->
+            <!-- Stat 2: KI Saya -->
             <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-xs flex items-center justify-between">
                 <div class="space-y-1">
-                    <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Karya HKI Saya</p>
+                    <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Karya KI Saya</p>
                     <p class="text-3xl font-extrabold text-slate-900">{{ $stats['ipr_total'] }}</p>
                     <p class="text-sm text-emerald-600 font-medium">{{ $stats['ipr_approved'] }} disetujui / terbit</p>
                 </div>
@@ -152,7 +152,7 @@
 
             <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-xs flex items-center justify-between">
                 <div class="space-y-1">
-                    <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Antrian HKI</p>
+                    <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Antrian KI</p>
                     <p class="text-3xl font-extrabold text-amber-600">{{ $stats['pending_ipr'] }}</p>
                     <p class="text-sm text-slate-500 font-medium">Menunggu validasi</p>
                 </div>
@@ -198,7 +198,7 @@
 
             <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-xs flex items-center justify-between">
                 <div class="space-y-1">
-                    <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Total Karya HKI</p>
+                    <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Total Karya KI</p>
                     <p class="text-3xl font-extrabold text-slate-900">{{ $stats['total_ipr'] }}</p>
                     <p class="text-sm text-emerald-600 font-medium">{{ $stats['granted_ipr'] }} berstatus terbit</p>
                 </div>
@@ -246,7 +246,7 @@
                     <span>Analitik &amp; Tren Kinerja</span>
                 </h2>
                 <p class="text-sm text-slate-500 mt-0.5">
-                    Ringkasan pertumbuhan luaran publikasi, portofolio HKI, dan kontribusi fakultas.
+                    Ringkasan pertumbuhan luaran publikasi, portofolio KI, dan kontribusi fakultas.
                 </p>
             </div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-200 self-start sm:self-auto">
@@ -259,17 +259,17 @@
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-4">
                 <div class="border-b border-slate-100 pb-3">
                     <h3 class="text-base font-bold text-slate-900">Pertumbuhan Luaran Ilmiah (5 Tahun Terakhir)</h3>
-                    <p class="text-sm text-slate-500">Perbandingan publikasi terverifikasi dan pengajuan karya HKI</p>
+                    <p class="text-sm text-slate-500">Perbandingan publikasi terverifikasi dan pengajuan karya KI</p>
                 </div>
                 <div class="h-64 sm:h-72">
                     <canvas id="trendOutputChart"></canvas>
                 </div>
             </div>
 
-            <!-- Chart 2: Portofolio Kategori HKI (1 col) -->
+            <!-- Chart 2: Portofolio Kategori KI (1 col) -->
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-4">
                 <div class="border-b border-slate-100 pb-3">
-                    <h3 class="text-base font-bold text-slate-900">Komposisi Portofolio HKI</h3>
+                    <h3 class="text-base font-bold text-slate-900">Komposisi Portofolio KI</h3>
                     <p class="text-sm text-slate-500">Distribusi jenis kekayaan intelektual</p>
                 </div>
                 @php
@@ -282,7 +282,7 @@
                 @else
                     <div class="h-64 sm:h-72 flex flex-col items-center justify-center text-center text-slate-400">
                         <svg class="w-10 h-10 mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
-                        <p class="text-sm font-medium text-slate-500">Belum ada data kategori HKI</p>
+                        <p class="text-sm font-medium text-slate-500">Belum ada data kategori KI</p>
                     </div>
                 @endif
             </div>
@@ -293,7 +293,7 @@
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-4">
                 <div class="border-b border-slate-100 pb-3">
                     <h3 class="text-base font-bold text-slate-900">Sebaran Capaian per Fakultas</h3>
-                    <p class="text-sm text-slate-500">Komparasi produktivitas publikasi dan HKI antar fakultas</p>
+                    <p class="text-sm text-slate-500">Komparasi produktivitas publikasi dan KI antar fakultas</p>
                 </div>
                 @if(count($analytics['faculty_labels'] ?? []) > 0)
                     <div class="h-64 sm:h-72">
@@ -311,7 +311,7 @@
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Top 5 Dosen Kontributor</h3>
-                        <p class="text-sm text-slate-500">Produktivitas HKI &amp; publikasi tertinggi</p>
+                        <p class="text-sm text-slate-500">Produktivitas KI &amp; publikasi tertinggi</p>
                     </div>
                 </div>
 
@@ -329,7 +329,7 @@
                         </div>
                         <div class="text-right shrink-0">
                             <span class="text-sm font-extrabold text-blue-700 block">{{ $lec->total_output }} Karya</span>
-                            <span class="text-sm text-slate-500 block">{{ $lec->publications_count }} Pub &bull; {{ $lec->intellectual_properties_count }} HKI</span>
+                            <span class="text-sm text-slate-500 block">{{ $lec->publications_count }} Pub &bull; {{ $lec->intellectual_properties_count }} KI</span>
                         </div>
                     </div>
                     @empty
@@ -478,7 +478,7 @@
                 </div>
                 @empty
                 <div class="p-8 text-center text-sm text-slate-500">
-                    Belum ada karya HKI yang terdaftar.
+                    Belum ada karya KI yang terdaftar.
                 </div>
                 @endforelse
             </div>
@@ -496,7 +496,7 @@
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Pengajuan Insentif Terbaru</h3>
-                    <p class="text-sm text-slate-500">Riwayat klaim insentif luaran publikasi &amp; HKI</p>
+                    <p class="text-sm text-slate-500">Riwayat klaim insentif luaran publikasi &amp; KI</p>
                 </div>
             </div>
             <a href="{{ auth()->user()->isDosen() ? route('dosen.incentives.index') : (auth()->user()->isPimpinan() ? route('reports.summary') : route('admin.incentives.index')) }}"
@@ -585,7 +585,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         borderRadius: 6,
                     },
                     {
-                        label: 'Karya HKI Terdaftar',
+                        label: 'Karya KI Terdaftar',
                         data: trendIpr,
                         backgroundColor: '#10b981',
                         borderRadius: 6,
@@ -646,7 +646,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         borderRadius: 6,
                     },
                     {
-                        label: 'Karya HKI',
+                        label: 'Karya KI',
                         data: facultyIpr,
                         backgroundColor: '#14b8a6',
                         borderRadius: 6,

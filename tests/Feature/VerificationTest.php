@@ -23,7 +23,7 @@ class VerificationTest extends TestCase
         $response = $this->actingAs($verifikator)->get(route('verification.ipr.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Antrian Verifikasi Karya HKI');
+        $response->assertSee('Antrian Verifikasi Karya KI');
     }
 
     public function test_verifikator_can_review_ipr_application(): void

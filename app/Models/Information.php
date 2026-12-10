@@ -71,7 +71,7 @@ class Information extends Model
     public function getCategoryLabelAttribute(): string
     {
         return match ($this->category) {
-            'alur_syarat' => 'Alur & Syarat HKI',
+            'alur_syarat' => 'Alur & Syarat KI',
             'template_dokumen' => 'Template Dokumen',
             'faq' => 'Tanya Jawab (FAQ)',
             'pengumuman' => 'Pengumuman Resmi',

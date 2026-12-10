@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "ramli/aplikasi-haki",
     "type": "project",
-    "description": "Sistem Informasi Manajemen Kekayaan Intelektual & Publikasi Ilmiah (Sentra HKI).",
+    "description": "Sistem Informasi Manajemen Kekayaan Intelektual & Publikasi Ilmiah (Sentra KI).",
     "keywords": [
         "laravel",
         "haki",

@@ -44,7 +44,7 @@ CREATE TABLE `app_settings` (
 --
 
 INSERT INTO `app_settings` (`id`, `key`, `value`, `group`, `type`, `label`, `description`, `created_at`, `updated_at`) VALUES
-(1, 'app_name', 'SIM-HKIPUB', 'branding', 'text', 'Nama Singkat Aplikasi', 'Nama singkatan aplikasi yang tampil pada header sidebar dan footer.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
+(1, 'app_name', 'SIM-KIPUB', 'branding', 'text', 'Nama Singkat Aplikasi', 'Nama singkatan aplikasi yang tampil pada header sidebar dan footer.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (2, 'app_full_name', 'Sistem Informasi Manajemen Kekayaan Intelektual & Publikasi Ilmiah', 'branding', 'text', 'Nama Lengkap Sistem', 'Nama lengkap aplikasi / portal informasi.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (3, 'app_tagline', 'Melindungi Karya, Mewujudkan Inovasi Mandiri', 'branding', 'text', 'Tagline / Slogan Aplikasi', 'Motto atau slogan yang tampil di landing page dan portal publik.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (4, 'app_logo', NULL, 'branding', 'image', 'Logo Aplikasi', 'Logo institusi / aplikasi resmi (PNG, JPG, SVG, WebP).', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
@@ -55,19 +55,19 @@ INSERT INTO `app_settings` (`id`, `key`, `value`, `group`, `type`, `label`, `des
 (9, 'institution_city', 'Bekasi', 'institution', 'text', 'Kota Institusi', 'Nama kota yang digunakan untuk titimangsa tanggal surat dan sertifikat (misal: Bekasi, 14 Oktober 2026).', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (10, 'institution_address', 'Jl. Raya Hankam No. 54, Pondok Gede, Kota Bekasi, Jawa Barat', 'institution', 'textarea', 'Alamat Lengkap Kampus', 'Alamat sekretariat untuk kop surat, sertifikat, dan landing page.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (11, 'institution_postal_code', '17414', 'institution', 'text', 'Kode Pos', 'Kode pos domisili kampus.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
-(12, 'institution_phone', '(021) 84978888', 'institution', 'text', 'Nomor Telepon / WhatsApp', 'Nomor kontak resmi LPPM / Sentra HKI.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
+(12, 'institution_phone', '(021) 84978888', 'institution', 'text', 'Nomor Telepon / WhatsApp', 'Nomor kontak resmi LPPM / Sentra KI.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (13, 'institution_email', 'lppm@panca-sakti.ac.id', 'institution', 'text', 'Email Resmi Institusi', 'Alamat email korespondensi LPPM.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (14, 'institution_website', 'https://panca-sakti.ac.id', 'institution', 'text', 'Website Resmi Kampus', 'URL website resmi perguruan tinggi.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (15, 'lppm_name', 'Lembaga Penelitian dan Pengabdian kepada Masyarakat (LPPM)', 'organization', 'text', 'Nama Lembaga LPPM', 'Nama lengkap lembaga penelitian kampus.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
-(16, 'sentra_hki_name', 'Sentra Kekayaan Intelektual (Sentra HKI)', 'organization', 'text', 'Nama Unit Sentra HKI', 'Nama unit sentra kekayaan intelektual.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
-(17, 'lppm_building', 'Gedung LPPM Lantai 2, Kampus Universitas Panca Sakti Bekasi', 'organization', 'text', 'Lokasi Gedung / Ruang Layanan', 'Lokasi fisik ruang sentra HKI & LPPM.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
+(16, 'sentra_hki_name', 'Sentra Kekayaan Intelektual (Sentra KI)', 'organization', 'text', 'Nama Unit Sentra KI', 'Nama unit sentra kekayaan intelektual.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
+(17, 'lppm_building', 'Gedung LPPM Lantai 2, Kampus Universitas Panca Sakti Bekasi', 'organization', 'text', 'Lokasi Gedung / Ruang Layanan', 'Lokasi fisik ruang sentra KI & LPPM.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (18, 'head_lppm_name', 'Dr. H. Ahmad Fauzi, M.T.', 'leader', 'text', 'Nama Lengkap Kepala LPPM', 'Nama lengkap pimpinan LPPM beserta gelar akademik.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (19, 'head_lppm_nidn', '0412057801', 'leader', 'text', 'NIDN / NIP Kepala LPPM', 'Nomor Induk Dosen Nasional atau NIP Kepala LPPM.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (20, 'head_lppm_title', 'Ketua Lembaga Penelitian dan Pengabdian kepada Masyarakat (LPPM)', 'leader', 'text', 'Sebutan Jabatan Kepala LPPM', 'Sebutan resmi jabatan pimpinan di atas tanda tangan surat.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
 (21, 'head_lppm_signature', NULL, 'leader', 'image', 'Tanda Tangan & Stempel Resmi Digital', 'File gambar stempel & tanda tangan transparan (PNG) untuk dicantumkan pada sertifikat/surat keterangan.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
-(22, 'head_sentra_name', 'Dr. H. Ahmad Fauzi, M.T.', 'leader', 'text', 'Nama Ketua Sentra HKI', 'Nama ketua unit sentra HKI (bisa sama atau berbeda dengan Ketua LPPM).', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
-(23, 'head_sentra_nidn', '0412057801', 'leader', 'text', 'NIDN / NIP Ketua Sentra HKI', 'NIDN / NIP Ketua Sentra HKI.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
-(24, 'head_sentra_title', 'Ketua Sentra HKI Universitas', 'leader', 'text', 'Sebutan Jabatan Ketua Sentra HKI', 'Sebutan jabatan ketua sentra HKI di landing page dan surat.', '2026-11-12 19:37:17', '2026-11-12 19:37:17');
+(22, 'head_sentra_name', 'Dr. H. Ahmad Fauzi, M.T.', 'leader', 'text', 'Nama Ketua Sentra KI', 'Nama ketua unit sentra KI (bisa sama atau berbeda dengan Ketua LPPM).', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
+(23, 'head_sentra_nidn', '0412057801', 'leader', 'text', 'NIDN / NIP Ketua Sentra KI', 'NIDN / NIP Ketua Sentra KI.', '2026-11-12 19:37:17', '2026-11-12 19:37:17'),
+(24, 'head_sentra_title', 'Ketua Sentra KI Universitas', 'leader', 'text', 'Sebutan Jabatan Ketua Sentra KI', 'Sebutan jabatan ketua sentra KI di landing page dan surat.', '2026-11-12 19:37:17', '2026-11-12 19:37:17');
 
 -- --------------------------------------------------------
 

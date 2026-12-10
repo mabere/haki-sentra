@@ -124,7 +124,7 @@ return new class extends Migration
                     'group' => 'institution',
                     'type' => 'text',
                     'label' => 'Nomor Telepon / WhatsApp',
-                    'description' => 'Nomor kontak resmi LPPM / Sentra HKI.',
+                    'description' => 'Nomor kontak resmi LPPM / Sentra KI.',
                 ],
                 [
                     'key' => 'institution_email',
@@ -143,7 +143,7 @@ return new class extends Migration
                     'description' => 'URL website resmi perguruan tinggi.',
                 ],
 
-                // Lembaga & Sentra HKI
+                // Lembaga & Sentra KI
                 [
                     'key' => 'lppm_name',
                     'value' => 'Lembaga Penelitian dan Pengabdian kepada Masyarakat (LPPM)',
@@ -154,10 +154,10 @@ return new class extends Migration
                 ],
                 [
                     'key' => 'sentra_hki_name',
-                    'value' => 'Sentra Kekayaan Intelektual (Sentra HKI)',
+                    'value' => 'Sentra Kekayaan Intelektual (Sentra KI)',
                     'group' => 'organization',
                     'type' => 'text',
-                    'label' => 'Nama Unit Sentra HKI',
+                    'label' => 'Nama Unit Sentra KI',
                     'description' => 'Nama unit sentra kekayaan intelektual.',
                 ],
                 [
@@ -166,7 +166,7 @@ return new class extends Migration
                     'group' => 'organization',
                     'type' => 'text',
                     'label' => 'Lokasi Gedung / Ruang Layanan',
-                    'description' => 'Lokasi fisik ruang sentra HKI & LPPM.',
+                    'description' => 'Lokasi fisik ruang sentra KI & LPPM.',
                 ],
 
                 // Pimpinan LPPM (Kepala / Ketua LPPM)
@@ -203,30 +203,30 @@ return new class extends Migration
                     'description' => 'File gambar stempel & tanda tangan transparan (PNG) untuk dicantumkan pada sertifikat/surat keterangan.',
                 ],
 
-                // Pimpinan Sentra HKI
+                // Pimpinan Sentra KI
                 [
                     'key' => 'head_sentra_name',
                     'value' => 'Dr. H. Ahmad Fauzi, M.T.',
                     'group' => 'leader',
                     'type' => 'text',
-                    'label' => 'Nama Ketua Sentra HKI',
-                    'description' => 'Nama ketua unit sentra HKI (bisa sama atau berbeda dengan Ketua LPPM).',
+                    'label' => 'Nama Ketua Sentra KI',
+                    'description' => 'Nama ketua unit sentra KI (bisa sama atau berbeda dengan Ketua LPPM).',
                 ],
                 [
                     'key' => 'head_sentra_nidn',
                     'value' => '0412057801',
                     'group' => 'leader',
                     'type' => 'text',
-                    'label' => 'NIDN / NIP Ketua Sentra HKI',
-                    'description' => 'NIDN / NIP Ketua Sentra HKI.',
+                    'label' => 'NIDN / NIP Ketua Sentra KI',
+                    'description' => 'NIDN / NIP Ketua Sentra KI.',
                 ],
                 [
                     'key' => 'head_sentra_title',
-                    'value' => 'Ketua Sentra HKI Universitas',
+                    'value' => 'Ketua Sentra KI Universitas',
                     'group' => 'leader',
                     'type' => 'text',
-                    'label' => 'Sebutan Jabatan Ketua Sentra HKI',
-                    'description' => 'Sebutan jabatan ketua sentra HKI di landing page dan surat.',
+                    'label' => 'Sebutan Jabatan Ketua Sentra KI',
+                    'description' => 'Sebutan jabatan ketua sentra KI di landing page dan surat.',
                 ],
             ];
 

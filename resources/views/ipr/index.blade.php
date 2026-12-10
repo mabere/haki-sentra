@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Karya HKI', 'header' => 'Manajemen Hak Kekayaan Intelektual (HKI)'])
+@extends('layouts.app', ['title' => 'Karya KI', 'header' => 'Manajemen Hak Kekayaan Intelektual (HKI)'])
 
 @section('content')
     <div class="space-y-6">
@@ -16,7 +16,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
-                <span>Daftarkan Karya HKI Baru</span>
+                <span>Daftarkan Karya KI Baru</span>
             </a>
         </div>
 
@@ -44,7 +44,7 @@
                 <!-- Type Filter -->
                 <div>
                     <label class="block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1">Jenis
-                        HKI</label>
+                        KI</label>
                     <select name="type"
                         class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                         <option value="all">Semua Jenis</option>
@@ -206,8 +206,7 @@
                                     @if ($ipr->certificate_file)
                                         <a href="{{ route('dosen.ipr.file', [$ipr, 'certificate']) }}" target="_blank"
                                             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
-                                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor"
-                                                view0 20 20">
+                                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" view0 20 20">
                                                 <path
                                                     d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" />
                                             </svg>
@@ -273,11 +272,11 @@
                                             </a>
 
                                             <form method="POST" action="{{ route('dosen.ipr.destroy', $ipr) }}"
-                                                onsubmit="return confirm('Apakah Anda yakin ingin menghapus data HKI ini?');"
+                                                onsubmit="return confirm('Apakah Anda yakin ingin menghapus data KI ini?');"
                                                 class="inline">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" title="Hapus Karya HKI"
+                                                <button type="submit" title="Hapus Karya KI"
                                                     class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                                         viewBox="0 0 24 24">
@@ -304,7 +303,7 @@
                                                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                             </svg>
                                         </div>
-                                        <p class="text-sm font-semibold text-slate-800">Belum ada karya HKI terdaftar</p>
+                                        <p class="text-sm font-semibold text-slate-800">Belum ada Karya KI terdaftar</p>
                                         <p class="text-sm text-slate-500">Daftarkan Hak Cipta, Paten, Merek, atau Desain
                                             Industri Anda untuk pencatatan dan klaim insentif.</p>
                                         <a href="{{ route('dosen.ipr.create') }}"

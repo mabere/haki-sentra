@@ -221,7 +221,7 @@
                                             class="w-4 h-4 object-contain shrink-0">
                                     </template>
                                     <span class="text-sm font-medium text-slate-700 truncate max-w-[180px]">
-                                        {{ app_setting('app_name', 'SENTRA HKI') }} - Dashboard
+                                        {{ app_setting('app_name', 'SENTRA KI') }} - Dashboard
                                     </span>
                                     <span class="text-slate-400 text-sm ml-auto">&times;</span>
                                 </div>
@@ -271,8 +271,8 @@
                                 Nama Singkat Aplikasi <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" name="app_name"
-                                value="{{ old('app_name', app_setting('app_name', 'SENTRA HKI')) }}" required
-                                placeholder="SENTRA HKI"
+                                value="{{ old('app_name', app_setting('app_name', 'SENTRA KI')) }}" required
+                                placeholder="SENTRA KI"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
 
@@ -475,7 +475,7 @@
                             </div>
                         </div>
 
-                        <!-- Pimpinan Sentra HKI (Opsional Jika Berbeda) -->
+                        <!-- Pimpinan Sentra KI (Opsional Jika Berbeda) -->
                         <div class="pt-4 border-t border-slate-100">
                             <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3">
                                 Pejabat Unit: Ketua Sentra Kekayaan Intelektual (HKI)
@@ -483,17 +483,17 @@
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label class="block text-sm font-semibold text-slate-700 mb-1">
-                                        Nama Ketua Sentra HKI
+                                        Nama Ketua Sentra KI
                                     </label>
                                     <input type="text" name="head_sentra_name"
                                         value="{{ old('head_sentra_name', app_setting('head_sentra_name', 'Dr. H. Ahmad Fauzi, M.T.')) }}"
-                                        placeholder="Nama Ketua Sentra HKI"
+                                        placeholder="Nama Ketua Sentra KI"
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                                 </div>
 
                                 <div>
                                     <label class="block text-sm font-semibold text-slate-700 mb-1">
-                                        NIDN/NIP Ketua Sentra HKI
+                                        NIDN/NIP Ketua Sentra KI
                                     </label>
                                     <input type="text" name="head_sentra_nidn"
                                         value="{{ old('head_sentra_nidn', app_setting('head_sentra_nidn', '0412057801')) }}"
@@ -506,8 +506,8 @@
                                         Nama Jabatan
                                     </label>
                                     <input type="text" name="head_sentra_title"
-                                        value="{{ old('head_sentra_title', app_setting('head_sentra_title', 'Ketua Sentra HKI Universitas')) }}"
-                                        placeholder="Contoh: Ketua Sentra HKI Universitas"
+                                        value="{{ old('head_sentra_title', app_setting('head_sentra_title', 'Ketua Sentra KI Universitas')) }}"
+                                        placeholder="Contoh: Ketua Sentra KI Universitas"
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                                 </div>
                             </div>
@@ -531,7 +531,7 @@
                                 </h3>
                             </div>
                             <p class="text-sm text-slate-500 mb-4">
-                                Disematkan pada Surat Keterangan / Sertifikat HKI.
+                                Disematkan pada Surat Keterangan/Sertifikat KI.
                             </p>
 
                             <!-- Live Signature Preview Box -->
@@ -606,7 +606,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                         </svg>
-                        <span>Unit Kerja &amp; Lokasi Layanan HKI</span>
+                        <span>Unit Kerja &amp; Lokasi Layanan KI</span>
                     </h3>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -622,11 +622,11 @@
 
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">
-                                Nama Unit Sentra HKI <span class="text-rose-500">*</span>
+                                Nama Unit Sentra KI <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" name="sentra_hki_name"
-                                value="{{ old('sentra_hki_name', app_setting('sentra_hki_name', 'Sentra Kekayaan Intelektual (Sentra HKI)')) }}"
-                                required placeholder="Contoh: Sentra Kekayaan Intelektual (Sentra HKI)"
+                                value="{{ old('sentra_hki_name', app_setting('sentra_hki_name', 'Sentra Kekayaan Intelektual (Sentra KI)')) }}"
+                                required placeholder="Contoh: Sentra Kekayaan Intelektual (Sentra KI)"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         </div>
 
@@ -675,7 +675,7 @@
                         <div class="space-y-1">
                             <label for="feature_incentive_enabled"
                                 class="text-sm sm:text-base font-bold text-slate-900 cursor-pointer block">
-                                Fitur Pengajuan &amp; Pencairan Insentif Publikasi / HKI
+                                Fitur Pengajuan &amp; Pencairan Insentif Publikasi/KI
                             </label>
                             <p class="text-sm text-slate-600 leading-relaxed max-w-2xl">
                                 Mengaktifkan menu pengajuan &amp; pencairan insentif di dashboard serta sidebar. Jika

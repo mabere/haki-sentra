@@ -93,7 +93,7 @@ class AppSettingController extends Controller
             'institution_legal_name.required' => 'Nama resmi institusi untuk kop surat wajib diisi.',
             'institution_city.required' => 'Kota institusi wajib diisi untuk titimangsa tanggal surat.',
             'lppm_name.required' => 'Nama lembaga LPPM wajib diisi.',
-            'sentra_hki_name.required' => 'Nama unit sentra HKI wajib diisi.',
+            'sentra_hki_name.required' => 'Nama unit sentra KI wajib diisi.',
             'head_lppm_name.required' => 'Nama Kepala LPPM wajib diisi.',
             'head_lppm_title.required' => 'Sebutan jabatan Kepala LPPM wajib diisi.',
             'app_logo.image' => 'File logo harus berupa gambar PNG, JPG, atau WebP.',
@@ -151,14 +151,14 @@ class AppSettingController extends Controller
             'institution_email' => ['group' => 'institution', 'type' => 'text', 'label' => 'Email Resmi Institusi'],
             'institution_website' => ['group' => 'institution', 'type' => 'text', 'label' => 'Website Resmi Kampus'],
             'lppm_name' => ['group' => 'organization', 'type' => 'text', 'label' => 'Nama Lembaga LPPM'],
-            'sentra_hki_name' => ['group' => 'organization', 'type' => 'text', 'label' => 'Nama Unit Sentra HKI'],
+            'sentra_hki_name' => ['group' => 'organization', 'type' => 'text', 'label' => 'Nama Unit Sentra KI'],
             'lppm_building' => ['group' => 'organization', 'type' => 'text', 'label' => 'Lokasi Gedung / Ruang Layanan'],
             'head_lppm_name' => ['group' => 'leader', 'type' => 'text', 'label' => 'Nama Lengkap Kepala LPPM'],
             'head_lppm_nidn' => ['group' => 'leader', 'type' => 'text', 'label' => 'NIDN / NIP Kepala LPPM'],
             'head_lppm_title' => ['group' => 'leader', 'type' => 'text', 'label' => 'Sebutan Jabatan Kepala LPPM'],
-            'head_sentra_name' => ['group' => 'leader', 'type' => 'text', 'label' => 'Nama Ketua Sentra HKI'],
-            'head_sentra_nidn' => ['group' => 'leader', 'type' => 'text', 'label' => 'NIDN / NIP Ketua Sentra HKI'],
-            'head_sentra_title' => ['group' => 'leader', 'type' => 'text', 'label' => 'Sebutan Jabatan Ketua Sentra HKI'],
+            'head_sentra_name' => ['group' => 'leader', 'type' => 'text', 'label' => 'Nama Ketua Sentra KI'],
+            'head_sentra_nidn' => ['group' => 'leader', 'type' => 'text', 'label' => 'NIDN / NIP Ketua Sentra KI'],
+            'head_sentra_title' => ['group' => 'leader', 'type' => 'text', 'label' => 'Sebutan Jabatan Ketua Sentra KI'],
         ];
 
         foreach ($textFields as $key => $meta) {
@@ -172,7 +172,7 @@ class AppSettingController extends Controller
             $request->boolean('feature_incentive_enabled') ? '1' : '0',
             'features',
             'boolean',
-            'Aktifkan Modul Insentif Publikasi & HKI'
+            'Aktifkan Modul Insentif Publikasi & KI'
         );
 
         AppSetting::clearCache();

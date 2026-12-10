@@ -63,14 +63,14 @@ class AppSettingTest extends TestCase
             'institution_email' => 'lppm@itni.ac.id',
             'institution_website' => 'https://itni.ac.id',
             'lppm_name' => 'Lembaga Riset dan Pengabdian Masyarakat (LRPM)',
-            'sentra_hki_name' => 'Sentra Inovasi & HKI',
+            'sentra_hki_name' => 'Sentra Inovasi & KI',
             'lppm_building' => 'Gedung Rektorat Lt 3',
             'head_lppm_name' => 'Prof. Dr. Ir. Budi Santoso, M.Sc.',
             'head_lppm_nidn' => '0011223344',
             'head_lppm_title' => 'Direktur Riset dan Pengabdian Masyarakat',
             'head_sentra_name' => 'Dr. Rina Wijaya, S.T., M.T.',
             'head_sentra_nidn' => '0055667788',
-            'head_sentra_title' => 'Ketua Unit Sentra HKI',
+            'head_sentra_title' => 'Ketua Unit Sentra KI',
             'current_tab' => 'institution',
         ]);
 
@@ -92,12 +92,12 @@ class AppSettingTest extends TestCase
         $favFile = UploadedFile::fake()->image('custom_fav.png', 64, 64);
 
         $response = $this->actingAs($this->adminLppm)->post(route('admin.settings.update'), [
-            'app_name' => 'SENTRA HKI',
+            'app_name' => 'SENTRA KI',
             'institution_name' => 'Universitas Panca Sakti',
             'institution_legal_name' => 'Universitas Panca Sakti Bekasi',
             'institution_city' => 'Bekasi',
             'lppm_name' => 'LPPM',
-            'sentra_hki_name' => 'Sentra HKI',
+            'sentra_hki_name' => 'Sentra KI',
             'head_lppm_name' => 'Dr. H. Ahmad Fauzi, M.T.',
             'head_lppm_title' => 'Ketua LPPM',
             'app_logo' => $logoFile,
@@ -133,12 +133,12 @@ class AppSettingTest extends TestCase
         $sigFile = UploadedFile::fake()->image('signature.png', 300, 150);
 
         $response = $this->actingAs($this->adminLppm)->post(route('admin.settings.update'), [
-            'app_name' => 'SENTRA HKI',
+            'app_name' => 'SENTRA KI',
             'institution_name' => 'Universitas Panca Sakti',
             'institution_legal_name' => 'Universitas Panca Sakti Bekasi',
             'institution_city' => 'Bekasi',
             'lppm_name' => 'LPPM',
-            'sentra_hki_name' => 'Sentra HKI',
+            'sentra_hki_name' => 'Sentra KI',
             'head_lppm_name' => 'Dr. H. Ahmad Fauzi, M.T.',
             'head_lppm_title' => 'Ketua LPPM',
             'head_lppm_signature' => $sigFile,

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $information->title }} - {{ app_setting('app_name', 'Sentra HKI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</title>
+    <title>{{ $information->title }} - {{ app_setting('app_name', 'Sentra KI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</title>
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ app_setting_logo('favicon') }}">
     <!-- Tailwind CSS CDN -->
@@ -65,7 +65,7 @@
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
                     <img src="{{ app_setting_logo('logo') }}" alt="Logo {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}" class="h-11 w-11 object-contain drop-shadow-sm group-hover:scale-105 transition-transform shrink-0">
                     <div>
-                        <span class="block font-heading font-bold text-base sm:text-lg text-navy-900 tracking-tight leading-none">{{ app_setting('app_name', 'Sentra HKI') }}</span>
+                        <span class="block font-heading font-bold text-base sm:text-lg text-navy-900 tracking-tight leading-none">{{ app_setting('app_name', 'Sentra KI') }}</span>
                         <span class="block text-[11px] font-medium text-slate-500 mt-1">{{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</span>
                     </div>
                 </a>
@@ -180,7 +180,7 @@
             <!-- Footer Meta -->
             <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-slate-400">
                 <div>
-                    Penyusun: <span class="text-slate-600 font-semibold">{{ $information->creator->name ?? 'Admin Sentra HKI LPPM' }}</span>
+                    Penyusun: <span class="text-slate-600 font-semibold">{{ $information->creator->name ?? 'Admin Sentra KI LPPM' }}</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <a href="{{ route('informasi.index') }}" class="text-blue-600 hover:underline font-semibold flex items-center gap-1">
@@ -226,7 +226,7 @@
                 <div class="flex items-center gap-3">
                     <img src="{{ app_setting_logo('logo') }}" alt="Logo {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}" class="h-11 w-11 object-contain drop-shadow-sm shrink-0">
                     <div>
-                        <span class="block font-heading font-bold text-lg text-white leading-tight">{{ app_setting('app_name', 'Sentra HKI') }}</span>
+                        <span class="block font-heading font-bold text-lg text-white leading-tight">{{ app_setting('app_name', 'Sentra KI') }}</span>
                         <span class="block text-sm text-slate-400">{{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</span>
                     </div>
                 </div>
@@ -270,7 +270,7 @@
         </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-            <p>&copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra HKI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}. Hak Cipta Dilindungi Undang-Undang.</p>
+            <p>&copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra KI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}. Hak Cipta Dilindungi Undang-Undang.</p>
         </div>
     </footer>
 

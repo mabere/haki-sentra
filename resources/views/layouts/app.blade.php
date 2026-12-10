@@ -42,7 +42,7 @@
                     class="h-10 w-10 object-contain shrink-0 drop-shadow-xs">
                 <div class="flex flex-col">
                     <span
-                        class="text-blue-900 font-black tracking-wider text-base font-sans leading-none">{{ app_setting('app_name', 'SENTRA HKI') }}</span>
+                        class="text-blue-900 font-black tracking-wider text-base font-sans leading-none">{{ app_setting('app_name', 'SENTRA KI') }}</span>
                     <span
                         class="text-[10px] text-blue-700 font-bold tracking-tight mt-0.5">{{ app_setting('institution_name', 'Universitas Panca Sakti') }}</span>
                 </div>
@@ -71,7 +71,7 @@
                         class="text-white">{{ auth()->user()->lecturer ? auth()->user()->lecturer->full_name : auth()->user()->name }}</strong>
                 </div>
                 <div class="text-slate-400 mt-0.5 truncate text-[10px]">
-                    {{ auth()->user()->lecturer ? 'Dosen Program Studi ' . (auth()->user()->lecturer->department->name ?? '') : (auth()->user()->isAdminLppm() ? 'Admin Sentra HKI LPPM' : (auth()->user()->isVerifikator() ? 'Verifikator LPPM' : 'Pimpinan Universitas')) }}
+                    {{ auth()->user()->lecturer ? 'Dosen Program Studi ' . (auth()->user()->lecturer->department->name ?? '') : (auth()->user()->isAdminLppm() ? 'Admin Sentra KI LPPM' : (auth()->user()->isVerifikator() ? 'Verifikator LPPM' : 'Pimpinan Universitas')) }}
                 </div>
             </div>
         </div>
@@ -143,7 +143,7 @@
                         </a>
                         <a href="{{ route('dosen.ipr.index') }}"
                             class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('dosen.ipr.*') ? 'bg-blue-600/30 text-white font-bold border-l-2 border-blue-400 -ml-[17px] pl-[25px]' : 'text-slate-400 hover:text-white hover:bg-[#1a2b3b]/50' }}">
-                            <span>Data HKI &amp; Paten</span>
+                            <span>Data KI &amp; Paten</span>
                         </a>
                         @if (incentive_enabled())
                             <a href="{{ route('dosen.incentives.index') }}"
@@ -187,7 +187,7 @@
                         </a>
                         <a href="{{ route('verification.ipr.index') }}"
                             class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('verification.ipr.*') ? 'bg-amber-500/20 text-amber-300 font-bold border-l-2 border-amber-400 -ml-[17px] pl-[25px]' : 'text-slate-400 hover:text-white hover:bg-[#1a2b3b]/50' }}">
-                            <span>Validasi HKI</span>
+                            <span>Validasi KI</span>
                         </a>
                         @if (auth()->user()->isAdminLppm() && incentive_enabled())
                             <a href="{{ route('admin.incentives.index') }}"
@@ -447,7 +447,7 @@
                 $roleNames = [
                     'dosen' => 'Dosen / Peneliti',
                     'verifikator' => 'Verifikator LPPM',
-                    'admin_lppm' => 'Admin Sentra HKI',
+                    'admin_lppm' => 'Admin Sentra KI',
                     'pimpinan' => 'Pimpinan Kampus',
                 ];
                 $currentUser = auth()->user();

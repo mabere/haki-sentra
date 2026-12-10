@@ -86,7 +86,7 @@ class DocumentTemplateService
             '<w:t>' . htmlspecialchars($title) . '</w:t></w:r></w:p>' .
             '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>' .
             '<w:r><w:rPr><w:i/><w:sz w:val="22"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/></w:rPr>' .
-            '<w:t>SENTRA HKI - LEMBAGA PENELITIAN DAN PENGABDIAN KEPADA MASYARAKAT (LPPM)</w:t></w:r></w:p>' .
+            '<w:t>SENTRA KI - LEMBAGA PENELITIAN DAN PENGABDIAN KEPADA MASYARAKAT (LPPM)</w:t></w:r></w:p>' .
             '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>' .
             '<w:r><w:rPr><w:b/><w:sz w:val="22"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/></w:rPr>' .
             '<w:t>UNIVERSITAS PANCA SAKTI BEKASI</w:t></w:r></w:p>' .
@@ -119,7 +119,7 @@ class DocumentTemplateService
     {
         // Simple PDF generator compliant with PDF-1.4 specification
         $stream = "BT /F1 16 Tf 50 780 Td (" . self::escapePdf($title) . ") Tj ET\n";
-        $stream .= "BT /F1 10 Tf 50 762 Td (SENTRA HKI - UNIVERSITAS PANCA SAKTI BEKASI) Tj ET\n";
+        $stream .= "BT /F1 10 Tf 50 762 Td (SENTRA KI - UNIVERSITAS PANCA SAKTI BEKASI) Tj ET\n";
         $stream .= "BT /F1 10 Tf 50 748 Td (Portal Panduan Resmi Pengajuan Paten Civitas Akademika) Tj ET\n";
         $stream .= "0.5 w 50 738 m 550 738 l S\n";
 
@@ -207,7 +207,7 @@ class DocumentTemplateService
             ['text' => '- 3 (tiga) lembar contoh etiket merek ukuran 5 x 5 cm resolusi tinggi.', 'align' => 'left'],
             ['text' => '- Fotokopi / Scan KTP Pemohon.', 'align' => 'left'],
             ['text' => '- Surat Pernyataan Kepemilikan Merek bermaterai Rp 10.000.', 'align' => 'left'],
-            ['text' => '- Surat Rekomendasi Sentra HKI LPPM Universitas Panca Sakti Bekasi.', 'align' => 'left'],
+            ['text' => '- Surat Rekomendasi Sentra KI LPPM Universitas Panca Sakti Bekasi.', 'align' => 'left'],
         ];
     }
 
@@ -226,9 +226,9 @@ class DocumentTemplateService
             ['header' => false, 'text' => '6. Uraian Lengkap Invensi: Penjelasan operasional menyeluruh sehingga ahli di bidangnya dapat mereplikasi.'],
             ['header' => false, 'text' => '7. Klaim: Bagian terpenting yang membatasi lingkup pelindungan hukum invensi.'],
             ['header' => false, 'text' => '8. Abstrak: Maksimal 200 kata mengenai solusi teknis invensi.'],
-            ['header' => true, 'text' => 'III. PROSEDUR VERIFIKASI SENTRA HKI LPPM'],
-            ['header' => false, 'text' => 'Draf spesifikasi paten diperiksa terlebih dahulu oleh Tim Ahli Sentra HKI sebelum pendaftaran DJKI.'],
-            ['header' => false, 'text' => 'Konsultasi & pemeriksaan draf dapat diajukan melalui portal online Sentra HKI UPS Bekasi.'],
+            ['header' => true, 'text' => 'III. PROSEDUR VERIFIKASI SENTRA KI LPPM'],
+            ['header' => false, 'text' => 'Draf spesifikasi paten diperiksa terlebih dahulu oleh Tim Ahli Sentra KI sebelum pendaftaran DJKI.'],
+            ['header' => false, 'text' => 'Konsultasi & pemeriksaan draf dapat diajukan melalui portal online Sentra KI UPS Bekasi.'],
         ];
     }
 }

@@ -1,4 +1,4 @@
-# Sentra HAKI
+# Sentra KI
 
 ## Instalasi di hosting cPanel
 
@@ -21,7 +21,7 @@ Pastikan hosting menyediakan PHP 8.3 atau lebih baru, MySQL/MariaDB, dan ekstens
 6. **Buat konfigurasi.** Salin `.env.example` menjadi `.env`, lalu isi nilai berikut:
 
    ```dotenv
-   APP_NAME="Sentra HAKI"
+   APP_NAME="Sentra KI"
    APP_ENV=production
    APP_DEBUG=false
    SESSION_ENCRYPT=true

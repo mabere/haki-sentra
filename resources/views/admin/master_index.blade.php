@@ -66,7 +66,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl font-bold text-slate-900">Master Data & Pengaturan Tarif LPPM</h1>
-            <p class="text-sm text-slate-500">Kelola skema insentif publikasi & HKI, plafon anggaran, serta struktur fakultas dan program studi.</p>
+            <p class="text-sm text-slate-500">Kelola skema insentif publikasi & KI, plafon anggaran, serta struktur fakultas dan program studi.</p>
         </div>
 
         <!-- Tab Buttons -->
@@ -178,7 +178,7 @@
                                     </span>
                                 @else
                                     <span class="px-2.5 py-1 rounded-full text-[10px] sm:text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        Karya HKI
+                                        Karya KI
                                     </span>
                                 @endif
                             </td>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pusat Informasi, Panduan &amp; Template Dokumen - {{ app_setting('app_name', 'Sentra HKI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</title>
+    <title>Pusat Informasi, Panduan &amp; Template Dokumen - {{ app_setting('app_name', 'Sentra KI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</title>
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ app_setting_logo('favicon') }}">
     <!-- Tailwind CSS CDN -->
@@ -65,7 +65,7 @@
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
                     <img src="{{ app_setting_logo('logo') }}" alt="Logo {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}" class="h-11 w-11 object-contain drop-shadow-sm group-hover:scale-105 transition-transform shrink-0">
                     <div>
-                        <span class="block font-heading font-bold text-base sm:text-lg text-navy-900 tracking-tight leading-none">{{ app_setting('app_name', 'Sentra HKI') }}</span>
+                        <span class="block font-heading font-bold text-base sm:text-lg text-navy-900 tracking-tight leading-none">{{ app_setting('app_name', 'Sentra KI') }}</span>
                         <span class="block text-[11px] font-medium text-slate-500 mt-1">{{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</span>
                     </div>
                 </a>
@@ -106,7 +106,7 @@
 
     <!-- Main Content Container -->
     <main class="flex-1 pb-20">
-        
+
         <!-- Hero Section -->
         <section class="bg-gradient-to-b from-navy-950 via-navy-900 to-slate-900 text-white py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
             <div class="max-w-5xl mx-auto text-center space-y-4">
@@ -115,7 +115,7 @@
                     <span>Pusat Informasi &amp; Dokumen Resmi</span>
                 </div>
                 <h1 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
-                    Panduan, Alur SOP &amp; Template Dokumen HKI
+                    Panduan, Alur SOP &amp; Template Dokumen KI
                 </h1>
                 <p class="text-slate-300 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
                     Akses seluruh berkas formulir permohonan, alur tahapan pengajuan hak cipta, paten, merek dagang, tanya jawab (FAQ), serta berita pengumuman resmi LPPM Universitas Panca Sakti Bekasi.
@@ -166,7 +166,7 @@
 
         <!-- Information Items Grid / List -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 space-y-12">
-            
+
             <!-- Pengumuman Highlight (Jika ada) -->
             @if(($kategori === 'all' || $kategori === 'pengumuman') && $announcements->isNotEmpty())
                 <div class="space-y-4">
@@ -176,7 +176,7 @@
                         </div>
                         <div>
                             <h2 class="font-heading font-bold text-lg sm:text-xl text-navy-900">Pengumuman &amp; Berita Resmi</h2>
-                            <p class="text-sm text-slate-500">Informasi terbaru seputar penerimaan usulan dan kebijakan Sentra HKI LPPM.</p>
+                            <p class="text-sm text-slate-500">Informasi terbaru seputar penerimaan usulan dan kebijakan Sentra KI LPPM.</p>
                         </div>
                     </div>
 
@@ -285,7 +285,7 @@
                             <i data-lucide="git-merge" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <h2 class="font-heading font-bold text-lg sm:text-xl text-navy-900">Alur &amp; SOP Pengajuan HKI</h2>
+                            <h2 class="font-heading font-bold text-lg sm:text-xl text-navy-900">Alur &amp; SOP Pengajuan KI</h2>
                             <p class="text-sm text-slate-500">Tahapan usulan mulai dari konsultasi berkas, penyerahan formulir, verifikasi ahli hingga terbit sertifikat resmi.</p>
                         </div>
                     </div>
@@ -326,7 +326,7 @@
                         </div>
                         <div>
                             <h2 class="font-heading font-bold text-lg sm:text-xl text-navy-900">Pertanyaan yang Sering Diajukan (FAQ)</h2>
-                            <p class="text-sm text-slate-500">Jawaban cepat seputar persyaratan, durasi proses, dan ketentuan biaya pendaftaran HKI.</p>
+                            <p class="text-sm text-slate-500">Jawaban cepat seputar persyaratan, durasi proses, dan ketentuan biaya pendaftaran KI.</p>
                         </div>
                     </div>
 
@@ -384,7 +384,7 @@
                         Punya Karya Inovasi atau Riset yang Ingin Dilindungi?
                     </h3>
                     <p class="text-slate-300 text-sm leading-relaxed">
-                        Sentra HKI LPPM Universitas Panca Sakti Bekasi siap mendampingi proses usulan Anda hingga terbit sertifikat resmi Kementerian Hukum &amp; HAM RI.
+                        Sentra KI LPPM Universitas Panca Sakti Bekasi siap mendampingi proses usulan Anda hingga terbit sertifikat resmi Kementerian Hukum &amp; HAM RI.
                     </p>
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 relative z-10">
@@ -411,7 +411,7 @@
                 <div class="flex items-center gap-3">
                     <img src="{{ app_setting_logo('logo') }}" alt="Logo {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}" class="h-11 w-11 object-contain drop-shadow-sm shrink-0">
                     <div>
-                        <span class="block font-heading font-bold text-lg text-white leading-tight">{{ app_setting('app_name', 'Sentra HKI') }}</span>
+                        <span class="block font-heading font-bold text-lg text-white leading-tight">{{ app_setting('app_name', 'Sentra KI') }}</span>
                         <span class="block text-sm text-slate-400">{{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</span>
                     </div>
                 </div>
@@ -419,7 +419,7 @@
                     Pusat Layanan {{ app_setting('sentra_hki_name', 'Hak Kekayaan Intelektual') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}. {{ app_setting('app_tagline', 'Melindungi karya, mewujudkan inovasi mandiri.') }}
                 </p>
                 <div class="pt-2">
-                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', app_setting('institution_phone', '6281234567890')) }}?text=Halo%20{{ urlencode(app_setting('app_name', 'Sentra HKI')) }},%20saya%20ingin%20konsultasi" target="_blank" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold hover:bg-emerald-600 hover:text-white transition">
+                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', app_setting('institution_phone', '6281234567890')) }}?text=Halo%20{{ urlencode(app_setting('app_name', 'Sentra KI')) }},%20saya%20ingin%20konsultasi" target="_blank" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold hover:bg-emerald-600 hover:text-white transition">
                         <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
                         Chat WhatsApp Helpdesk
                     </a>
@@ -430,7 +430,7 @@
                 <h4 class="font-heading font-semibold text-white text-sm">Pusat Navigasi</h4>
                 <ul class="space-y-2 text-sm">
                     <li><a href="{{ route('home') }}" class="hover:text-gold-400 transition-colors">Beranda Utama</a></li>
-                    <li><a href="{{ route('home') }}#tentang" class="hover:text-gold-400 transition-colors">Tentang Sentra HKI</a></li>
+                    <li><a href="{{ route('home') }}#tentang" class="hover:text-gold-400 transition-colors">Tentang Sentra KI</a></li>
                     <li><a href="{{ route('home') }}#layanan" class="hover:text-gold-400 transition-colors">Katalog Layanan</a></li>
                     <li><a href="{{ route('informasi.index', ['kategori' => 'alur_syarat']) }}" class="hover:text-gold-400 transition-colors">Alur &amp; SOP Pengajuan</a></li>
                     <li><a href="{{ route('informasi.index', ['kategori' => 'template_dokumen']) }}" class="hover:text-gold-400 transition-colors">Template Berkas</a></li>
@@ -468,7 +468,7 @@
         </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-            <p>&copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra HKI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}. Hak Cipta Dilindungi Undang-Undang.</p>
+            <p>&copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra KI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}. Hak Cipta Dilindungi Undang-Undang.</p>
             <div class="flex items-center gap-6">
                 <span>Didukung oleh {{ app_setting('lppm_name', 'LPPM') }} &amp; DJKI Kemenkumham RI</span>
             </div>

@@ -76,7 +76,7 @@
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Pusat Informasi &amp; Template Dokumen HKI</h1>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Pusat Informasi &amp; Template Dokumen KI</h1>
             <p class="text-sm text-slate-500 mt-1">Kelola data dinamis alur SOP, template berkas unduhan, tanya jawab (FAQ), pengumuman, dan panduan publik.</p>
         </div>
 
@@ -356,7 +356,7 @@
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1.5">Kategori Konten *</label>
                         <select name="category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
-                            <option value="alur_syarat">Alur &amp; Syarat HKI (Step SOP)</option>
+                            <option value="alur_syarat">Alur &amp; Syarat KI (Step SOP)</option>
                             <option value="template_dokumen" selected>Template Dokumen Unduhan</option>
                             <option value="faq">Tanya Jawab (FAQ)</option>
                             <option value="pengumuman">Pengumuman &amp; Berita Resmi</option>
@@ -474,7 +474,7 @@
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1.5">Kategori Konten *</label>
                         <select name="category" x-model="editData.category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-hidden transition">
-                            <option value="alur_syarat">Alur &amp; Syarat HKI (Step SOP)</option>
+                            <option value="alur_syarat">Alur &amp; Syarat KI (Step SOP)</option>
                             <option value="template_dokumen">Template Dokumen Unduhan</option>
                             <option value="faq">Tanya Jawab (FAQ)</option>
                             <option value="pengumuman">Pengumuman &amp; Berita Resmi</option>

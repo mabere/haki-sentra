@@ -26,7 +26,7 @@ class InformationCrudTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.informasi.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Pusat Informasi &amp; Template Dokumen HKI', false);
+        $response->assertSee('Pusat Informasi &amp; Template Dokumen KI', false);
         $response->assertSee('Template Dokumen Unduhan');
     }
 
@@ -50,7 +50,7 @@ class InformationCrudTest extends TestCase
         ]);
 
         $response->assertRedirect(route('admin.informasi.index', ['tab' => 'template_dokumen']));
-        
+
         $this->assertDatabaseHas('information', [
             'title' => 'Panduan Teknis Hak Cipta Perangkat Lunak 2026',
             'category' => 'template_dokumen',
@@ -143,13 +143,13 @@ class InformationCrudTest extends TestCase
         // 1. Landing page loads dynamic information
         $homeResponse = $this->get(route('home'));
         $homeResponse->assertStatus(200);
-        $homeResponse->assertSee('Alur Mudah Pengajuan HKI');
+        $homeResponse->assertSee('Alur Mudah Pengajuan KI');
         $homeResponse->assertSee('Surat Pernyataan Hak Cipta');
 
         // 2. Public information index
         $indexResponse = $this->get(route('informasi.index'));
         $indexResponse->assertStatus(200);
-        $indexResponse->assertSee('Panduan, Alur SOP &amp; Template Dokumen HKI', false);
+        $indexResponse->assertSee('Panduan, Alur SOP &amp; Template Dokumen KI', false);
 
         // 3. Public information detail show
         $info = Information::where('is_active', true)->first();

@@ -36,7 +36,7 @@ class PublicSubmissionController extends Controller
             'email.required' => 'Email pemohon wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'phone.required' => 'Nomor WhatsApp wajib diisi.',
-            'ipr_type.required' => 'Kategori layanan HKI wajib dipilih.',
+            'ipr_type.required' => 'Kategori layanan KI wajib dipilih.',
             'title.required' => 'Judul ciptaan / inovasi wajib diisi.',
         ]);
 
@@ -114,7 +114,7 @@ class PublicSubmissionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Permohonan HKI berhasil diajukan ke Sentra HKI LPPM!',
+                'message' => 'Permohonan KI berhasil diajukan ke Sentra KI LPPM!',
                 'data' => [
                     'id' => $ipr->id,
                     'application_number' => $appNumber,

@@ -18,7 +18,7 @@ class AuthAndDashboardTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertStatus(200);
-        $response->assertSee('Sentra HKI');
+        $response->assertSee('Sentra KI');
     }
 
     public function test_guest_is_redirected_to_login_when_accessing_dashboard(): void
@@ -66,7 +66,7 @@ class AuthAndDashboardTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Budi Santoso');
         $response->assertSee('Publikasi Saya');
-        $response->assertSee('Karya HKI Saya');
+        $response->assertSee('Karya KI Saya');
     }
 
     public function test_user_can_logout(): void
