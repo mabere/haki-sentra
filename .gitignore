@@ -25,6 +25,7 @@ yarn-error.log
 /.github/
 
 # Local databases and runtime data
+*.sql
 database/*.sqlite
 database/*.sqlite-*
 /storage/app/private/

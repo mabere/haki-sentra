@@ -25,7 +25,7 @@ class IntellectualPropertyController extends Controller
         $query = IntellectualProperty::with(['inventors', 'user']);
 
         // Dosen only sees their own IPRs unless Admin LPPM
-        if ($user->isDosen()) {
+        if ($user->isDosen() && !$user->isAdminLppm()) {
             $query->where('user_id', $user->id);
         }
 
@@ -172,7 +172,7 @@ class IntellectualPropertyController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && $intellectualProperty->user_id !== $user->id) {
+        if ($user->isDosen() && !$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki hak untuk melihat data KI ini.');
         }
 
@@ -188,7 +188,7 @@ class IntellectualPropertyController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && $intellectualProperty->user_id !== $user->id) {
+        if ($user->isDosen() && !$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki hak untuk mengedit data KI ini.');
         }
 
@@ -213,7 +213,7 @@ class IntellectualPropertyController extends Controller
             abort(403, 'Data KI yang sudah disetujui tidak dapat diubah.');
         }
 
-        if ($user->isDosen() && $intellectualProperty->user_id !== $user->id) {
+        if ($user->isDosen() && !$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
             abort(403);
         }
 
@@ -315,7 +315,7 @@ class IntellectualPropertyController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && $intellectualProperty->user_id !== $user->id) {
+        if ($user->isDosen() && !$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
             abort(403);
         }
 
@@ -345,7 +345,7 @@ class IntellectualPropertyController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && $intellectualProperty->user_id !== $user->id) {
+        if ($user->isDosen() && !$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki hak untuk mengakses berkas KI ini.');
         }
 

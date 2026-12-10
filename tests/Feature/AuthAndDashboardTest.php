@@ -31,7 +31,7 @@ class AuthAndDashboardTest extends TestCase
     {
         $response = $this->get(route('login'));
         $response->assertStatus(200);
-        $response->assertSee('SIM-HKIPUB');
+        $response->assertSee('SIM-KIPUB');
     }
 
     public function test_user_can_login_with_email(): void

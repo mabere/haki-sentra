@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar Akun - {{ app_setting('app_name', 'SIM-HKIPUB') }} |
+    <title>Daftar Akun - {{ app_setting('app_name', 'SIM-KIPUB') }} |
         {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</title>
 
     <!-- Favicon -->
@@ -34,7 +34,7 @@
                     class="h-16 w-16 mx-auto object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-200">
             </a>
             <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                {{ app_setting('app_name', 'SIM-HKIPUB') }}
+                {{ app_setting('app_name', 'SIM-KIPUB') }}
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
                 {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}
@@ -221,7 +221,7 @@
 
     <!-- Footer Copyright -->
     <footer class="w-full max-w-lg mx-auto text-center text-xs text-slate-500 pt-6">
-        &copy; {{ date('Y') }} {{ app_setting('app_name', 'SIM-HKIPUB') }} &bull;
+        &copy; {{ date('Y') }} {{ app_setting('app_name', 'SIM-KIPUB') }} &bull;
         {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}.
     </footer>
 

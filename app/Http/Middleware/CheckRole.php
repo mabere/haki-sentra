@@ -33,7 +33,7 @@ class CheckRole
             return redirect()->route('login')->withErrors(['login_id' => 'Akun Anda dinonaktifkan. Silakan hubungi administrator LPPM.']);
         }
 
-        if (!empty($roles) && !in_array($user->role, $roles, true)) {
+        if (!empty($roles) && !$user->hasAnyRole($roles)) {
             abort(403, 'Anda tidak memiliki hak akses untuk membuka halaman ini.');
         }
 

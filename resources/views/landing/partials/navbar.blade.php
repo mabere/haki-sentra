@@ -202,7 +202,7 @@
                             <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-slate-400" aria-hidden="true"></i>
                         </a>
 
-                        @if (in_array(auth()->user()->role, ['dosen', 'admin_lppm']))
+                        @if (auth()->user()->hasAnyRole(['dosen', 'admin_lppm']))
                             <a href="{{ route('dosen.ipr.create') }}"
                                 class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold text-sm shadow-md shadow-navy-900/20 hover:bg-navy-800 transition transform hover:-translate-y-0.5">
                                 <i data-lucide="plus-circle" class="w-4 h-4 text-gold-400" aria-hidden="true"></i>
@@ -328,7 +328,7 @@
                         <i data-lucide="layout-dashboard" class="w-4 h-4 text-navy-800" aria-hidden="true"></i>
                         <span>Dashboard ({{ auth()->user()->name }})</span>
                     </a>
-                    @if (in_array(auth()->user()->role, ['dosen', 'admin_lppm']))
+                    @if (auth()->user()->hasAnyRole(['dosen', 'admin_lppm']))
                         <a href="{{ route('dosen.ipr.create') }}"
                             class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 text-white font-semibold text-sm shadow-md">
                             <i data-lucide="plus-circle" class="w-4 h-4 text-gold-400" aria-hidden="true"></i>

@@ -30,7 +30,7 @@ return new class extends Migration
                 // Branding & Visual
                 [
                     'key' => 'app_name',
-                    'value' => 'SIM-HKIPUB',
+                    'value' => 'SIM-KIPUB',
                     'group' => 'branding',
                     'type' => 'text',
                     'label' => 'Nama Singkat Aplikasi',

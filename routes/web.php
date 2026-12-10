@@ -16,6 +16,7 @@ use App\Http\Controllers\PublicInformationController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RevisionCommentController;
+use App\Http\Controllers\RoleManagementController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\VerificationController;
 use Illuminate\Support\Facades\Route;
@@ -150,6 +151,9 @@ Route::middleware('auth')->group(function () {
             Route::post('/dosen/{lecturer}/toggle-status', [LecturerManagementController::class, 'toggleStatus'])->name('lecturers.toggle-status');
             Route::post('/dosen/{lecturer}/sync-academic', [LecturerManagementController::class, 'syncAcademic'])->name('lecturers.sync-academic');
             Route::post('/dosen/sync-all', [LecturerManagementController::class, 'syncAll'])->name('lecturers.sync-all');
+
+            Route::get('/manajemen-role', [RoleManagementController::class, 'index'])->name('roles.index');
+            Route::put('/manajemen-role/{user}', [RoleManagementController::class, 'update'])->name('roles.update');
         });
 
         // Kelola Pusat Informasi & Template Dokumen (Khusus Admin LPPM)

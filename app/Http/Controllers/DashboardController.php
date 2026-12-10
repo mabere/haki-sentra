@@ -22,7 +22,8 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $role = $user->role;
+        $role = $user->primaryRole();
+        $dashboardRole = $role;
 
         $stats = [];
         $recentPublications = [];
@@ -209,7 +210,7 @@ class DashboardController extends Controller
             ];
         }
 
-        return view('dashboard.index', compact('stats', 'recentPublications', 'recentIpr', 'recentIncentives', 'analytics'));
+        return view('dashboard.index', compact('stats', 'recentPublications', 'recentIpr', 'recentIncentives', 'analytics', 'dashboardRole'));
     }
 }
 

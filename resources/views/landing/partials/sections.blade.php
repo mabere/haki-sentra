@@ -378,7 +378,7 @@
                         <span>Semua Dokumen</span>
                     </a>
                     @auth
-                        @if (in_array(auth()->user()->role, ['dosen', 'admin_lppm']))
+                        @if (auth()->user()->hasAnyRole(['dosen', 'admin_lppm']))
                             <a href="{{ route('dosen.ipr.create') }}"
                                 class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-sm transition-all">
                                 <i data-lucide="plus-circle" class="w-4 h-4" aria-hidden="true"></i>

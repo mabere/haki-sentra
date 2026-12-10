@@ -244,7 +244,7 @@
                         @auth
                         <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-sm text-blue-900 flex items-center justify-between gap-2">
                             <span>Anda telah masuk sebagai <strong>{{ auth()->user()->name }}</strong>.</span>
-                            <a href="{{ in_array(auth()->user()->role, ['dosen', 'admin_lppm']) ? route('dosen.ipr.create') : route('dashboard') }}" class="font-bold underline text-blue-800 shrink-0">Buka Dashboard &rarr;</a>
+                            <a href="{{ auth()->user()->hasAnyRole(['dosen', 'admin_lppm']) ? route('dosen.ipr.create') : route('dashboard') }}" class="font-bold underline text-blue-800 shrink-0">Buka Dashboard &rarr;</a>
                         </div>
                         @else
                         <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-900 flex items-center justify-between gap-2">

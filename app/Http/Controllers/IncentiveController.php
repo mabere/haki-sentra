@@ -214,7 +214,7 @@ class IncentiveController extends Controller
     {
         $lecturer = $this->getLecturerForUser(Auth::user());
 
-        if (Auth::user()->isDosen() && $lecturer && $incentiveRequest->lecturer_id !== $lecturer->id) {
+        if (Auth::user()->isDosen() && !Auth::user()->isAdminLppm() && $lecturer && $incentiveRequest->lecturer_id !== $lecturer->id) {
             abort(403);
         }
 
@@ -350,7 +350,7 @@ class IncentiveController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen()) {
+        if ($user->isDosen() && !$user->isAdminLppm()) {
             $lecturer = $this->getLecturerForUser($user);
 
             if (!$lecturer || $incentiveRequest->lecturer_id !== $lecturer->id) {

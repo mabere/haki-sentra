@@ -26,7 +26,7 @@
                     </p>
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
                         @auth
-                            @if (in_array(auth()->user()->role, ['dosen', 'admin_lppm']))
+                            @if (auth()->user()->hasAnyRole(['dosen', 'admin_lppm']))
                                 <a href="{{ route('dosen.ipr.create') }}"
                                     class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-base shadow-xl shadow-gold-500/20 transition-all transform hover:-translate-y-0.5">
                                     <i data-lucide="arrow-right-circle" class="w-5 h-5" aria-hidden="true"></i>

@@ -38,7 +38,7 @@ class CrossrefService
 
         try {
             $response = Http::withHeaders([
-                'User-Agent' => 'SIM-HKIPUB/1.0 (mailto:lppm@kampus.ac.id)',
+                'User-Agent' => 'SIM-KIPUB/1.0 (mailto:lppm@kampus.ac.id)',
             ])
             ->timeout(12)
             ->get("https://api.crossref.org/works/" . urlencode($doi));

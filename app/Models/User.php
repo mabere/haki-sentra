@@ -12,9 +12,11 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -64,24 +66,111 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::created(function (User $user): void {
+            if (!$user->role || !Schema::hasTable('roles') || !Schema::hasTable('role_user')) {
+                return;
+            }
+
+            $roleId = Role::where('slug', $user->role)->value('id');
+            if ($roleId) {
+                $user->roles()->syncWithoutDetaching([$roleId]);
+            }
+        });
+    }
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class)->withTimestamps();
+    }
+
+    /**
+     * Return all role slugs assigned to this user (pivot roles with fallback to legacy role column).
+     *
+     * @return array<int, string>
+     */
+    public function roleSlugs(): array
+    {
+        if (Schema::hasTable('roles') && Schema::hasTable('role_user')) {
+            $slugs = $this->relationLoaded('roles')
+                ? $this->roles->pluck('slug')->all()
+                : $this->roles()->pluck('slug')->all();
+
+            if (!empty($slugs)) {
+                return array_values(array_unique($slugs));
+            }
+        }
+
+        return $this->role ? [$this->role] : [];
+    }
+
+    /**
+     * Return the highest-priority role slug for dashboard/display defaults.
+     */
+    public function primaryRole(): string
+    {
+        $slugs = $this->roleSlugs();
+
+        foreach (Role::PRIORITY_ORDER as $prioritySlug) {
+            if (in_array($prioritySlug, $slugs, true)) {
+                return $prioritySlug;
+            }
+        }
+
+        return $slugs[0] ?? ($this->role ?: 'dosen');
+    }
+
+    public function hasRole(string $slug): bool
+    {
+        return in_array($slug, $this->roleSlugs(), true);
+    }
+
+    /**
+     * @param  array<int, string>  $slugs
+     */
+    public function hasAnyRole(array $slugs): bool
+    {
+        return count(array_intersect($this->roleSlugs(), $slugs)) > 0;
+    }
+
+    /**
+     * Sync many-to-many roles and keep the legacy users.role column synchronized with highest priority.
+     *
+     * @param  array<int, string>  $slugs
+     */
+    public function syncRoles(array $slugs): void
+    {
+        $cleanSlugs = array_values(array_unique(array_filter($slugs)));
+        $roles = Role::whereIn('slug', $cleanSlugs)->get();
+
+        $this->roles()->sync($roles->pluck('id')->all());
+        $this->unsetRelation('roles');
+
+        $primary = $this->primaryRole();
+        if ($this->role !== $primary) {
+            $this->forceFill(['role' => $primary])->save();
+        }
+    }
+
     public function isDosen(): bool
     {
-        return $this->role === 'dosen';
+        return $this->hasRole('dosen');
     }
 
     public function isVerifikator(): bool
     {
-        return $this->role === 'verifikator';
+        return $this->hasRole('verifikator');
     }
 
     public function isAdminLppm(): bool
     {
-        return $this->role === 'admin_lppm';
+        return $this->hasRole('admin_lppm');
     }
 
     public function isPimpinan(): bool
     {
-        return $this->role === 'pimpinan';
+        return $this->hasRole('pimpinan');
     }
 
     public function lecturer()

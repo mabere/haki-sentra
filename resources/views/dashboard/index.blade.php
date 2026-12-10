@@ -52,13 +52,14 @@
                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>Input Karya KI</span>
                 </a>
-        @elseif(auth()->user()->isVerifikator())
+            @endif
+            @if($dashboardRole === 'verifikator')
                 <a href="{{ route('verification.publications.index') }}"
                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-2xs transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                     <span>Mulai Validasi</span>
                 </a>
-            @else
+            @elseif($dashboardRole !== 'dosen')
                 <a href="{{ route('reports.summary') }}"
                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-2xs transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -85,7 +86,7 @@
     <!-- Stats Overview Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
 
-        @if(auth()->user()->isDosen())
+        @if($dashboardRole === 'dosen')
             <!-- Stat 1: Publikasi Saya -->
             <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-xs flex items-center justify-between">
                 <div class="space-y-1">
@@ -137,7 +138,7 @@
 
             @endif
 
-        @elseif(auth()->user()->isVerifikator())
+        @elseif($dashboardRole === 'verifikator')
             <!-- Verifikator Stats -->
             <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-xs flex items-center justify-between">
                 <div class="space-y-1">
@@ -234,7 +235,7 @@
 
     </div>
 
-    @if(!auth()->user()->isDosen())
+    @if($dashboardRole !== 'dosen')
     <!-- Executive Analytics Section (Admin LPPM, Pimpinan, Verifikator) -->
     <div class="space-y-5 pt-2">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
@@ -343,13 +344,13 @@
 
     <!-- Recent Items Grid: Publications & IPR -->
     @php
-        $pubSeeAllRoute = auth()->user()->isVerifikator()
+        $pubSeeAllRoute = $dashboardRole === 'verifikator'
             ? route('verification.publications.index')
-            : (auth()->user()->isPimpinan() ? route('reports.summary') : route('dosen.publications.index'));
+            : ($dashboardRole === 'pimpinan' ? route('reports.summary') : route('dosen.publications.index'));
 
-        $iprSeeAllRoute = auth()->user()->isVerifikator()
+        $iprSeeAllRoute = $dashboardRole === 'verifikator'
             ? route('verification.ipr.index')
-            : (auth()->user()->isPimpinan() ? route('reports.summary') : route('dosen.ipr.index'));
+            : ($dashboardRole === 'pimpinan' ? route('reports.summary') : route('dosen.ipr.index'));
 
         $iprTypeLabels = [
             'copyright' => 'Hak Cipta',
@@ -486,7 +487,7 @@
 
     </div>
 
-    @if(incentive_enabled() && !auth()->user()->isVerifikator())
+    @if(incentive_enabled() && $dashboardRole !== 'verifikator')
     <!-- Recent Incentives Card -->
     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex items-center justify-between gap-4">
@@ -499,7 +500,7 @@
                     <p class="text-sm text-slate-500">Riwayat klaim insentif luaran publikasi &amp; KI</p>
                 </div>
             </div>
-            <a href="{{ auth()->user()->isDosen() ? route('dosen.incentives.index') : (auth()->user()->isPimpinan() ? route('reports.summary') : route('admin.incentives.index')) }}"
+            <a href="{{ $dashboardRole === 'dosen' ? route('dosen.incentives.index') : ($dashboardRole === 'pimpinan' ? route('reports.summary') : route('admin.incentives.index')) }}"
                class="text-sm font-semibold text-blue-600 hover:text-blue-700 shrink-0">Lihat Semua &rarr;</a>
         </div>
 
@@ -528,7 +529,7 @@
                     </h4>
                     <div class="flex flex-wrap items-center gap-x-3 text-sm text-slate-500">
                         <span class="font-medium text-slate-700">{{ $inc->scheme->name ?? '-' }}</span>
-                        @if(!auth()->user()->isDosen() && $inc->lecturer)
+                        @if($dashboardRole !== 'dosen' && $inc->lecturer)
                             <span>&bull;</span>
                             <span>{{ $inc->lecturer->full_name }}</span>
                         @endif
@@ -558,7 +559,7 @@
 @endsection
 
 @push('scripts')
-@if(!auth()->user()->isDosen())
+@if($dashboardRole !== 'dosen')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {

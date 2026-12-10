@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Dashboard' }} - {{ app_setting('app_name', 'SIM-HKIPUB') }}</title>
+    <title>{{ $title ?? 'Dashboard' }} - {{ app_setting('app_name', 'SIM-KIPUB') }}</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ app_setting_logo('favicon') }}">
@@ -83,7 +83,7 @@
                 $initialGroup = 'luaran';
             } elseif (request()->routeIs('verification.publications.*', 'verification.ipr.*', 'admin.incentives.*')) {
                 $initialGroup = 'verifikasi';
-            } elseif (request()->routeIs('admin.master.*', 'admin.lecturers.*')) {
+            } elseif (request()->routeIs('admin.master.*', 'admin.lecturers.*', 'admin.roles.*')) {
                 $initialGroup = 'master_data';
             } elseif (request()->routeIs('reports.*')) {
                 $initialGroup = 'eksekutif';
@@ -232,6 +232,10 @@
                         <a href="{{ route('admin.lecturers.index') }}"
                             class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('admin.lecturers.*') ? 'bg-indigo-600/30 text-white font-bold border-l-2 border-indigo-400 -ml-[17px] pl-[25px]' : 'text-slate-400 hover:text-white hover:bg-[#1a2b3b]/50' }}">
                             <span>Data Dosen &amp; Akun</span>
+                        </a>
+                        <a href="{{ route('admin.roles.index') }}"
+                            class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('admin.roles.*') ? 'bg-indigo-600/30 text-white font-bold border-l-2 border-indigo-400 -ml-[17px] pl-[25px]' : 'text-slate-400 hover:text-white hover:bg-[#1a2b3b]/50' }}">
+                            <span>Manajemen Role</span>
                         </a>
                     </div>
                 </div>
@@ -448,11 +452,16 @@
                     'dosen' => 'Dosen / Peneliti',
                     'verifikator' => 'Verifikator LPPM',
                     'admin_lppm' => 'Admin Sentra KI',
-                    'pimpinan' => 'Pimpinan Kampus',
+                    'pimpinan' => 'Pimpinan / Kepala LPPM',
                 ];
                 $currentUser = auth()->user();
                 $displayName = $currentUser->lecturer ? $currentUser->lecturer->full_name : $currentUser->name;
-                $roleLabel = $roleNames[$currentUser->role] ?? ucfirst($currentUser->role);
+                $userRoleSlugs = $currentUser->roleSlugs();
+                $primaryRoleSlug = $currentUser->primaryRole();
+                $roleLabel = $roleNames[$primaryRoleSlug] ?? ucfirst($primaryRoleSlug);
+                if (count($userRoleSlugs) > 1) {
+                    $roleLabel .= ' (+' . (count($userRoleSlugs) - 1) . ')';
+                }
             @endphp
             <div class="relative" x-data="{ userMenuOpen: false }" @click.outside="userMenuOpen = false"
                 @keydown.escape.window="userMenuOpen = false">
@@ -493,11 +502,15 @@
                             <div class="text-sm font-semibold text-slate-900 truncate">{{ $displayName }}</div>
                             <div class="text-sm text-slate-500 truncate">{{ $currentUser->email }}</div>
                         </div>
-                        <div
-                            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-medium border {{ $roleColors[$currentUser->role] ?? 'bg-slate-100 text-slate-700 border-slate-200' }}">
-                            <span
-                                class="w-1.5 h-1.5 rounded-full {{ $roleDots[$currentUser->role] ?? 'bg-slate-400' }}"></span>
-                            <span>{{ $roleLabel }}</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach ($userRoleSlugs as $slug)
+                                <div
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border {{ $roleColors[$slug] ?? 'bg-slate-100 text-slate-700 border-slate-200' }}">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full {{ $roleDots[$slug] ?? 'bg-slate-400' }}"></span>
+                                    <span>{{ $roleNames[$slug] ?? ucfirst($slug) }}</span>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
 
@@ -592,7 +605,7 @@
 
         <!-- Footer -->
         <footer class="mt-auto border-t border-slate-200 bg-white py-4 px-6 text-center text-sm text-slate-500">
-            &copy; {{ date('Y') }} {{ app_setting('app_name', 'SIM-HKIPUB') }} &bull;
+            &copy; {{ date('Y') }} {{ app_setting('app_name', 'SIM-KIPUB') }} &bull;
             {{ app_setting('lppm_name', 'Lembaga Penelitian dan Pengabdian kepada Masyarakat (LPPM)') }}
             {{ app_setting('institution_name', 'Universitas Panca Sakti') }}.
             Dilindungi Hak Cipta.

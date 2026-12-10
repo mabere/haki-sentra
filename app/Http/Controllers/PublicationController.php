@@ -27,7 +27,7 @@ class PublicationController extends Controller
         $query = Publication::with(['authors', 'user']);
 
         // Dosen only sees their own publications unless Admin LPPM
-        if ($user->isDosen()) {
+        if ($user->isDosen() && !$user->isAdminLppm()) {
             $query->where('user_id', $user->id);
         }
 
@@ -257,7 +257,7 @@ class PublicationController extends Controller
         $user = Auth::user();
 
         // Check ownership if Dosen
-        if ($user->isDosen() && $publication->user_id !== $user->id) {
+        if ($user->isDosen() && !$user->isAdminLppm() && $publication->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki hak untuk melihat publikasi ini.');
         }
 
@@ -273,7 +273,7 @@ class PublicationController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && $publication->user_id !== $user->id) {
+        if ($user->isDosen() && !$user->isAdminLppm() && $publication->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki hak untuk mengedit publikasi ini.');
         }
 
@@ -298,7 +298,7 @@ class PublicationController extends Controller
             abort(403, 'Publikasi yang sudah disetujui tidak dapat diubah.');
         }
 
-        if ($user->isDosen() && $publication->user_id !== $user->id) {
+        if ($user->isDosen() && !$user->isAdminLppm() && $publication->user_id !== $user->id) {
             abort(403);
         }
 
@@ -407,7 +407,7 @@ class PublicationController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && $publication->user_id !== $user->id) {
+        if ($user->isDosen() && !$user->isAdminLppm() && $publication->user_id !== $user->id) {
             abort(403);
         }
 
@@ -437,7 +437,7 @@ class PublicationController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && $publication->user_id !== $user->id) {
+        if ($user->isDosen() && !$user->isAdminLppm() && $publication->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki hak untuk mengakses berkas publikasi ini.');
         }
 
