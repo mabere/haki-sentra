@@ -40,6 +40,6 @@ class RevisionComment extends Model
 
     public function hasAttachment(): bool
     {
-        return !empty($this->attachment_path) && Storage::disk('public')->exists($this->attachment_path);
+        return !empty($this->attachment_path) && Storage::disk('private')->exists($this->attachment_path);
     }
 }

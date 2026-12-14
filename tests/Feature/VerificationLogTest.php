@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Publication;
 use App\Models\User;
 use App\Models\VerificationLog;
+use Database\Seeders\TestFixtureSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,7 +16,7 @@ class VerificationLogTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed();
+        $this->seed(TestFixtureSeeder::class);
     }
 
     public function test_admin_and_verifikator_can_download_logs_as_txt(): void

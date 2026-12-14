@@ -8,7 +8,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class CrossrefService
 {
@@ -37,11 +37,13 @@ class CrossrefService
         }
 
         try {
+            $contactEmail = app_setting('institution_email', 'lppm@panca-sakti.ac.id');
             $response = Http::withHeaders([
-                'User-Agent' => 'SIM-KIPUB/1.0 (mailto:lppm@kampus.ac.id)',
+                'User-Agent' => "SentraKI/1.0 (mailto:{$contactEmail})",
             ])
-            ->timeout(12)
-            ->get("https://api.crossref.org/works/" . urlencode($doi));
+                ->retry(2, 200)
+                ->timeout(12)
+                ->get('https://api.crossref.org/works/' . urlencode($doi));
 
             if (!$response->successful()) {
                 return [
@@ -130,9 +132,14 @@ class CrossrefService
                 'authors' => $authors,
             ];
         } catch (\Throwable $e) {
+            Log::warning('Crossref DOI lookup failed', [
+                'doi' => $doi,
+                'error' => $e->getMessage(),
+            ]);
+
             return [
                 'success' => false,
-                'message' => 'Gagal menghubungi layanan Crossref API: ' . $e->getMessage(),
+                'message' => 'Gagal menghubungi layanan Crossref API. Silakan coba beberapa saat lagi.',
             ];
         }
     }

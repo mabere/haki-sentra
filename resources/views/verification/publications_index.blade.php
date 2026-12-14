@@ -114,7 +114,7 @@
                         <!-- File PDF -->
                         <td class="py-4 px-4 text-center whitespace-nowrap">
                             @if($pub->file_path)
-                            <a href="{{ route('dosen.publications.file', [$pub, 'manuscript']) }}" target="_blank"
+                            <a href="{{ route('verification.publications.file', [$pub, 'manuscript']) }}" target="_blank"
                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">
                                 <svg class="w-3.5 h-3.5 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
                                 <span>PDF</span>

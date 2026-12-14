@@ -58,7 +58,7 @@ class AppSettingController extends Controller
             'app_full_name' => ['nullable', 'string', 'max:255'],
             'app_tagline' => ['nullable', 'string', 'max:255'],
             'app_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
-            'app_favicon' => ['nullable', 'file', 'mimes:ico,png,svg', 'max:1024'],
+            'app_favicon' => ['nullable', 'file', 'mimes:ico,png', 'max:1024'],
 
             // Institution
             'institution_name' => ['required', 'string', 'max:150'],
@@ -69,7 +69,7 @@ class AppSettingController extends Controller
             'institution_postal_code' => ['nullable', 'string', 'max:20'],
             'institution_phone' => ['nullable', 'string', 'max:50'],
             'institution_email' => ['nullable', 'email', 'max:100'],
-            'institution_website' => ['nullable', 'url', 'max:150'],
+            'institution_website' => ['nullable', 'url:http,https', 'max:150'],
 
             // Organization
             'lppm_name' => ['required', 'string', 'max:200'],
@@ -125,14 +125,17 @@ class AppSettingController extends Controller
             AppSetting::set('app_favicon', $path, 'branding', 'image', 'Icon / Favicon Browser');
         }
 
-        // Handle File Upload: Signature / Stamp
+        // Handle File Upload: Signature / Stamp (stored on private disk)
         if ($request->hasFile('head_lppm_signature')) {
             $oldSig = AppSetting::get('head_lppm_signature');
+            if ($oldSig && Storage::disk('private')->exists($oldSig)) {
+                Storage::disk('private')->delete($oldSig);
+            }
             if ($oldSig && Storage::disk('public')->exists($oldSig)) {
                 Storage::disk('public')->delete($oldSig);
             }
 
-            $path = $request->file('head_lppm_signature')->store('settings/signatures', 'public');
+            $path = $request->file('head_lppm_signature')->store('settings/signatures', 'private');
             AppSetting::set('head_lppm_signature', $path, 'leader', 'image', 'Tanda Tangan & Stempel Resmi Digital');
         }
 
@@ -202,6 +205,9 @@ class AppSettingController extends Controller
         $key = $map[$type];
         $currentPath = AppSetting::get($key);
 
+        if ($currentPath && Storage::disk('private')->exists($currentPath)) {
+            Storage::disk('private')->delete($currentPath);
+        }
         if ($currentPath && Storage::disk('public')->exists($currentPath)) {
             Storage::disk('public')->delete($currentPath);
         }
@@ -214,5 +220,27 @@ class AppSettingController extends Controller
         return redirect()
             ->route('admin.settings.index', ['tab' => $tab])
             ->with('success', 'Berkas berhasil dikembalikan ke standar awal sistem.');
+    }
+
+    /**
+     * Serve the Head of LPPM digital signature from private storage to authorized roles only.
+     */
+    public function signature()
+    {
+        $path = AppSetting::get('head_lppm_signature');
+
+        if ($path && Storage::disk('private')->exists($path)) {
+            return Storage::disk('private')->response($path, null, [
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
+        if ($path && Storage::disk('public')->exists($path)) {
+            return Storage::disk('public')->response($path, null, [
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
+        abort(404);
     }
 }

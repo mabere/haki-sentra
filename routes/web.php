@@ -4,7 +4,6 @@ use App\Http\Controllers\AppSettingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommunityServiceController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DocumentTemplateController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IncentiveController;
 use App\Http\Controllers\InformationController;
@@ -50,23 +49,23 @@ Route::post('/permohonan/ajukan', [PublicSubmissionController::class, 'submit'])
 // Guest Authentication Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('login.post');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.post');
 });
 
 // Authenticated Routes
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Profil Pengguna & Edit Akun
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::post('/profile/sync-academic', [ProfileController::class, 'syncAcademic'])->name('profile.sync-academic');
+    Route::post('/profile/sync-academic', [ProfileController::class, 'syncAcademic'])->middleware('throttle:10,1')->name('profile.sync-academic');
 
     // Dialog & Catatan Revisi Interaktif
-    Route::post('/revisi/komentar', [RevisionCommentController::class, 'store'])->name('revisi.komentar.store');
+    Route::post('/revisi/komentar', [RevisionCommentController::class, 'store'])->middleware('throttle:20,1')->name('revisi.komentar.store');
     Route::get('/revisi/lampiran/{comment}', [RevisionCommentController::class, 'downloadAttachment'])->name('revisi.lampiran');
 
     // Unduhan Berkas Privat Pengabdian (diotorisasi untuk Pemilik, Verifikator, Admin & Pimpinan)
@@ -78,9 +77,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/publikasi', [PublicationController::class, 'index'])->name('publications.index');
         Route::get('/publikasi/tambah', [PublicationController::class, 'create'])->name('publications.create');
         Route::post('/publikasi', [PublicationController::class, 'store'])->name('publications.store');
-        Route::post('/publikasi/fetch-doi', [PublicationController::class, 'fetchDoi'])->name('publications.fetch-doi');
-        Route::post('/publikasi/preview-import', [PublicationController::class, 'previewImport'])->name('publications.preview-import');
-        Route::post('/publikasi/import', [PublicationController::class, 'executeImport'])->name('publications.import');
+        Route::post('/publikasi/fetch-doi', [PublicationController::class, 'fetchDoi'])->middleware('throttle:15,1')->name('publications.fetch-doi');
+        Route::post('/publikasi/preview-import', [PublicationController::class, 'previewImport'])->middleware('throttle:6,1')->name('publications.preview-import');
+        Route::post('/publikasi/import', [PublicationController::class, 'executeImport'])->middleware('throttle:10,1')->name('publications.import');
         Route::get('/publikasi/{publication}', [PublicationController::class, 'show'])->name('publications.show');
         Route::get('/publikasi/{publication}/edit', [PublicationController::class, 'edit'])->name('publications.edit');
         Route::put('/publikasi/{publication}', [PublicationController::class, 'update'])->name('publications.update');
@@ -115,7 +114,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/insentif/{incentiveRequest}/file/{type}', [IncentiveController::class, 'downloadFile'])->name('incentives.file');
         });
 
-        Route::get('/profil', fn () => redirect()->route('profile.edit'))->name('profile');
+        Route::redirect('/profil', '/profile')->name('profile');
     });
 
     // Modul Verifikator
@@ -135,17 +134,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengabdian', [VerificationController::class, 'communityServicesIndex'])->name('community-services.index');
         Route::get('/pengabdian/{communityService}/review', [VerificationController::class, 'communityServiceReview'])->name('community-services.review');
         Route::post('/pengabdian/{communityService}/verify', [VerificationController::class, 'communityServiceVerify'])->name('community-services.verify');
-        Route::get('/haki/{intellectualProperty}/file/{type}', [IntellectualPropertyController::class, 'downloadFile'])->name('ipr.file');
 
-        // Pengabdian kepada Masyarakat (PkM)
-        Route::get('/pengabdian', [CommunityServiceController::class, 'index'])->name('community-services.index');
-        Route::get('/pengabdian/tambah', [CommunityServiceController::class, 'create'])->name('community-services.create');
-        Route::post('/pengabdian', [CommunityServiceController::class, 'store'])->name('community-services.store');
-        Route::get('/pengabdian/{communityService}', [CommunityServiceController::class, 'show'])->name('community-services.show');
-        Route::get('/pengabdian/{communityService}/edit', [CommunityServiceController::class, 'edit'])->name('community-services.edit');
-        Route::put('/pengabdian/{communityService}', [CommunityServiceController::class, 'update'])->name('community-services.update');
-        Route::delete('/pengabdian/{communityService}', [CommunityServiceController::class, 'destroy'])->name('community-services.destroy');
+        // Akses Berkas Verifikasi Privat
+        Route::get('/haki/{intellectualProperty}/file/{type}', [IntellectualPropertyController::class, 'downloadFile'])->name('ipr.file');
         Route::get('/publikasi/{publication}/file/{type}', [PublicationController::class, 'downloadFile'])->name('publications.file');
+        Route::get('/tanda-tangan-lppm', [AppSettingController::class, 'signature'])->name('lppm-signature');
 
         // Riwayat & Log
         Route::get('/riwayat', [VerificationController::class, 'logsIndex'])->name('logs');

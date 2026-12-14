@@ -11,10 +11,6 @@
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ app_setting_logo('favicon') }}">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
-
     <!-- Scripts & Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -46,7 +42,8 @@
                     <span
                         class="text-[10px] text-blue-700 font-bold tracking-tight mt-0.5">{{ app_setting('institution_name', 'Universitas Panca Sakti') }}</span>
                 </div>
-                <button @click="sidebarOpen = false" class="ml-auto lg:hidden text-slate-600 hover:text-slate-900">
+                <button type="button" @click="sidebarOpen = false" aria-label="Tutup menu samping"
+                    class="ml-auto lg:hidden text-slate-600 hover:text-slate-900">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M6 18L18 6M6 6l12 12" />
@@ -413,7 +410,7 @@
         <header
             class="min-h-[4.75rem] py-3.5 px-6 sm:px-8 bg-white/95 backdrop-blur-md border-b border-slate-200/90 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
             <div class="flex items-center gap-4">
-                <button @click="sidebarOpen = true"
+                <button type="button" @click="sidebarOpen = true" aria-label="Buka menu navigasi"
                     class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -556,7 +553,7 @@
         </header>
 
         <!-- Flash Messages -->
-        @if (session('success') || session('info') || $errors->any())
+        @if (session('success') || session('info') || session('error') || $errors->any())
             <div class="px-6 sm:px-8 pt-6 max-w-7xl w-full mx-auto">
                 @if (session('success'))
                     <div
@@ -582,6 +579,20 @@
                                     clip-rule="evenodd" />
                             </svg>
                             <span class="text-sm font-medium">{{ session('info') }}</span>
+                        </div>
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div
+                        class="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-4 text-rose-800 flex items-center justify-between shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-rose-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <span class="text-sm font-medium">{{ session('error') }}</span>
                         </div>
                     </div>
                 @endif

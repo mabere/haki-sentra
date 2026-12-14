@@ -3,15 +3,18 @@
 namespace Tests\Feature;
 
 use App\Models\IntellectualProperty;
+use Database\Seeders\TestFixtureSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class TrackingTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->artisan('migrate');
-        $this->artisan('db:seed');
+        $this->seed(TestFixtureSeeder::class);
     }
 
     public function test_can_track_existing_application_number(): void

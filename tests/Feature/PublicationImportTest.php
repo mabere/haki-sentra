@@ -4,19 +4,19 @@ namespace Tests\Feature;
 
 use App\Models\Lecturer;
 use App\Models\Publication;
-use App\Models\PublicationAuthor;
-use App\Models\User;
-use App\Models\VerificationLog;
+use Database\Seeders\TestFixtureSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PublicationImportTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->artisan('migrate');
-        $this->artisan('db:seed');
+        $this->seed(TestFixtureSeeder::class);
     }
 
     public function test_preview_import_returns_unconfigured_error_when_no_sinta_or_scholar_id(): void

@@ -2,20 +2,22 @@
 
 namespace Tests\Feature;
 
-use App\Models\Department;
-use App\Models\Faculty;
 use App\Models\Lecturer;
 use App\Models\User;
 use App\Services\AcademicProfileSyncService;
+use Database\Seeders\TestFixtureSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AcademicProfileSyncTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->artisan('migrate');
-        $this->artisan('db:seed');
+        $this->seed(TestFixtureSeeder::class);
     }
 
     public function test_lecturer_profile_urls_accessors(): void
@@ -34,6 +36,11 @@ class AcademicProfileSyncTest extends TestCase
 
     public function test_sync_service_calculates_and_persists_academic_metrics(): void
     {
+        Http::fake([
+            'https://sinta.kemdiktisaintek.go.id/*' => Http::response('Overall SINTA Score 120 3 Yr SINTA Score 45', 200),
+            'https://scholar.google.com/*' => Http::response('<td class="gsc_rsb_std">85</td><td class="gsc_rsb_std">40</td><td class="gsc_rsb_std">5</td><td class="gsc_rsb_std">4</td><td class="gsc_rsb_std">3</td><td class="gsc_rsb_std">2</td>', 200),
+        ]);
+
         $lecturer = Lecturer::first();
         $lecturer->update([
             'sinta_id' => '6012345',
@@ -52,12 +59,13 @@ class AcademicProfileSyncTest extends TestCase
 
         $lecturer->refresh();
         $this->assertNotNull($lecturer->last_synced_at);
-        $this->assertSame(0, $lecturer->sinta_score_overall);
-        $this->assertGreaterThan(0, $lecturer->google_scholar_citations);
+        $this->assertSame(120, $lecturer->sinta_score_overall);
+        $this->assertSame(85, $lecturer->google_scholar_citations);
     }
 
     public function test_dosen_can_trigger_academic_sync_from_profile_page(): void
     {
+        Http::fake(['*' => Http::response('', 503)]);
         $lecturer = Lecturer::first();
         $lecturer->update([
             'sinta_id' => '6012345',
@@ -77,6 +85,7 @@ class AcademicProfileSyncTest extends TestCase
 
     public function test_admin_lppm_can_sync_individual_and_bulk_lecturers(): void
     {
+        Http::fake(['*' => Http::response('', 503)]);
         $admin = User::where('role', 'admin_lppm')->first();
         $lecturer = Lecturer::first();
         $lecturer->update([

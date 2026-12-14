@@ -24,28 +24,37 @@ class ReportController extends Controller
     public function iku(Request $request)
     {
         $year = $request->input('year', date('Y'));
+        $filterYear = ($year !== 'all' && is_numeric($year)) ? (int) $year : null;
 
         // 1. Publikasi Internasional & Nasional Terakreditasi (IKU 5 & IKU 3)
-        $totalPubs = Publication::where('verification_status', 'approved')->count();
-        $scopusPubs = Publication::where('verification_status', 'approved')
-            ->whereIn('indexation', ['scopus', 'wos'])
-            ->count();
-        $sintaPubs = Publication::where('verification_status', 'approved')
-            ->where('indexation', 'sinta')
-            ->count();
+        $pubBase = Publication::where('verification_status', 'approved')
+            ->when($filterYear, fn ($q) => $q->where('publication_year', $filterYear));
+
+        $totalPubs = (clone $pubBase)->count();
+        $scopusPubs = (clone $pubBase)->whereIn('indexation', ['scopus', 'wos'])->count();
+        $sintaPubs = (clone $pubBase)->where('indexation', 'sinta')->count();
 
         // 2. Hak Kekayaan Intelektual Granted (IKU 5)
-        $totalIpr = IntellectualProperty::where('verification_status', 'approved')->count();
-        $grantedIpr = IntellectualProperty::where('verification_status', 'approved')
+        $iprBase = IntellectualProperty::where('verification_status', 'approved')
+            ->when($filterYear, function ($q) use ($filterYear) {
+                $q->where(function ($sub) use ($filterYear) {
+                    $sub->whereYear('grant_date', $filterYear)
+                        ->orWhere(function ($fallback) use ($filterYear) {
+                            $fallback->whereNull('grant_date')
+                                ->whereYear('application_date', $filterYear);
+                        });
+                });
+            });
+
+        $totalIpr = (clone $iprBase)->count();
+        $grantedIpr = (clone $iprBase)->where('djki_status', 'granted')->count();
+        $patentGranted = (clone $iprBase)
             ->where('djki_status', 'granted')
+            ->whereIn('ipr_type', ['paten', 'paten_sederhana', 'patent', 'simple_patent'])
             ->count();
-        $patentGranted = IntellectualProperty::where('verification_status', 'approved')
+        $copyrightGranted = (clone $iprBase)
             ->where('djki_status', 'granted')
-            ->whereIn('ipr_type', ['paten', 'paten_sederhana'])
-            ->count();
-        $copyrightGranted = IntellectualProperty::where('verification_status', 'approved')
-            ->where('djki_status', 'granted')
-            ->where('ipr_type', 'hak_cipta')
+            ->whereIn('ipr_type', ['hak_cipta', 'copyright'])
             ->count();
 
         // 3. Target IKU 5 (Target tahunan kampus misal 50 luaran bereputasi)
@@ -142,15 +151,39 @@ class ReportController extends Controller
     }
 
     /**
+     * Neutralize spreadsheet formula prefixes to prevent CSV formula injection (CWE-1236).
+     */
+    private function safeCsvCell(mixed $value): string
+    {
+        $text = (string) ($value ?? '');
+        if ($text !== '' && preg_match('/^[\s]*[=+\-@\t\r]/', $text)) {
+            return "'" . $text;
+        }
+
+        return $text;
+    }
+
+    /**
      * Export BKD & Accreditation data to CSV / Excel compatible file.
      */
     public function export(Request $request): StreamedResponse
     {
         $fileName = 'rekap_luaran_hki_publikasi_' . date('Ymd_His') . '.csv';
+        $type = $request->input('type', 'all');
+        $deptId = $request->input('department_id', 'all');
 
-        $publications = Publication::with(['authors', 'user'])->where('verification_status', 'approved')->get();
-        $iprs = IntellectualProperty::with(['inventors', 'user'])->where('verification_status', 'approved')->get();
-        $communityServices = CommunityService::with(['members', 'user'])->where('verification_status', 'approved')->get();
+        $publicationsQuery = Publication::with(['authors', 'user'])->where('verification_status', 'approved');
+        $iprQuery = IntellectualProperty::with(['inventors', 'user'])->where('verification_status', 'approved');
+        $communityServicesQuery = CommunityService::with(['members', 'user'])->where('verification_status', 'approved');
+
+        if ($deptId !== 'all') {
+            $publicationsQuery->whereHas('authors.lecturer', fn ($q) => $q->where('department_id', $deptId));
+            $iprQuery->whereHas('inventors.lecturer', fn ($q) => $q->where('department_id', $deptId));
+            $communityServicesQuery->where(function ($q) use ($deptId) {
+                $q->whereHas('members.lecturer', fn ($mq) => $mq->where('department_id', $deptId))
+                    ->orWhereHas('user.lecturer', fn ($uq) => $uq->where('department_id', $deptId));
+            });
+        }
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -160,10 +193,10 @@ class ReportController extends Controller
             'Expires' => '0',
         ];
 
-        return response()->stream(function () use ($publications, $iprs, $communityServices) {
+        return response()->stream(function () use ($publicationsQuery, $iprQuery, $communityServicesQuery, $type) {
             $handle = fopen('php://output', 'w');
             // Write UTF-8 BOM for MS Excel compatibility
-            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
             // Header Row
             fputcsv($handle, [
@@ -179,49 +212,55 @@ class ReportController extends Controller
             ], ';');
 
             $no = 1;
-            foreach ($publications as $pub) {
-                $authors = $pub->authors->pluck('author_name')->join(', ');
-                fputcsv($handle, [
-                    $no++,
-                    'Publikasi Ilmiah',
-                    $pub->title,
-                    $authors ?: $pub->user->name,
-                    strtoupper($pub->indexation ?? 'Lainnya') . ($pub->quartile ? " ({$pub->quartile})" : ''),
-                    $pub->doi ?? ($pub->issn ?? '-'),
-                    $pub->journal_name,
-                    $pub->publication_date ? $pub->publication_date->format('d/m/Y') : '-',
-                    'Terverifikasi LPPM',
-                ], ';');
+            if (in_array($type, ['all', 'publications'], true)) {
+                foreach ($publicationsQuery->lazy(500) as $pub) {
+                    $authors = $pub->authors->pluck('author_name')->join(', ');
+                    fputcsv($handle, [
+                        $no++,
+                        'Publikasi Ilmiah',
+                        $this->safeCsvCell($pub->title),
+                        $this->safeCsvCell($authors ?: ($pub->user->name ?? '-')),
+                        $this->safeCsvCell(strtoupper($pub->indexation ?? 'Lainnya') . ($pub->quartile ? " ({$pub->quartile})" : '')),
+                        $this->safeCsvCell($pub->doi ?? ($pub->issn_isbn ?? '-')),
+                        $this->safeCsvCell($pub->journal_name),
+                        $pub->publication_date ? $pub->publication_date->format('d/m/Y') : '-',
+                        'Terverifikasi LPPM',
+                    ], ';');
+                }
             }
 
-            foreach ($iprs as $ipr) {
-                $inventors = $ipr->inventors->pluck('inventor_name')->join(', ');
-                fputcsv($handle, [
-                    $no++,
-                    'Hak Kekayaan Intelektual',
-                    $ipr->title,
-                    $inventors ?: $ipr->user->name,
-                    strtoupper(str_replace('_', ' ', $ipr->ipr_type)),
-                    $ipr->registration_number ?? ($ipr->application_number ?? '-'),
-                    $ipr->rights_holder,
-                    $ipr->grant_date ? $ipr->grant_date->format('d/m/Y') : '-',
-                    strtoupper($ipr->djki_status),
-                ], ';');
+            if (in_array($type, ['all', 'ipr'], true)) {
+                foreach ($iprQuery->lazy(500) as $ipr) {
+                    $inventors = $ipr->inventors->pluck('inventor_name')->join(', ');
+                    fputcsv($handle, [
+                        $no++,
+                        'Hak Kekayaan Intelektual',
+                        $this->safeCsvCell($ipr->title),
+                        $this->safeCsvCell($inventors ?: ($ipr->user->name ?? '-')),
+                        $this->safeCsvCell(strtoupper(str_replace('_', ' ', (string) $ipr->ipr_type))),
+                        $this->safeCsvCell($ipr->registration_number ?? ($ipr->application_number ?? '-')),
+                        $this->safeCsvCell($ipr->rights_holder),
+                        $ipr->grant_date ? $ipr->grant_date->format('d/m/Y') : '-',
+                        $this->safeCsvCell(strtoupper((string) $ipr->djki_status)),
+                    ], ';');
+                }
             }
 
-            foreach ($communityServices as $pkm) {
-                $members = $pkm->members->pluck('member_name')->join(', ');
-                fputcsv($handle, [
-                    $no++,
-                    'Pengabdian Masyarakat',
-                    $pkm->title,
-                    $members ?: ($pkm->user->name ?? '-'),
-                    $pkm->scheme_label,
-                    $pkm->location ?? '-',
-                    $pkm->partner_name ?? '-',
-                    (string) $pkm->year,
-                    'Terverifikasi LPPM',
-                ], ';');
+            if (in_array($type, ['all', 'community_services'], true)) {
+                foreach ($communityServicesQuery->lazy(500) as $pkm) {
+                    $members = $pkm->members->pluck('member_name')->join(', ');
+                    fputcsv($handle, [
+                        $no++,
+                        'Pengabdian Masyarakat',
+                        $this->safeCsvCell($pkm->title),
+                        $this->safeCsvCell($members ?: ($pkm->user->name ?? '-')),
+                        $this->safeCsvCell($pkm->scheme_label),
+                        $this->safeCsvCell($pkm->location ?? '-'),
+                        $this->safeCsvCell($pkm->partner_name ?? '-'),
+                        (string) $pkm->year,
+                        'Terverifikasi LPPM',
+                    ], ';');
+                }
             }
 
             fclose($handle);

@@ -138,26 +138,47 @@ class DashboardController extends Controller
 
         if ($role !== 'dosen') {
             $currentYear = (int) date('Y');
-            $years = range($currentYear - 4, $currentYear);
+            $startYear = $currentYear - 4;
+            $years = range($startYear, $currentYear);
+
+            $pubByYear = Publication::query()
+                ->where('verification_status', 'approved')
+                ->whereBetween('publication_year', [$startYear, $currentYear])
+                ->selectRaw('publication_year, COUNT(*) as total')
+                ->groupBy('publication_year')
+                ->pluck('total', 'publication_year');
+
+            $iprByYear = IntellectualProperty::query()
+                ->whereNotNull('application_date')
+                ->whereDate('application_date', '>=', "{$startYear}-01-01")
+                ->whereDate('application_date', '<=', "{$currentYear}-12-31")
+                ->get(['application_date'])
+                ->groupBy(fn ($item) => (int) $item->application_date->year)
+                ->map->count();
+
             $trendPublications = [];
             $trendIpr = [];
-
             foreach ($years as $yr) {
-                $trendPublications[] = Publication::where('publication_year', $yr)->where('verification_status', 'approved')->count();
-                $trendIpr[] = IntellectualProperty::whereYear('application_date', $yr)->count();
+                $trendPublications[] = (int) ($pubByYear[$yr] ?? 0);
+                $trendIpr[] = (int) ($iprByYear[$yr] ?? 0);
             }
 
-            // Proporsi Kategori KI
+            // Proporsi Kategori KI (agregasi 1 query, mendukung slug Indonesia & legacy Inggris)
+            $iprTypeCounts = IntellectualProperty::query()
+                ->selectRaw('ipr_type, COUNT(*) as total')
+                ->groupBy('ipr_type')
+                ->pluck('total', 'ipr_type');
+
             $iprCategories = [
-                'Hak Cipta' => IntellectualProperty::where('ipr_type', 'copyright')->count(),
-                'Paten Biasa' => IntellectualProperty::where('ipr_type', 'patent')->count(),
-                'Paten Sederhana' => IntellectualProperty::where('ipr_type', 'simple_patent')->count(),
-                'Desain Industri' => IntellectualProperty::where('ipr_type', 'industrial_design')->count(),
-                'Merek Dagang' => IntellectualProperty::where('ipr_type', 'trademark')->count(),
+                'Hak Cipta' => (int) ($iprTypeCounts['hak_cipta'] ?? 0) + (int) ($iprTypeCounts['copyright'] ?? 0),
+                'Paten Biasa' => (int) ($iprTypeCounts['paten'] ?? 0) + (int) ($iprTypeCounts['patent'] ?? 0),
+                'Paten Sederhana' => (int) ($iprTypeCounts['paten_sederhana'] ?? 0) + (int) ($iprTypeCounts['simple_patent'] ?? 0),
+                'Desain Industri' => (int) ($iprTypeCounts['desain_industri'] ?? 0) + (int) ($iprTypeCounts['industrial_design'] ?? 0),
+                'Merek Dagang' => (int) ($iprTypeCounts['merek'] ?? 0) + (int) ($iprTypeCounts['trademark'] ?? 0),
             ];
 
             // Sebaran Capaian per Fakultas
-            $faculties = \App\Models\Faculty::with(['departments.lecturers'])->get();
+            $faculties = \App\Models\Faculty::with(['departments.lecturers:id,department_id'])->get();
             $facultyLabels = [];
             $facultyPublications = [];
             $facultyIpr = [];
@@ -165,6 +186,12 @@ class DashboardController extends Controller
             foreach ($faculties as $faculty) {
                 $facultyLabels[] = $faculty->code ?? $faculty->name;
                 $lecturerIds = $faculty->departments->flatMap->lecturers->pluck('id');
+
+                if ($lecturerIds->isEmpty()) {
+                    $facultyPublications[] = 0;
+                    $facultyIpr[] = 0;
+                    continue;
+                }
 
                 $pubCount = \App\Models\PublicationAuthor::whereIn('lecturer_id', $lecturerIds)
                     ->distinct('publication_id')
@@ -178,24 +205,37 @@ class DashboardController extends Controller
                 $facultyIpr[] = $iprCount;
             }
 
-            // Realisasi Anggaran Insentif
+            // Realisasi Anggaran Insentif (hanya query jika modul insentif aktif)
             $incentiveBudget = [
-                'disbursed' => (float) IncentiveRequest::where('status', 'disbursed')->sum('approved_amount'),
-                'pending' => (float) IncentiveRequest::whereIn('status', ['submitted', 'verified'])->sum('requested_amount'),
-                'rejected' => (float) IncentiveRequest::where('status', 'rejected')->sum('requested_amount'),
+                'disbursed' => 0.0,
+                'pending' => 0.0,
+                'rejected' => 0.0,
             ];
+            if (incentive_enabled()) {
+                $budgetRows = IncentiveRequest::query()
+                    ->selectRaw('status, SUM(approved_amount) as sum_approved, SUM(requested_amount) as sum_requested')
+                    ->groupBy('status')
+                    ->get()
+                    ->keyBy('status');
+
+                $incentiveBudget = [
+                    'disbursed' => (float) ($budgetRows['disbursed']->sum_approved ?? 0),
+                    'pending' => (float) ($budgetRows['submitted']->sum_requested ?? 0) + (float) ($budgetRows['verified']->sum_requested ?? 0),
+                    'rejected' => (float) ($budgetRows['rejected']->sum_requested ?? 0),
+                ];
+            }
 
             // Top 5 Dosen Kontributor
             $topLecturers = Lecturer::with(['user', 'department.faculty'])
                 ->withCount(['publications', 'intellectualProperties'])
+                ->orderByRaw('(publications_count + intellectual_properties_count) DESC')
+                ->take(5)
                 ->get()
                 ->map(function ($lec) {
                     $lec->total_output = $lec->publications_count + $lec->intellectual_properties_count;
+
                     return $lec;
-                })
-                ->sortByDesc('total_output')
-                ->take(5)
-                ->values();
+                });
 
             $analytics = [
                 'years' => $years,

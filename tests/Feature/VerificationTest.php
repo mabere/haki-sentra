@@ -4,16 +4,18 @@ namespace Tests\Feature;
 
 use App\Models\IntellectualProperty;
 use App\Models\User;
-use App\Models\VerificationLog;
+use Database\Seeders\TestFixtureSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class VerificationTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->artisan('migrate');
-        $this->artisan('db:seed');
+        $this->seed(TestFixtureSeeder::class);
     }
 
     public function test_verifikator_can_access_ipr_verification_queue(): void

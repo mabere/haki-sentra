@@ -488,6 +488,19 @@
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <!-- Password Saat Ini -->
+                            <div class="space-y-1.5 sm:col-span-2">
+                                <label for="current_password" class="block text-sm font-semibold text-slate-800">
+                                    Password Saat Ini
+                                </label>
+                                <input type="password" name="current_password" id="current_password"
+                                    autocomplete="current-password" placeholder="Wajib diisi jika mengganti password"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                                @error('current_password')
+                                    <p class="text-sm text-rose-600 font-medium">{{ $message }}</p>
+                                @enderror
+                            </div>
+
                             <!-- Password Baru -->
                             <div class="space-y-1.5">
                                 <label for="password" class="block text-sm font-semibold text-slate-800">

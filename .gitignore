@@ -35,5 +35,4 @@ database/*.sqlite-*
 /.env.*
 !.env.example
 /.phpunit.result.cache
-/'password'])
 

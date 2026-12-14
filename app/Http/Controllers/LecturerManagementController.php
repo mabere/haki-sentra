@@ -47,7 +47,11 @@ class LecturerManagementController extends Controller
 
         $stats = [
             'total_lecturers' => Lecturer::count(),
-            'active_accounts' => User::where('role', 'dosen')->where('is_active', true)->count(),
+            'active_accounts' => User::where('is_active', true)
+                ->where(function ($q) {
+                    $q->whereHas('roles', fn ($rq) => $rq->where('slug', 'dosen'))
+                        ->orWhere('role', 'dosen');
+                })->count(),
             'lektor_kepala' => Lecturer::whereIn('academic_rank', ['Lektor Kepala', 'Guru Besar'])->count(),
         ];
 
@@ -171,6 +175,14 @@ class LecturerManagementController extends Controller
         $user = $lecturer->user;
         $user->is_active = !$user->is_active;
         $user->save();
+
+        if (!$user->is_active) {
+            try {
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            } catch (\Throwable $e) {
+                // Ignore if sessions table is not used by the active session driver
+            }
+        }
 
         $statusMsg = $user->is_active ? 'diaktifkan kembali.' : 'dinonaktifkan sementara.';
 

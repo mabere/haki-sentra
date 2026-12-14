@@ -296,7 +296,7 @@
             return {
                 iprType: 'hak_cipta',
                 inventors: [{
-                    name: '{{ $lecturer ? $lecturer->full_name : auth()->user()->name }}',
+                    name: @json($lecturer ? $lecturer->full_name : auth()->user()->name),
                     type: 'internal_lecturer',
                     role: 'inventor_utama',
                     contribution_percentage: 100,

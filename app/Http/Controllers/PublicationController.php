@@ -14,6 +14,7 @@ use App\Services\AcademicPublicationImportService;
 use App\Services\CrossrefService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class PublicationController extends Controller
@@ -128,16 +129,29 @@ class PublicationController extends Controller
             ], 422);
         }
 
-        $request->validate([
-            'articles' => ['required', 'array', 'min:1'],
-            'articles.*.title' => ['required', 'string'],
-            'articles.*.journal_name' => ['required', 'string'],
+        $validated = $request->validate([
+            'articles' => ['required', 'array', 'min:1', 'max:100'],
+            'articles.*.title' => ['required', 'string', 'max:1000'],
+            'articles.*.journal_name' => ['required', 'string', 'max:255'],
+            'articles.*.publication_type' => ['nullable', 'string', 'max:100'],
+            'articles.*.publication_year' => ['nullable', 'integer', 'min:1990', 'max:' . ((int) date('Y') + 1)],
+            'articles.*.indexation' => ['nullable', 'string', 'max:50'],
+            'articles.*.quartile' => ['nullable', 'string', 'max:10'],
+            'articles.*.sinta_grade' => ['nullable', 'string', 'max:10'],
+            'articles.*.doi' => ['nullable', 'string', 'max:255'],
+            'articles.*.volume' => ['nullable', 'string', 'max:50'],
+            'articles.*.issue' => ['nullable', 'string', 'max:50'],
+            'articles.*.pages' => ['nullable', 'string', 'max:50'],
+            'articles.*.url' => ['nullable', 'url:http,https', 'max:500'],
+            'articles.*.authors' => ['nullable', 'string', 'max:1000'],
+            'articles.*.citation_count' => ['nullable', 'integer', 'min:0'],
+            'articles.*.source_label' => ['nullable', 'string', 'max:100'],
         ], [
             'articles.required' => 'Pilih minimal 1 artikel untuk diimpor.',
             'articles.min' => 'Pilih minimal 1 artikel untuk diimpor.',
         ]);
 
-        $count = $importService->importSelected($lecturer, $request->input('articles', []));
+        $count = $importService->importSelected($lecturer, $validated['articles']);
 
         return response()->json([
             'success' => true,
@@ -162,7 +176,7 @@ class PublicationController extends Controller
             'pages' => ['nullable', 'string', 'max:50'],
             'publication_year' => ['required', 'integer', 'min:1990', 'max:' . (date('Y') + 1)],
             'publication_date' => ['nullable', 'date'],
-            'url' => ['nullable', 'url', 'max:500'],
+            'url' => ['nullable', 'url:http,https', 'max:500'],
             'indexation' => ['nullable', 'string', 'max:50'],
             'quartile' => ['nullable', 'string', 'max:10'],
             'sinta_grade' => ['nullable', 'string', 'max:10'],
@@ -193,57 +207,61 @@ class PublicationController extends Controller
             $loaPath = $request->file('loa')->store('publications/loa', 'private');
         }
 
-        $publication = Publication::create([
-            'user_id' => Auth::id(),
-            'title' => $validated['title'],
-            'publication_type' => $validated['publication_type'],
-            'journal_name' => $validated['journal_name'],
-            'doi' => $validated['doi'] ?? null,
-            'issn_isbn' => $validated['issn_isbn'] ?? null,
-            'volume' => $validated['volume'] ?? null,
-            'issue' => $validated['issue'] ?? null,
-            'pages' => $validated['pages'] ?? null,
-            'publication_year' => $validated['publication_year'],
-            'publication_date' => $validated['publication_date'] ?? null,
-            'url' => $validated['url'] ?? null,
-            'indexation' => $validated['indexation'] ?? null,
-            'quartile' => $validated['quartile'] ?? null,
-            'sinta_grade' => $validated['sinta_grade'] ?? null,
-            'file_path' => $filePath,
-            'loa_path' => $loaPath,
-            'verification_status' => 'pending',
-        ]);
+        $publication = DB::transaction(function () use ($validated, $filePath, $loaPath) {
+            $publication = Publication::create([
+                'user_id' => Auth::id(),
+                'title' => $validated['title'],
+                'publication_type' => $validated['publication_type'],
+                'journal_name' => $validated['journal_name'],
+                'doi' => $validated['doi'] ?? null,
+                'issn_isbn' => $validated['issn_isbn'] ?? null,
+                'volume' => $validated['volume'] ?? null,
+                'issue' => $validated['issue'] ?? null,
+                'pages' => $validated['pages'] ?? null,
+                'publication_year' => $validated['publication_year'],
+                'publication_date' => $validated['publication_date'] ?? null,
+                'url' => $validated['url'] ?? null,
+                'indexation' => $validated['indexation'] ?? null,
+                'quartile' => $validated['quartile'] ?? null,
+                'sinta_grade' => $validated['sinta_grade'] ?? null,
+                'file_path' => $filePath,
+                'loa_path' => $loaPath,
+                'verification_status' => 'pending',
+            ]);
 
-        // Save authors
-        $lecturer = Auth::user()->lecturer;
-        foreach ($request->input('authors', []) as $index => $authorData) {
-            $lecturerId = null;
-            if ($authorData['type'] === 'internal_lecturer' && $lecturer && (
-                stripos($authorData['name'], Auth::user()->name) !== false || $index === 0
-            )) {
-                $lecturerId = $lecturer->id;
+            // Save authors
+            $lecturer = Auth::user()->lecturer;
+            foreach ($validated['authors'] as $index => $authorData) {
+                $lecturerId = null;
+                if ($authorData['type'] === 'internal_lecturer' && $lecturer && (
+                    stripos($authorData['name'], Auth::user()->name) !== false || $index === 0
+                )) {
+                    $lecturerId = $lecturer->id;
+                }
+
+                PublicationAuthor::create([
+                    'publication_id' => $publication->id,
+                    'lecturer_id' => $lecturerId,
+                    'author_name' => $authorData['name'],
+                    'author_type' => $authorData['type'],
+                    'author_role' => $authorData['role'],
+                    'author_order' => $index + 1,
+                    'affiliation' => $authorData['affiliation'] ?? 'Universitas',
+                ]);
             }
 
-            PublicationAuthor::create([
-                'publication_id' => $publication->id,
-                'lecturer_id' => $lecturerId,
-                'author_name' => $authorData['name'],
-                'author_type' => $authorData['type'],
-                'author_role' => $authorData['role'],
-                'author_order' => $index + 1,
-                'affiliation' => $authorData['affiliation'] ?? 'Universitas',
+            // Log creation
+            VerificationLog::create([
+                'verifiable_type' => Publication::class,
+                'verifiable_id' => $publication->id,
+                'user_id' => Auth::id(),
+                'status_before' => 'draft',
+                'status_after' => 'pending',
+                'notes' => 'Publikasi baru didaftarkan oleh dosen pengusul.',
             ]);
-        }
 
-        // Log creation
-        VerificationLog::create([
-            'verifiable_type' => Publication::class,
-            'verifiable_id' => $publication->id,
-            'user_id' => Auth::id(),
-            'status_before' => 'draft',
-            'status_after' => 'pending',
-            'notes' => 'Publikasi baru didaftarkan oleh dosen pengusul.',
-        ]);
+            return $publication;
+        });
 
         return redirect()->route('dosen.publications.index')
             ->with('success', 'Data publikasi ilmiah berhasil disimpan dan diajukan untuk verifikasi.');
@@ -256,8 +274,8 @@ class PublicationController extends Controller
     {
         $user = Auth::user();
 
-        // Check ownership if Dosen
-        if ($user->isDosen() && !$user->isAdminLppm() && $publication->user_id !== $user->id) {
+        // Positive ownership/role check
+        if ($publication->user_id !== $user->id && !$user->hasAnyRole(['verifikator', 'admin_lppm'])) {
             abort(403, 'Anda tidak memiliki hak untuk melihat publikasi ini.');
         }
 
@@ -273,7 +291,7 @@ class PublicationController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $publication->user_id !== $user->id) {
+        if (!$user->isAdminLppm() && $publication->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki hak untuk mengedit publikasi ini.');
         }
 
@@ -298,7 +316,7 @@ class PublicationController extends Controller
             abort(403, 'Publikasi yang sudah disetujui tidak dapat diubah.');
         }
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $publication->user_id !== $user->id) {
+        if (!$user->isAdminLppm() && $publication->user_id !== $user->id) {
             abort(403);
         }
 
@@ -313,7 +331,7 @@ class PublicationController extends Controller
             'pages' => ['nullable', 'string', 'max:50'],
             'publication_year' => ['required', 'integer', 'min:1990', 'max:' . (date('Y') + 1)],
             'publication_date' => ['nullable', 'date'],
-            'url' => ['nullable', 'url', 'max:500'],
+            'url' => ['nullable', 'url:http,https', 'max:500'],
             'indexation' => ['nullable', 'string', 'max:50'],
             'quartile' => ['nullable', 'string', 'max:10'],
             'sinta_grade' => ['nullable', 'string', 'max:10'],
@@ -326,74 +344,85 @@ class PublicationController extends Controller
             'authors.*.affiliation' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $oldFilePath = null;
+        $newFilePath = $publication->file_path;
         if ($request->hasFile('file')) {
-            if ($publication->file_path && Storage::disk('private')->exists($publication->file_path)) {
-                Storage::disk('private')->delete($publication->file_path);
-            }
-            $publication->file_path = $request->file('file')->store('publications/manuscripts', 'private');
+            $oldFilePath = $publication->file_path;
+            $newFilePath = $request->file('file')->store('publications/manuscripts', 'private');
         }
 
+        $oldLoaPath = null;
+        $newLoaPath = $publication->loa_path;
         if ($request->hasFile('loa')) {
-            if ($publication->loa_path && Storage::disk('private')->exists($publication->loa_path)) {
-                Storage::disk('private')->delete($publication->loa_path);
-            }
-            $publication->loa_path = $request->file('loa')->store('publications/loa', 'private');
+            $oldLoaPath = $publication->loa_path;
+            $newLoaPath = $request->file('loa')->store('publications/loa', 'private');
         }
 
         // If previously under revision, resubmit to pending
         $statusBefore = $publication->verification_status;
         $statusAfter = $statusBefore === 'revision' ? 'pending' : $statusBefore;
 
-        $publication->update([
-            'title' => $validated['title'],
-            'publication_type' => $validated['publication_type'],
-            'journal_name' => $validated['journal_name'],
-            'doi' => $validated['doi'] ?? null,
-            'issn_isbn' => $validated['issn_isbn'] ?? null,
-            'volume' => $validated['volume'] ?? null,
-            'issue' => $validated['issue'] ?? null,
-            'pages' => $validated['pages'] ?? null,
-            'publication_year' => $validated['publication_year'],
-            'publication_date' => $validated['publication_date'] ?? null,
-            'url' => $validated['url'] ?? null,
-            'indexation' => $validated['indexation'] ?? null,
-            'quartile' => $validated['quartile'] ?? null,
-            'sinta_grade' => $validated['sinta_grade'] ?? null,
-            'verification_status' => $statusAfter,
-        ]);
+        DB::transaction(function () use ($publication, $validated, $newFilePath, $newLoaPath, $statusBefore, $statusAfter) {
+            $publication->update([
+                'title' => $validated['title'],
+                'publication_type' => $validated['publication_type'],
+                'journal_name' => $validated['journal_name'],
+                'doi' => $validated['doi'] ?? null,
+                'issn_isbn' => $validated['issn_isbn'] ?? null,
+                'volume' => $validated['volume'] ?? null,
+                'issue' => $validated['issue'] ?? null,
+                'pages' => $validated['pages'] ?? null,
+                'publication_year' => $validated['publication_year'],
+                'publication_date' => $validated['publication_date'] ?? null,
+                'url' => $validated['url'] ?? null,
+                'indexation' => $validated['indexation'] ?? null,
+                'quartile' => $validated['quartile'] ?? null,
+                'sinta_grade' => $validated['sinta_grade'] ?? null,
+                'file_path' => $newFilePath,
+                'loa_path' => $newLoaPath,
+                'verification_status' => $statusAfter,
+            ]);
 
-        // Re-sync authors
-        $publication->authors()->delete();
-        $lecturer = Auth::user()->lecturer;
+            // Re-sync authors
+            $publication->authors()->delete();
+            $lecturer = Auth::user()->lecturer;
 
-        foreach ($request->input('authors', []) as $index => $authorData) {
-            $lecturerId = null;
-            if ($authorData['type'] === 'internal_lecturer' && $lecturer && (
-                stripos($authorData['name'], Auth::user()->name) !== false || $index === 0
-            )) {
-                $lecturerId = $lecturer->id;
+            foreach ($validated['authors'] as $index => $authorData) {
+                $lecturerId = null;
+                if ($authorData['type'] === 'internal_lecturer' && $lecturer && (
+                    stripos($authorData['name'], Auth::user()->name) !== false || $index === 0
+                )) {
+                    $lecturerId = $lecturer->id;
+                }
+
+                PublicationAuthor::create([
+                    'publication_id' => $publication->id,
+                    'lecturer_id' => $lecturerId,
+                    'author_name' => $authorData['name'],
+                    'author_type' => $authorData['type'],
+                    'author_role' => $authorData['role'],
+                    'author_order' => $index + 1,
+                    'affiliation' => $authorData['affiliation'] ?? 'Universitas',
+                ]);
             }
 
-            PublicationAuthor::create([
-                'publication_id' => $publication->id,
-                'lecturer_id' => $lecturerId,
-                'author_name' => $authorData['name'],
-                'author_type' => $authorData['type'],
-                'author_role' => $authorData['role'],
-                'author_order' => $index + 1,
-                'affiliation' => $authorData['affiliation'] ?? 'Universitas',
-            ]);
-        }
+            if ($statusBefore === 'revision') {
+                VerificationLog::create([
+                    'verifiable_type' => Publication::class,
+                    'verifiable_id' => $publication->id,
+                    'user_id' => Auth::id(),
+                    'status_before' => 'revision',
+                    'status_after' => 'pending',
+                    'notes' => 'Perbaikan data publikasi telah dikirimkan kembali oleh dosen.',
+                ]);
+            }
+        });
 
-        if ($statusBefore === 'revision') {
-            VerificationLog::create([
-                'verifiable_type' => Publication::class,
-                'verifiable_id' => $publication->id,
-                'user_id' => Auth::id(),
-                'status_before' => 'revision',
-                'status_after' => 'pending',
-                'notes' => 'Perbaikan data publikasi telah dikirimkan kembali oleh dosen.',
-            ]);
+        if ($oldFilePath && Storage::disk('private')->exists($oldFilePath)) {
+            Storage::disk('private')->delete($oldFilePath);
+        }
+        if ($oldLoaPath && Storage::disk('private')->exists($oldLoaPath)) {
+            Storage::disk('private')->delete($oldLoaPath);
         }
 
         return redirect()->route('dosen.publications.show', $publication)
@@ -407,7 +436,7 @@ class PublicationController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $publication->user_id !== $user->id) {
+        if (!$user->isAdminLppm() && $publication->user_id !== $user->id) {
             abort(403);
         }
 
@@ -437,7 +466,7 @@ class PublicationController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $publication->user_id !== $user->id) {
+        if ($publication->user_id !== $user->id && !$user->hasAnyRole(['verifikator', 'admin_lppm'])) {
             abort(403, 'Anda tidak memiliki hak untuk mengakses berkas publikasi ini.');
         }
 
@@ -451,7 +480,9 @@ class PublicationController extends Controller
             abort(404, 'Berkas tidak ditemukan.');
         }
 
-        return Storage::disk('private')->response($path);
+        return Storage::disk('private')->response($path, null, [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }
 

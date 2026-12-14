@@ -30,6 +30,9 @@ class CheckRole
 
         if (!$user->is_active) {
             Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
             return redirect()->route('login')->withErrors(['login_id' => 'Akun Anda dinonaktifkan. Silakan hubungi administrator LPPM.']);
         }
 

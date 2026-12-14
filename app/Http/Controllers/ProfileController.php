@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
 {
@@ -37,7 +38,8 @@ class ProfileController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:30'],
             'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'password' => ['nullable', 'string', 'min:12', 'max:128', 'confirmed'],
+            'current_password' => ['nullable', 'required_with:password', 'current_password'],
+            'password' => ['nullable', 'string', 'min:12', 'max:128', Password::defaults(), 'confirmed'],
         ];
 
         if ($user->lecturer) {
@@ -73,11 +75,16 @@ class ProfileController extends Controller
         $user->email = $validated['email'];
         $user->phone = $validated['phone'] ?? null;
 
-        if (!empty($validated['password'])) {
+        $passwordChanged = !empty($validated['password']);
+        if ($passwordChanged) {
             $user->password = Hash::make($validated['password']);
         }
 
         $user->save();
+
+        if ($passwordChanged) {
+            $request->session()->regenerate();
+        }
 
         // Update data dosen jika ada
         if ($user->lecturer) {

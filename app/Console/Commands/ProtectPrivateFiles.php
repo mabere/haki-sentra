@@ -26,6 +26,8 @@ class ProtectPrivateFiles extends Command
         'incentives/statements',
         'incentives/proofs',
         'certificates',
+        'revision_attachments',
+        'settings/signatures',
     ];
 
     public function handle(): int

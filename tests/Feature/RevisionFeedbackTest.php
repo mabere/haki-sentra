@@ -3,20 +3,22 @@
 namespace Tests\Feature;
 
 use App\Models\IntellectualProperty;
-use App\Models\Publication;
 use App\Models\RevisionComment;
 use App\Models\User;
+use Database\Seeders\TestFixtureSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RevisionFeedbackTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->artisan('migrate');
-        $this->artisan('db:seed');
+        $this->seed(TestFixtureSeeder::class);
     }
 
     public function test_verifikator_can_post_revision_comment_and_request_revision(): void

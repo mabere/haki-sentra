@@ -2,19 +2,21 @@
 
 namespace Tests\Feature;
 
-use App\Models\Faculty;
 use App\Models\IncentiveScheme;
 use App\Models\Lecturer;
 use App\Models\User;
+use Database\Seeders\TestFixtureSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AdminFeaturesTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->artisan('migrate');
-        $this->artisan('db:seed');
+        $this->seed(TestFixtureSeeder::class);
     }
 
     public function test_admin_can_access_master_data(): void

@@ -77,7 +77,8 @@ class AcademicProfileSyncService
 
         // Coba request remote SINTA author profile jika tersedia
         try {
-            $url = "https://sinta.kemdiktisaintek.go.id/authors/profile/{$lecturer->sinta_id}";
+            $safeSintaId = rawurlencode(trim((string) $lecturer->sinta_id));
+            $url = "https://sinta.kemdiktisaintek.go.id/authors/profile/{$safeSintaId}";
             $response = Http::timeout(3)->get($url);
 
             if ($response->successful()) {
@@ -125,7 +126,7 @@ class AcademicProfileSyncService
                     default => 8,
                 };
             } elseif ($pub->indexation === 'sinta') {
-                $score = match ($pub->quartile) {
+                $score = match ($pub->sinta_grade) {
                     'S1' => 25,
                     'S2' => 20,
                     'S3' => 15,
@@ -178,9 +179,10 @@ class AcademicProfileSyncService
 
         // Coba request remote Google Scholar profile jika tersedia
         try {
-            $url = "https://scholar.google.com/citations?user={$lecturer->google_scholar_id}&hl=id";
+            $safeScholarId = rawurlencode(trim((string) $lecturer->google_scholar_id));
+            $url = "https://scholar.google.com/citations?user={$safeScholarId}&hl=id";
             $response = Http::withHeaders([
-                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
             ])->timeout(3)->get($url);
 
             if ($response->successful()) {
@@ -202,28 +204,24 @@ class AcademicProfileSyncService
             Log::info("Remote Scholar sync skipped or timed out for lecturer {$lecturer->id}: {$e->getMessage()}");
         }
 
-        // Fallback: Estimasi dari publikasi terverifikasi
-        $totalCitations = 0;
-        try {
-            if (\Illuminate\Support\Facades\Schema::hasColumn('publications', 'citation_count')) {
-                $totalCitations = (int) $lecturer->publications()->where('publications.verification_status', 'approved')->sum('publications.citation_count');
+        // Fallback: Kalkulasi aktual dari publikasi terverifikasi (tanpa mengarang angka fiktif)
+        $approvedCitations = $lecturer->publications()
+            ->where('publications.verification_status', 'approved')
+            ->orderByDesc('publications.citation_count')
+            ->pluck('publications.citation_count')
+            ->map(fn ($c) => (int) $c)
+            ->values();
+
+        $totalCitations = (int) $approvedCitations->sum();
+        $hIndex = 0;
+        foreach ($approvedCitations as $idx => $cit) {
+            if ($cit >= ($idx + 1)) {
+                $hIndex = $idx + 1;
+            } else {
+                break;
             }
-        } catch (\Throwable $e) {
-            $totalCitations = 0;
         }
-        $pubCount = $lecturer->publications()->where('publications.verification_status', 'approved')->count();
-
-        // Estimasi h-index
-        $hIndex = min(max(1, (int) floor(sqrt($totalCitations > 0 ? $totalCitations : $pubCount * 4))), 25);
-        $i10Index = max(0, (int) floor($hIndex * 0.7));
-
-        if ($totalCitations === 0 && $pubCount > 0) {
-            $totalCitations = $pubCount * 6;
-        } elseif ($totalCitations === 0) {
-            $totalCitations = 12;
-            $hIndex = 2;
-            $i10Index = 1;
-        }
+        $i10Index = $approvedCitations->filter(fn ($c) => $c >= 10)->count();
 
         return [
             'citations' => $totalCitations,

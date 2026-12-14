@@ -12,6 +12,7 @@ use App\Models\IprInventor;
 use App\Models\VerificationLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class IntellectualPropertyController extends Controller
@@ -113,53 +114,55 @@ class IntellectualPropertyController extends Controller
             $descriptionPath = $request->file('description_file')->store('ipr/descriptions', 'private');
         }
 
-        $ipr = IntellectualProperty::create([
-            'user_id' => Auth::id(),
-            'title' => $validated['title'],
-            'ipr_type' => $validated['ipr_type'],
-            'sub_type' => $validated['sub_type'] ?? null,
-            'application_number' => $validated['application_number'] ?? null,
-            'application_date' => $validated['application_date'] ?? null,
-            'registration_number' => $validated['registration_number'] ?? null,
-            'grant_date' => $validated['grant_date'] ?? null,
-            'djki_status' => 'draft',
-            'rights_holder' => $validated['rights_holder'],
-            'certificate_file' => $certificatePath,
-            'description_file' => $descriptionPath,
-            'verification_status' => 'pending',
-        ]);
+        DB::transaction(function () use ($validated, $certificatePath, $descriptionPath) {
+            $ipr = IntellectualProperty::create([
+                'user_id' => Auth::id(),
+                'title' => $validated['title'],
+                'ipr_type' => $validated['ipr_type'],
+                'sub_type' => $validated['sub_type'] ?? null,
+                'application_number' => $validated['application_number'] ?? null,
+                'application_date' => $validated['application_date'] ?? null,
+                'registration_number' => $validated['registration_number'] ?? null,
+                'grant_date' => $validated['grant_date'] ?? null,
+                'djki_status' => 'draft',
+                'rights_holder' => $validated['rights_holder'],
+                'certificate_file' => $certificatePath,
+                'description_file' => $descriptionPath,
+                'verification_status' => 'pending',
+            ]);
 
-        // Save inventors
-        $lecturer = Auth::user()->lecturer;
-        foreach ($request->input('inventors', []) as $index => $inventorData) {
-            $lecturerId = null;
-            if ($inventorData['type'] === 'internal_lecturer' && $lecturer && (
-                stripos($inventorData['name'], Auth::user()->name) !== false || $index === 0
-            )) {
-                $lecturerId = $lecturer->id;
+            // Save inventors
+            $lecturer = Auth::user()->lecturer;
+            foreach ($validated['inventors'] as $index => $inventorData) {
+                $lecturerId = null;
+                if ($inventorData['type'] === 'internal_lecturer' && $lecturer && (
+                    stripos($inventorData['name'], Auth::user()->name) !== false || $index === 0
+                )) {
+                    $lecturerId = $lecturer->id;
+                }
+
+                IprInventor::create([
+                    'intellectual_property_id' => $ipr->id,
+                    'lecturer_id' => $lecturerId,
+                    'inventor_name' => $inventorData['name'],
+                    'inventor_type' => $inventorData['type'],
+                    'role' => $inventorData['role'],
+                    'inventor_order' => $index + 1,
+                    'contribution_percentage' => !empty($inventorData['contribution_percentage']) ? $inventorData['contribution_percentage'] : null,
+                    'affiliation' => $inventorData['affiliation'] ?? 'Universitas',
+                ]);
             }
 
-            IprInventor::create([
-                'intellectual_property_id' => $ipr->id,
-                'lecturer_id' => $lecturerId,
-                'inventor_name' => $inventorData['name'],
-                'inventor_type' => $inventorData['type'],
-                'role' => $inventorData['role'],
-                'inventor_order' => $index + 1,
-                'contribution_percentage' => !empty($inventorData['contribution_percentage']) ? $inventorData['contribution_percentage'] : null,
-                'affiliation' => $inventorData['affiliation'] ?? 'Universitas',
+            // Verification log
+            VerificationLog::create([
+                'verifiable_type' => IntellectualProperty::class,
+                'verifiable_id' => $ipr->id,
+                'user_id' => Auth::id(),
+                'status_before' => 'draft',
+                'status_after' => 'pending',
+                'notes' => 'Karya KI baru didaftarkan oleh dosen pengusul.',
             ]);
-        }
-
-        // Verification log
-        VerificationLog::create([
-            'verifiable_type' => IntellectualProperty::class,
-            'verifiable_id' => $ipr->id,
-            'user_id' => Auth::id(),
-            'status_before' => 'draft',
-            'status_after' => 'pending',
-            'notes' => 'Karya KI baru didaftarkan oleh dosen pengusul.',
-        ]);
+        });
 
         return redirect()->route('dosen.ipr.index')
             ->with('success', 'Data karya KI berhasil didaftarkan dan diajukan untuk verifikasi.');
@@ -172,7 +175,7 @@ class IntellectualPropertyController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
+        if ($intellectualProperty->user_id !== $user->id && !$user->hasAnyRole(['verifikator', 'admin_lppm'])) {
             abort(403, 'Anda tidak memiliki hak untuk melihat data KI ini.');
         }
 
@@ -188,7 +191,7 @@ class IntellectualPropertyController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
+        if (!$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki hak untuk mengedit data KI ini.');
         }
 
@@ -213,7 +216,7 @@ class IntellectualPropertyController extends Controller
             abort(403, 'Data KI yang sudah disetujui tidak dapat diubah.');
         }
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
+        if (!$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
             abort(403);
         }
 
@@ -237,71 +240,90 @@ class IntellectualPropertyController extends Controller
             'inventors.*.affiliation' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $oldCertificatePath = null;
+        $newCertificatePath = $intellectualProperty->certificate_file;
         if ($request->hasFile('certificate')) {
-            if ($intellectualProperty->certificate_file && Storage::disk('private')->exists($intellectualProperty->certificate_file)) {
-                Storage::disk('private')->delete($intellectualProperty->certificate_file);
-            }
-            $intellectualProperty->certificate_file = $request->file('certificate')->store('ipr/certificates', 'private');
+            $oldCertificatePath = $intellectualProperty->certificate_file;
+            $newCertificatePath = $request->file('certificate')->store('ipr/certificates', 'private');
         }
 
+        $oldDescriptionPath = null;
+        $newDescriptionPath = $intellectualProperty->description_file;
         if ($request->hasFile('description_file')) {
-            if ($intellectualProperty->description_file && Storage::disk('private')->exists($intellectualProperty->description_file)) {
-                Storage::disk('private')->delete($intellectualProperty->description_file);
-            }
-            $intellectualProperty->description_file = $request->file('description_file')->store('ipr/descriptions', 'private');
+            $oldDescriptionPath = $intellectualProperty->description_file;
+            $newDescriptionPath = $request->file('description_file')->store('ipr/descriptions', 'private');
         }
 
         $statusBefore = $intellectualProperty->verification_status;
         $statusAfter = $statusBefore === 'revision' ? 'pending' : $statusBefore;
 
-        $intellectualProperty->update([
-            'title' => $validated['title'],
-            'ipr_type' => $validated['ipr_type'],
-            'sub_type' => $validated['sub_type'] ?? null,
-            'application_number' => $validated['application_number'] ?? null,
-            'application_date' => $validated['application_date'] ?? null,
-            'registration_number' => $validated['registration_number'] ?? null,
-            'grant_date' => $validated['grant_date'] ?? null,
-            'djki_status' => $user->isAdminLppm()
-                ? ($validated['djki_status'] ?? $intellectualProperty->djki_status)
-                : $intellectualProperty->djki_status,
-            'rights_holder' => $validated['rights_holder'],
-            'verification_status' => $statusAfter,
-        ]);
+        DB::transaction(function () use (
+            $intellectualProperty,
+            $validated,
+            $user,
+            $newCertificatePath,
+            $newDescriptionPath,
+            $statusBefore,
+            $statusAfter
+        ) {
+            $intellectualProperty->update([
+                'title' => $validated['title'],
+                'ipr_type' => $validated['ipr_type'],
+                'sub_type' => $validated['sub_type'] ?? null,
+                'application_number' => $validated['application_number'] ?? null,
+                'application_date' => $validated['application_date'] ?? null,
+                'registration_number' => $validated['registration_number'] ?? null,
+                'grant_date' => $validated['grant_date'] ?? null,
+                'djki_status' => $user->isAdminLppm()
+                    ? ($validated['djki_status'] ?? $intellectualProperty->djki_status)
+                    : $intellectualProperty->djki_status,
+                'rights_holder' => $validated['rights_holder'],
+                'certificate_file' => $newCertificatePath,
+                'description_file' => $newDescriptionPath,
+                'verification_status' => $statusAfter,
+            ]);
 
-        // Re-sync inventors
-        $intellectualProperty->inventors()->delete();
-        $lecturer = Auth::user()->lecturer;
+            // Re-sync inventors
+            $intellectualProperty->inventors()->delete();
+            $lecturer = Auth::user()->lecturer;
 
-        foreach ($request->input('inventors', []) as $index => $inventorData) {
-            $lecturerId = null;
-            if ($inventorData['type'] === 'internal_lecturer' && $lecturer && (
-                stripos($inventorData['name'], Auth::user()->name) !== false || $index === 0
-            )) {
-                $lecturerId = $lecturer->id;
+            foreach ($validated['inventors'] as $index => $inventorData) {
+                $lecturerId = null;
+                if ($inventorData['type'] === 'internal_lecturer' && $lecturer && (
+                    stripos($inventorData['name'], Auth::user()->name) !== false || $index === 0
+                )) {
+                    $lecturerId = $lecturer->id;
+                }
+
+                IprInventor::create([
+                    'intellectual_property_id' => $intellectualProperty->id,
+                    'lecturer_id' => $lecturerId,
+                    'inventor_name' => $inventorData['name'],
+                    'inventor_type' => $inventorData['type'],
+                    'role' => $inventorData['role'],
+                    'inventor_order' => $index + 1,
+                    'contribution_percentage' => !empty($inventorData['contribution_percentage']) ? $inventorData['contribution_percentage'] : null,
+                    'affiliation' => $inventorData['affiliation'] ?? 'Universitas',
+                ]);
             }
 
-            IprInventor::create([
-                'intellectual_property_id' => $intellectualProperty->id,
-                'lecturer_id' => $lecturerId,
-                'inventor_name' => $inventorData['name'],
-                'inventor_type' => $inventorData['type'],
-                'role' => $inventorData['role'],
-                'inventor_order' => $index + 1,
-                'contribution_percentage' => !empty($inventorData['contribution_percentage']) ? $inventorData['contribution_percentage'] : null,
-                'affiliation' => $inventorData['affiliation'] ?? 'Universitas',
-            ]);
-        }
+            if ($statusBefore === 'revision') {
+                VerificationLog::create([
+                    'verifiable_type' => IntellectualProperty::class,
+                    'verifiable_id' => $intellectualProperty->id,
+                    'user_id' => Auth::id(),
+                    'status_before' => 'revision',
+                    'status_after' => 'pending',
+                    'notes' => 'Perbaikan data karya KI telah dikirimkan kembali oleh dosen.',
+                ]);
+            }
+        });
 
-        if ($statusBefore === 'revision') {
-            VerificationLog::create([
-                'verifiable_type' => IntellectualProperty::class,
-                'verifiable_id' => $intellectualProperty->id,
-                'user_id' => Auth::id(),
-                'status_before' => 'revision',
-                'status_after' => 'pending',
-                'notes' => 'Perbaikan data karya KI telah dikirimkan kembali oleh dosen.',
-            ]);
+        if ($oldCertificatePath && Storage::disk('private')->exists($oldCertificatePath)) {
+            Storage::disk('private')->delete($oldCertificatePath);
+        }
+        if ($oldDescriptionPath && Storage::disk('private')->exists($oldDescriptionPath)) {
+            Storage::disk('private')->delete($oldDescriptionPath);
         }
 
         return redirect()->route('dosen.ipr.show', $intellectualProperty)
@@ -315,7 +337,7 @@ class IntellectualPropertyController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
+        if (!$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
             abort(403);
         }
 
@@ -345,7 +367,7 @@ class IntellectualPropertyController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $intellectualProperty->user_id !== $user->id) {
+        if ($intellectualProperty->user_id !== $user->id && !$user->hasAnyRole(['verifikator', 'admin_lppm'])) {
             abort(403, 'Anda tidak memiliki hak untuk mengakses berkas KI ini.');
         }
 
@@ -359,7 +381,9 @@ class IntellectualPropertyController extends Controller
             abort(404, 'Berkas tidak ditemukan.');
         }
 
-        return Storage::disk('private')->response($path);
+        return Storage::disk('private')->response($path, null, [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }
 

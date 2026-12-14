@@ -66,12 +66,9 @@
                         <option value="draft" {{ request('djki_status') === 'draft' ? 'selected' : '' }}>Draft</option>
                         <option value="diajukan" {{ request('djki_status') === 'diajukan' ? 'selected' : '' }}>Diajukan
                         </option>
-                        <option value="pemeriksaan_formal"
-                            {{ request('djki_status') === 'pemeriksaan_formal' ? 'selected' : '' }}>Pemeriksaan Formal
+                        <option value="pemeriksaan"
+                            {{ request('djki_status') === 'pemeriksaan' ? 'selected' : '' }}>Dalam Pemeriksaan
                         </option>
-                        <option value="pemeriksaan_substantif"
-                            {{ request('djki_status') === 'pemeriksaan_substantif' ? 'selected' : '' }}>Pemeriksaan
-                            Substantif</option>
                         <option value="granted" {{ request('djki_status') === 'granted' ? 'selected' : '' }}>Diberi /
                             Granted</option>
                         <option value="ditolak" {{ request('djki_status') === 'ditolak' ? 'selected' : '' }}>Ditolak

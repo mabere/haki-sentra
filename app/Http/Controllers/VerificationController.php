@@ -13,6 +13,8 @@ use App\Models\Publication;
 use App\Models\VerificationLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class VerificationController extends Controller
 {
@@ -91,22 +93,24 @@ class VerificationController extends Controller
             return back()->withErrors(['notes' => 'Catatan verifikator wajib diisi jika meminta revisi atau menolak.']);
         }
 
-        $publication->update([
-            'verification_status' => $statusAfter,
-            'verified_by' => Auth::id(),
-            'verified_at' => now(),
-            'verification_note' => $validated['notes'] ?? null,
-        ]);
+        DB::transaction(function () use ($publication, $statusBefore, $statusAfter, $validated) {
+            $publication->update([
+                'verification_status' => $statusAfter,
+                'verified_by' => Auth::id(),
+                'verified_at' => now(),
+                'verification_note' => $validated['notes'] ?? null,
+            ]);
 
-        // Audit Log
-        VerificationLog::create([
-            'verifiable_type' => Publication::class,
-            'verifiable_id' => $publication->id,
-            'user_id' => Auth::id(),
-            'status_before' => $statusBefore,
-            'status_after' => $statusAfter,
-            'notes' => $validated['notes'] ?? 'Publikasi diverifikasi dan disetujui oleh LPPM.',
-        ]);
+            // Audit Log
+            VerificationLog::create([
+                'verifiable_type' => Publication::class,
+                'verifiable_id' => $publication->id,
+                'user_id' => Auth::id(),
+                'status_before' => $statusBefore,
+                'status_after' => $statusAfter,
+                'notes' => $validated['notes'] ?? 'Publikasi diverifikasi dan disetujui oleh LPPM.',
+            ]);
+        });
 
         $message = match ($statusAfter) {
             'approved' => 'Publikasi berhasil disetujui (Approved).',
@@ -217,21 +221,29 @@ class VerificationController extends Controller
         }
 
         // Upload sertifikat PDF jika dilampirkan oleh verifikator/LPPM
+        $oldCertificatePath = null;
         if ($request->hasFile('certificate_file')) {
+            $oldCertificatePath = $intellectualProperty->certificate_file;
             $path = $request->file('certificate_file')->store('certificates', 'private');
             $updateData['certificate_file'] = $path;
         }
 
-        $intellectualProperty->update($updateData);
+        DB::transaction(function () use ($intellectualProperty, $updateData, $statusBefore, $statusAfter, $validated) {
+            $intellectualProperty->update($updateData);
 
-        VerificationLog::create([
-            'verifiable_type' => IntellectualProperty::class,
-            'verifiable_id' => $intellectualProperty->id,
-            'user_id' => Auth::id(),
-            'status_before' => $statusBefore,
-            'status_after' => $statusAfter,
-            'notes' => $validated['notes'] ?? 'Karya KI diverifikasi dan disetujui oleh Ketua LPPM / Tim Penilai.',
-        ]);
+            VerificationLog::create([
+                'verifiable_type' => IntellectualProperty::class,
+                'verifiable_id' => $intellectualProperty->id,
+                'user_id' => Auth::id(),
+                'status_before' => $statusBefore,
+                'status_after' => $statusAfter,
+                'notes' => $validated['notes'] ?? 'Karya KI diverifikasi dan disetujui oleh Ketua LPPM / Tim Penilai.',
+            ]);
+        });
+
+        if ($oldCertificatePath && Storage::disk('private')->exists($oldCertificatePath)) {
+            Storage::disk('private')->delete($oldCertificatePath);
+        }
 
         $message = match ($statusAfter) {
             'approved' => 'Karya KI berhasil disetujui (Approved) oleh Ketua LPPM.',
@@ -247,6 +259,11 @@ class VerificationController extends Controller
      */
     public function iprCertificate(IntellectualProperty $intellectualProperty)
     {
+        if ($intellectualProperty->verification_status !== 'approved') {
+            return redirect()->route('verification.ipr.review', $intellectualProperty)
+                ->with('error', 'Surat keterangan verifikasi hanya tersedia untuk karya KI yang sudah disetujui.');
+        }
+
         $intellectualProperty->load(['user.lecturer.department.faculty', 'inventors.lecturer', 'verifier']);
 
         return view('verification.ipr_certificate', compact('intellectualProperty'));
@@ -304,6 +321,7 @@ class VerificationController extends Controller
                 $type = match ($log->verifiable_type) {
                     Publication::class => 'Publikasi',
                     IntellectualProperty::class => 'HKI',
+                    CommunityService::class => 'Pengabdian',
                     default => 'Insentif',
                 };
                 $title = $log->verifiable ? ($log->verifiable->title ?? 'Pengajuan #' . $log->verifiable_id) : 'Objek telah dihapus';
@@ -421,21 +439,23 @@ class VerificationController extends Controller
             return back()->withErrors(['notes' => 'Catatan verifikator wajib diisi jika meminta revisi atau menolak.']);
         }
 
-        $communityService->update([
-            'verification_status' => $statusAfter,
-            'verified_by' => Auth::id(),
-            'verified_at' => now(),
-            'verification_note' => $validated['notes'] ?? null,
-        ]);
+        DB::transaction(function () use ($communityService, $statusBefore, $statusAfter, $validated) {
+            $communityService->update([
+                'verification_status' => $statusAfter,
+                'verified_by' => Auth::id(),
+                'verified_at' => now(),
+                'verification_note' => $validated['notes'] ?? null,
+            ]);
 
-        VerificationLog::create([
-            'verifiable_type' => CommunityService::class,
-            'verifiable_id' => $communityService->id,
-            'user_id' => Auth::id(),
-            'status_before' => $statusBefore,
-            'status_after' => $statusAfter,
-            'notes' => $validated['notes'] ?? 'Kegiatan pengabdian diverifikasi dan disetujui oleh LPPM.',
-        ]);
+            VerificationLog::create([
+                'verifiable_type' => CommunityService::class,
+                'verifiable_id' => $communityService->id,
+                'user_id' => Auth::id(),
+                'status_before' => $statusBefore,
+                'status_after' => $statusAfter,
+                'notes' => $validated['notes'] ?? 'Kegiatan pengabdian diverifikasi dan disetujui oleh LPPM.',
+            ]);
+        });
 
         $message = match ($statusAfter) {
             'approved' => 'Pengabdian masyarakat berhasil disetujui.',

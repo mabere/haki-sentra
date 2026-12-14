@@ -10,6 +10,7 @@ namespace App\Http\Controllers;
 use App\Models\CommunityService;
 use App\Models\CommunityServiceMember;
 use App\Models\Lecturer;
+use App\Models\VerificationLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -78,7 +79,7 @@ class CommunityServiceController extends Controller
             'funding_source' => ['nullable', 'string', 'max:150'],
             'funding_amount' => ['nullable', 'integer', 'min:0'],
             'summary' => ['nullable', 'string', 'max:5000'],
-            'output_url' => ['nullable', 'url', 'max:500'],
+            'output_url' => ['nullable', 'url:http,https', 'max:500'],
             'sk_file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'report_file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'members' => ['nullable', 'array'],
@@ -124,6 +125,15 @@ class CommunityServiceController extends Controller
             ]);
 
             $this->syncMembers($service, $validated['members'] ?? [], $user);
+
+            VerificationLog::create([
+                'verifiable_type' => CommunityService::class,
+                'verifiable_id' => $service->id,
+                'user_id' => $user->id,
+                'status_before' => 'draft',
+                'status_after' => 'pending',
+                'notes' => 'Kegiatan pengabdian baru didaftarkan oleh dosen pengusul.',
+            ]);
         });
 
         return redirect()->route('dosen.community-services.index')
@@ -137,7 +147,7 @@ class CommunityServiceController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && !$user->isAdminLppm() && !$user->isVerifikator() && $communityService->user_id !== $user->id) {
+        if ($communityService->user_id !== $user->id && !$user->hasAnyRole(['verifikator', 'admin_lppm'])) {
             abort(403, 'Anda tidak memiliki hak untuk melihat data pengabdian ini.');
         }
 
@@ -153,7 +163,7 @@ class CommunityServiceController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $communityService->user_id !== $user->id) {
+        if (!$user->isAdminLppm() && $communityService->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki hak untuk mengedit data pengabdian ini.');
         }
 
@@ -179,7 +189,7 @@ class CommunityServiceController extends Controller
             abort(403, 'Data pengabdian yang sudah disetujui tidak dapat diubah.');
         }
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $communityService->user_id !== $user->id) {
+        if (!$user->isAdminLppm() && $communityService->user_id !== $user->id) {
             abort(403);
         }
 
@@ -194,7 +204,7 @@ class CommunityServiceController extends Controller
             'funding_source' => ['nullable', 'string', 'max:150'],
             'funding_amount' => ['nullable', 'integer', 'min:0'],
             'summary' => ['nullable', 'string', 'max:5000'],
-            'output_url' => ['nullable', 'url', 'max:500'],
+            'output_url' => ['nullable', 'url:http,https', 'max:500'],
             'sk_file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'report_file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'members' => ['nullable', 'array'],
@@ -205,26 +215,26 @@ class CommunityServiceController extends Controller
             'members.*.affiliation' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $oldSkPath = null;
         $skPath = $communityService->sk_file;
         if ($request->hasFile('sk_file')) {
-            if ($skPath && Storage::disk('local')->exists($skPath)) {
-                Storage::disk('local')->delete($skPath);
-            }
+            $oldSkPath = $communityService->sk_file;
             $skPath = $request->file('sk_file')->store('private/community_services/sk', 'local');
         }
 
+        $oldReportPath = null;
         $reportPath = $communityService->report_file;
         if ($request->hasFile('report_file')) {
-            if ($reportPath && Storage::disk('local')->exists($reportPath)) {
-                Storage::disk('local')->delete($reportPath);
-            }
+            $oldReportPath = $communityService->report_file;
             $reportPath = $request->file('report_file')->store('private/community_services/reports', 'local');
         }
 
-        DB::transaction(function () use ($communityService, $validated, $user, $skPath, $reportPath) {
-            $newStatus = $communityService->verification_status === 'revision'
+        $statusBefore = $communityService->verification_status;
+
+        DB::transaction(function () use ($communityService, $validated, $user, $skPath, $reportPath, $statusBefore) {
+            $newStatus = $statusBefore === 'revision'
                 ? 'pending'
-                : $communityService->verification_status;
+                : $statusBefore;
 
             $communityService->update([
                 'title' => trim($validated['title']),
@@ -245,7 +255,25 @@ class CommunityServiceController extends Controller
 
             $communityService->members()->delete();
             $this->syncMembers($communityService, $validated['members'] ?? [], $user);
+
+            if ($statusBefore === 'revision') {
+                VerificationLog::create([
+                    'verifiable_type' => CommunityService::class,
+                    'verifiable_id' => $communityService->id,
+                    'user_id' => $user->id,
+                    'status_before' => 'revision',
+                    'status_after' => 'pending',
+                    'notes' => 'Perbaikan data pengabdian telah dikirimkan kembali oleh dosen.',
+                ]);
+            }
         });
+
+        if ($oldSkPath && Storage::disk('local')->exists($oldSkPath)) {
+            Storage::disk('local')->delete($oldSkPath);
+        }
+        if ($oldReportPath && Storage::disk('local')->exists($oldReportPath)) {
+            Storage::disk('local')->delete($oldReportPath);
+        }
 
         return redirect()->route('dosen.community-services.show', $communityService)
             ->with('success', 'Data pengabdian kepada masyarakat berhasil diperbarui.');
@@ -258,7 +286,7 @@ class CommunityServiceController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isDosen() && !$user->isAdminLppm() && $communityService->user_id !== $user->id) {
+        if (!$user->isAdminLppm() && $communityService->user_id !== $user->id) {
             abort(403);
         }
 
@@ -303,7 +331,9 @@ class CommunityServiceController extends Controller
             abort(404, 'Berkas tidak ditemukan.');
         }
 
-        return Storage::disk('local')->download($path);
+        return Storage::disk('local')->download($path, basename($path), [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /**

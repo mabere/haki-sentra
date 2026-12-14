@@ -128,7 +128,7 @@ class AppSettingTest extends TestCase
 
     public function test_admin_can_upload_and_reset_signature(): void
     {
-        Storage::fake('public');
+        Storage::fake('private');
 
         $sigFile = UploadedFile::fake()->image('signature.png', 300, 150);
 
@@ -149,7 +149,7 @@ class AppSettingTest extends TestCase
 
         $sigPath = AppSetting::get('head_lppm_signature');
         $this->assertNotNull($sigPath);
-        Storage::disk('public')->assertExists($sigPath);
+        Storage::disk('private')->assertExists($sigPath);
         $this->assertNotNull(app_setting_signature());
 
         // Test reset signature

@@ -631,8 +631,8 @@ function publicationImportManager() {
         loading: false,
         importing: false,
         hasId: {{ (!empty(auth()->user()->lecturer?->sinta_id) || !empty(auth()->user()->lecturer?->google_scholar_id)) ? 'true' : 'false' }},
-        sintaId: '{{ auth()->user()->lecturer?->sinta_id ?? '' }}',
-        scholarId: '{{ auth()->user()->lecturer?->google_scholar_id ?? '' }}',
+        sintaId: @json(auth()->user()->lecturer?->sinta_id ?? ''),
+        scholarId: @json(auth()->user()->lecturer?->google_scholar_id ?? ''),
         articles: [],
         summary: {
             total_found: 0,

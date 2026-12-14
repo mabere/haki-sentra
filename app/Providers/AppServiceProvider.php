@@ -20,9 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        if (file_exists(app_path('Helpers/SettingHelper.php'))) {
-            require_once app_path('Helpers/SettingHelper.php');
-        }
+        // SettingHelper.php is autoloaded via composer.json "files".
     }
 
     /**

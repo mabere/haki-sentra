@@ -124,12 +124,9 @@
                             <option value="diajukan"
                                 {{ old('djki_status', $intellectualProperty->djki_status) === 'diajukan' ? 'selected' : '' }}>
                                 Diajukan ke DJKI</option>
-                            <option value="pemeriksaan_formal"
-                                {{ old('djki_status', $intellectualProperty->djki_status) === 'pemeriksaan_formal' ? 'selected' : '' }}>
-                                Pemeriksaan Formal</option>
-                            <option value="pemeriksaan_substantif"
-                                {{ old('djki_status', $intellectualProperty->djki_status) === 'pemeriksaan_substantif' ? 'selected' : '' }}>
-                                Pemeriksaan Substantif</option>
+                            <option value="pemeriksaan"
+                                {{ in_array(old('djki_status', $intellectualProperty->djki_status), ['pemeriksaan', 'pemeriksaan_formal', 'pemeriksaan_substantif'], true) ? 'selected' : '' }}>
+                                Dalam Pemeriksaan</option>
                             <option value="granted"
                                 {{ old('djki_status', $intellectualProperty->djki_status) === 'granted' ? 'selected' : '' }}>
                                 Diberi / Granted</option>

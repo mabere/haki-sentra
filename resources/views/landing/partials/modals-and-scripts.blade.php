@@ -181,7 +181,29 @@
             const content = document.getElementById('modal-content');
             lastFocusedElement = document.activeElement;
 
+            @php
+                $modalCurrentUser = auth()->check() ? [
+                    'name' => auth()->user()->name,
+                    'email' => auth()->user()->email,
+                    'phone' => auth()->user()->phone ?? '',
+                    'dashboardUrl' => auth()->user()->hasAnyRole(['dosen', 'admin_lppm']) ? route('dosen.ipr.create') : route('dashboard'),
+                ] : null;
+            @endphp
             if (type === 'pengajuan') {
+                const currentUser = @json($modalCurrentUser);
+                const csrfToken = @json(csrf_token());
+                const loginUrl = @json(route('login'));
+
+                const authBannerHtml = currentUser
+                    ? `<div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-sm text-blue-900 flex items-center justify-between gap-2">
+                            <span>Anda telah masuk sebagai <strong>${escapeHtml(currentUser.name)}</strong>.</span>
+                            <a href="${escapeHtml(currentUser.dashboardUrl)}" class="font-bold underline text-blue-800 shrink-0">Buka Dashboard &rarr;</a>
+                        </div>`
+                    : `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-900 flex items-center justify-between gap-2">
+                            <span>Dosen / Civitas?</span>
+                            <a href="${escapeHtml(loginUrl)}" class="font-bold underline text-amber-900 shrink-0">Masuk untuk riwayat otomatis &rarr;</a>
+                        </div>`;
+
                 content.innerHTML = `
                     <div class="space-y-4">
                         <div class="flex items-center gap-3">
@@ -193,32 +215,22 @@
                             </div>
                         </div>
 
-                        @auth
-                        <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-sm text-blue-900 flex items-center justify-between gap-2">
-                            <span>Anda telah masuk sebagai <strong>{{ auth()->user()->name }}</strong>.</span>
-                            <a href="{{ auth()->user()->hasAnyRole(['dosen', 'admin_lppm']) ? route('dosen.ipr.create') : route('dashboard') }}" class="font-bold underline text-blue-800 shrink-0">Buka Dashboard &rarr;</a>
-                        </div>
-                        @else
-                        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-900 flex items-center justify-between gap-2">
-                            <span>Dosen / Civitas?</span>
-                            <a href="{{ route('login') }}" class="font-bold underline text-amber-900 shrink-0">Masuk untuk riwayat otomatis &rarr;</a>
-                        </div>
-                        @endauth
+                        ${authBannerHtml}
 
                         <form id="form-pengajuan-hki" onsubmit="handleFormSubmit(event)" class="space-y-3 pt-1">
-                            <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="_token" value="${escapeHtml(csrfToken)}">
                             <div>
                                 <label for="modal-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap &amp; Gelar</label>
-                                <input id="modal-nama" type="text" name="nama" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" value="{{ auth()->check() ? auth()->user()->name : '' }}">
+                                <input id="modal-nama" type="text" name="nama" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" value="${escapeHtml(currentUser ? currentUser.name : '')}">
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label for="modal-email" class="block text-sm font-semibold text-slate-700 mb-1">Email / Kontak</label>
-                                    <input id="modal-email" type="email" name="email" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" value="{{ auth()->check() ? auth()->user()->email : '' }}">
+                                    <input id="modal-email" type="email" name="email" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" value="${escapeHtml(currentUser ? currentUser.email : '')}">
                                 </div>
                                 <div>
                                     <label for="modal-phone" class="block text-sm font-semibold text-slate-700 mb-1">No. WhatsApp</label>
-                                    <input id="modal-phone" type="tel" name="phone" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" value="{{ auth()->check() ? auth()->user()->phone ?? '' : '' }}">
+                                    <input id="modal-phone" type="tel" name="phone" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-navy-900" value="${escapeHtml(currentUser ? currentUser.phone : '')}">
                                 </div>
                             </div>
                             <div>

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Information;
 use App\Models\User;
+use Database\Seeders\TestFixtureSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +17,7 @@ class InformationCrudTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed();
+        $this->seed(TestFixtureSeeder::class);
     }
 
     public function test_admin_can_view_information_index(): void

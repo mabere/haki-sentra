@@ -2,17 +2,19 @@
 
 namespace Tests\Feature;
 
-use App\Models\IntellectualProperty;
 use App\Models\User;
+use Database\Seeders\TestFixtureSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PublicSubmissionTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->artisan('migrate');
-        $this->artisan('db:seed');
+        $this->seed(TestFixtureSeeder::class);
     }
 
     public function test_guest_can_submit_fast_hki_application(): void

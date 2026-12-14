@@ -368,6 +368,24 @@
 
     </div>
 
+    @php
+        $initialPubFormData = [
+            'title' => old('title', ''),
+            'publication_type' => old('publication_type', ''),
+            'journal_name' => old('journal_name', ''),
+            'doi' => old('doi', ''),
+            'issn_isbn' => old('issn_isbn', ''),
+            'volume' => old('volume', ''),
+            'issue' => old('issue', ''),
+            'pages' => old('pages', ''),
+            'publication_year' => old('publication_year', date('Y')),
+            'url' => old('url', ''),
+            'indexation' => old('indexation', ''),
+            'quartile' => old('quartile', ''),
+            'sinta_grade' => old('sinta_grade', ''),
+        ];
+        $initialAuthorName = $lecturer ? $lecturer->full_name : auth()->user()->name;
+    @endphp
     <script>
         function publicationForm() {
             return {
@@ -375,23 +393,9 @@
                 fetching: false,
                 fetchMessage: '',
                 fetchSuccess: false,
-                formData: {
-                    title: '{{ old('title') }}',
-                    publication_type: '{{ old('publication_type') }}',
-                    journal_name: '{{ old('journal_name') }}',
-                    doi: '{{ old('doi') }}',
-                    issn_isbn: '{{ old('issn_isbn') }}',
-                    volume: '{{ old('volume') }}',
-                    issue: '{{ old('issue') }}',
-                    pages: '{{ old('pages') }}',
-                    publication_year: '{{ old('publication_year', date('Y')) }}',
-                    url: '{{ old('url') }}',
-                    indexation: '{{ old('indexation') }}',
-                    quartile: '{{ old('quartile') }}',
-                    sinta_grade: '{{ old('sinta_grade') }}',
-                },
+                formData: @json($initialPubFormData),
                 authors: [{
-                    name: '{{ $lecturer ? $lecturer->full_name : auth()->user()->name }}',
+                    name: @json($initialAuthorName),
                     type: 'internal_lecturer',
                     role: 'first_author',
                     affiliation: 'Universitas'

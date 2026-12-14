@@ -56,14 +56,24 @@ class AcademicPublicationImportService
             $scholarArticles = $this->fetchScholarPublications($lecturer->google_scholar_id, $lecturer);
         }
 
-        // Only fallback if both returned empty (e.g. offline testing environments)
+        // Never fabricate fake academic publications if remote portals are unreachable or empty
         if (empty($sintaArticles) && empty($scholarArticles)) {
-            if ($hasSinta) {
-                $sintaArticles = $this->generateRealisticSintaArticles($lecturer);
-            }
-            if ($hasScholar) {
-                $scholarArticles = $this->generateRealisticScholarArticles($lecturer);
-            }
+            return [
+                'success' => false,
+                'message' => 'Tidak ada publikasi ditemukan atau portal SINTA/Google Scholar sedang tidak dapat diakses. Silakan coba lagi nanti atau input secara manual.',
+                'summary' => [
+                    'total_found' => 0,
+                    'total_new' => 0,
+                    'total_existing' => 0,
+                    'total_merged' => 0,
+                ],
+                'articles' => [],
+                'lecturer' => [
+                    'name' => $lecturer->full_name,
+                    'sinta_id' => $lecturer->sinta_id,
+                    'scholar_id' => $lecturer->google_scholar_id,
+                ],
+            ];
         }
 
         $combined = $this->deduplicateAndCrossCheck($sintaArticles, $scholarArticles, $lecturer->user_id);
@@ -101,8 +111,9 @@ class AcademicPublicationImportService
 
         foreach ($views as $view) {
             try {
-                $url = "https://sinta.kemdiktisaintek.go.id/authors/profile/{$sintaId}/?view={$view}";
-                $response = Http::withoutVerifying()->withHeaders([
+                $safeSintaId = rawurlencode(trim($sintaId));
+                $url = "https://sinta.kemdiktisaintek.go.id/authors/profile/{$safeSintaId}/?view={$view}";
+                $response = Http::withHeaders([
                     'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
                     'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
                     'Accept-Language' => 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
@@ -214,8 +225,9 @@ class AcademicPublicationImportService
         $articles = [];
 
         try {
-            $url = "https://scholar.google.com/citations?user={$scholarId}&hl=en&cstart=0&pagesize=100";
-            $response = Http::withoutVerifying()->withHeaders([
+            $safeScholarId = rawurlencode(trim($scholarId));
+            $url = "https://scholar.google.com/citations?user={$safeScholarId}&hl=en&cstart=0&pagesize=100";
+            $response = Http::withHeaders([
                 'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
                 'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
                 'Accept-Language' => 'en-US,en;q=0.9,id;q=0.8',

@@ -66,16 +66,17 @@
     </style>
 
     <!-- Structured Data (Schema.org) -->
-    <script type="application/ld+json">
-        {
-            "@@context": "https://schema.org",
-            "@@type": "Organization",
-            "name": "{{ addslashes($appName) }} - {{ addslashes($institutionName) }}",
-            "url": "{{ route('home') }}",
-            "logo": "{{ $logoUrl }}",
-            "email": "{{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}"
-        }
-    </script>
+    @php
+        $structuredData = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => "{$appName} - {$institutionName}",
+            'url' => route('home'),
+            'logo' => $logoUrl,
+            'email' => app_setting('institution_email', 'lppm@panca-sakti.ac.id'),
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 </head>
 
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-navy-900 selection:text-white">

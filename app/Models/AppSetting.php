@@ -53,13 +53,19 @@ class AppSetting extends Model
      */
     public static function getAllCached(): array
     {
-        return Cache::rememberForever(self::CACHE_KEY, function () {
-            try {
-                return static::query()->pluck('value', 'key')->all();
-            } catch (\Throwable $e) {
-                return [];
-            }
-        });
+        $cached = Cache::get(self::CACHE_KEY);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        try {
+            $settings = static::query()->pluck('value', 'key')->all();
+            Cache::forever(self::CACHE_KEY, $settings);
+
+            return $settings;
+        } catch (\Throwable $e) {
+            return [];
+        }
     }
 
     /**
@@ -141,8 +147,8 @@ class AppSetting extends Model
     {
         $path = static::get('head_lppm_signature');
 
-        if ($path && Storage::disk('public')->exists($path)) {
-            return asset('storage/' . $path);
+        if ($path && (Storage::disk('private')->exists($path) || Storage::disk('public')->exists($path))) {
+            return route('verification.lppm-signature');
         }
 
         return null;

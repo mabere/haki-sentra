@@ -36,6 +36,11 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    /** @var array<int, string>|null */
+    protected ?array $cachedRoleSlugs = null;
+
+    protected static ?bool $hasRoleTables = null;
+
     /**
      * Get the user's photo URL if available.
      */
@@ -85,6 +90,15 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class)->withTimestamps();
     }
 
+    protected static function roleTablesExist(): bool
+    {
+        if (static::$hasRoleTables === null) {
+            static::$hasRoleTables = Schema::hasTable('roles') && Schema::hasTable('role_user');
+        }
+
+        return static::$hasRoleTables;
+    }
+
     /**
      * Return all role slugs assigned to this user (pivot roles with fallback to legacy role column).
      *
@@ -92,17 +106,21 @@ class User extends Authenticatable
      */
     public function roleSlugs(): array
     {
-        if (Schema::hasTable('roles') && Schema::hasTable('role_user')) {
+        if ($this->cachedRoleSlugs !== null) {
+            return $this->cachedRoleSlugs;
+        }
+
+        if (static::roleTablesExist()) {
             $slugs = $this->relationLoaded('roles')
                 ? $this->roles->pluck('slug')->all()
                 : $this->roles()->pluck('slug')->all();
 
             if (!empty($slugs)) {
-                return array_values(array_unique($slugs));
+                return $this->cachedRoleSlugs = array_values(array_unique($slugs));
             }
         }
 
-        return $this->role ? [$this->role] : [];
+        return $this->cachedRoleSlugs = ($this->role ? [$this->role] : []);
     }
 
     /**
@@ -146,6 +164,7 @@ class User extends Authenticatable
 
         $this->roles()->sync($roles->pluck('id')->all());
         $this->unsetRelation('roles');
+        $this->cachedRoleSlugs = null;
 
         $primary = $this->primaryRole();
         if ($this->role !== $primary) {
