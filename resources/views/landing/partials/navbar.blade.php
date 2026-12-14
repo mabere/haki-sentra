@@ -72,18 +72,6 @@
                                 </span>
                             </a>
 
-                            <a href="{{ $homePrefix }}#layanan"
-                                class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
-                                <div
-                                    class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover/item:bg-amber-600 group-hover/item:text-white transition-colors">
-                                    <i data-lucide="layers" class="w-4 h-4" aria-hidden="true"></i>
-                                </div>
-                                <span
-                                    class="text-sm font-semibold text-slate-800 group-hover/item:text-amber-600 transition-colors">
-                                    Katalog Layanan &amp; Tarif
-                                </span>
-                            </a>
-
                             <a href="{{ $homePrefix }}#alur"
                                 class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group/item">
                                 <div
@@ -305,11 +293,6 @@
                         class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">
                         <i data-lucide="info" class="w-3.5 h-3.5 text-blue-500" aria-hidden="true"></i>
                         <span>Tentang Sentra KI</span>
-                    </a>
-                    <a href="{{ $homePrefix }}#layanan"
-                        class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">
-                        <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-500" aria-hidden="true"></i>
-                        <span>Katalog Layanan &amp; Tarif</span>
                     </a>
                     <a href="{{ $homePrefix }}#alur"
                         class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">

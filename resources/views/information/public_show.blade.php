@@ -187,11 +187,11 @@
             </div>
 
             <div class="space-y-3">
-                <h4 class="font-heading font-semibold text-white text-sm">Layanan DJKI</h4>
+                <h4 class="font-heading font-semibold text-white text-sm">Direktori Karya</h4>
                 <ul class="space-y-2 text-sm">
-                    <li><a href="{{ route('home') }}#layanan" class="hover:text-gold-400 transition-colors">Hak Cipta &amp; Software</a></li>
-                    <li><a href="{{ route('home') }}#layanan" class="hover:text-gold-400 transition-colors">Paten Invensi</a></li>
-                    <li><a href="{{ route('home') }}#layanan" class="hover:text-gold-400 transition-colors">Merek &amp; Desain Industri</a></li>
+                    <li><a href="{{ route('public.publications.index') }}" class="hover:text-gold-400 transition-colors">Publikasi Ilmiah</a></li>
+                    <li><a href="{{ route('public.ipr.index') }}" class="hover:text-gold-400 transition-colors">Kekayaan Intelektual</a></li>
+                    <li><a href="{{ route('public.community-services.index') }}" class="hover:text-gold-400 transition-colors">Pengabdian Masyarakat</a></li>
                 </ul>
             </div>
 

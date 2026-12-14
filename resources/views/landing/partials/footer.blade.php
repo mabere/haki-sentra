@@ -39,7 +39,6 @@
                     <li><a href="{{ route('public.community-services.index') }}"
                             class="hover:text-gold-400 transition-colors">Direktori Pengabdian</a></li>
                     <li><a href="#tentang" class="hover:text-gold-400 transition-colors">Tentang Kami</a></li>
-                    <li><a href="#layanan" class="hover:text-gold-400 transition-colors">Layanan KI</a></li>
                     <li><a href="#alur" class="hover:text-gold-400 transition-colors">Panduan &amp; SOP</a></li>
                     <li><a href="{{ route('login') }}" class="hover:text-gold-400 transition-colors">Login Portal
                             Dosen</a></li>
@@ -53,14 +52,14 @@
             <div class="space-y-3">
                 <h3 class="font-heading font-semibold text-white text-sm">Layanan Utama</h3>
                 <ul class="space-y-2 text-sm">
-                    <li><a href="#layanan" onclick="openModal('hak-cipta')"
-                            class="hover:text-gold-400 transition-colors">Pendaftaran Hak Cipta</a></li>
-                    <li><a href="#layanan" onclick="openModal('paten')"
-                            class="hover:text-gold-400 transition-colors">Paten &amp; Paten Sederhana</a></li>
-                    <li><a href="#layanan" onclick="openModal('merek')"
-                            class="hover:text-gold-400 transition-colors">Merek Dagang &amp; Jasa</a></li>
-                    <li><a href="#layanan" onclick="openModal('desain')"
-                            class="hover:text-gold-400 transition-colors">Desain Industri</a></li>
+                    <li><button type="button" onclick="openModal('hak-cipta')"
+                            class="hover:text-gold-400 transition-colors cursor-pointer text-left">Pendaftaran Hak Cipta</button></li>
+                    <li><button type="button" onclick="openModal('paten')"
+                            class="hover:text-gold-400 transition-colors cursor-pointer text-left">Paten &amp; Paten Sederhana</button></li>
+                    <li><button type="button" onclick="openModal('merek')"
+                            class="hover:text-gold-400 transition-colors cursor-pointer text-left">Merek Dagang &amp; Jasa</button></li>
+                    <li><button type="button" onclick="openModal('desain')"
+                            class="hover:text-gold-400 transition-colors cursor-pointer text-left">Desain Industri</button></li>
                 </ul>
             </div>
 

@@ -431,8 +431,8 @@
                     </li>
                     <li><a href="{{ route('home') }}#tentang" class="hover:text-gold-400 transition-colors">Tentang
                             Sentra KI</a></li>
-                    <li><a href="{{ route('home') }}#layanan" class="hover:text-gold-400 transition-colors">Katalog
-                            Layanan</a></li>
+                    <li><a href="{{ route('home') }}#karya" class="hover:text-gold-400 transition-colors">Direktori
+                            Karya</a></li>
                     <li><a href="{{ route('informasi.index', ['kategori' => 'alur_syarat']) }}"
                             class="hover:text-gold-400 transition-colors">Alur &amp; SOP Pengajuan</a></li>
                     <li><a href="{{ route('informasi.index', ['kategori' => 'template_dokumen']) }}"
@@ -441,16 +441,14 @@
             </div>
 
             <div class="space-y-3">
-                <h4 class="font-heading font-semibold text-white text-sm">Layanan DJKI</h4>
+                <h4 class="font-heading font-semibold text-white text-sm">Direktori Karya</h4>
                 <ul class="space-y-2 text-sm">
-                    <li><a href="{{ route('home') }}#layanan" class="hover:text-gold-400 transition-colors">Hak Cipta
-                            Karya Tulis &amp; Software</a></li>
-                    <li><a href="{{ route('home') }}#layanan" class="hover:text-gold-400 transition-colors">Paten
-                            Sederhana &amp; Invensi</a></li>
-                    <li><a href="{{ route('home') }}#layanan" class="hover:text-gold-400 transition-colors">Merek
-                            Produk &amp; Inkubator Bisnis</a></li>
-                    <li><a href="{{ route('home') }}#layanan" class="hover:text-gold-400 transition-colors">Desain
-                            Industri &amp; Kerajinan</a></li>
+                    <li><a href="{{ route('public.publications.index') }}" class="hover:text-gold-400 transition-colors">Publikasi
+                            Ilmiah</a></li>
+                    <li><a href="{{ route('public.ipr.index') }}" class="hover:text-gold-400 transition-colors">Kekayaan
+                            Intelektual</a></li>
+                    <li><a href="{{ route('public.community-services.index') }}" class="hover:text-gold-400 transition-colors">Pengabdian
+                            Masyarakat</a></li>
                     <li><a href="{{ route('home') }}#lacak" class="hover:text-gold-400 transition-colors">Pelacakan
                             Status Usulan</a></li>
                 </ul>

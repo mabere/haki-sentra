@@ -92,249 +92,7 @@
         </div>
     </section>
 
-    <!-- Layanan Utama Section (Grid Cards) -->
-    <section id="layanan" class="py-20 bg-slate-100/70 border-y border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto space-y-3 mb-16">
-                <span class="px-3.5 py-1.5 rounded-full bg-navy-900/5 text-navy-900 text-sm font-semibold">
-                    Kategori Layanan
-                </span>
-                <h2 class="font-heading font-bold text-3xl sm:text-4xl text-navy-900 tracking-tight">
-                    Pilih Layanan KI yang Anda Butuhkan
-                </h2>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <!-- Card 1: Hak Cipta -->
-                <div
-                    class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500/50 transition-all duration-300 flex flex-col justify-between group">
-                    <div class="space-y-4">
-                        <div
-                            class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-navy-900 group-hover:text-gold-500 transition-colors">
-                            <i data-lucide="book-open" class="w-7 h-7" aria-hidden="true"></i>
-                        </div>
-                        <h3 class="font-heading font-bold text-xl text-navy-900">Hak Cipta</h3>
-                        <p class="text-slate-500 text-sm leading-relaxed">
-                            Buku, karya ilmiah, modul, program komputer, dan karya seni.
-                        </p>
-                    </div>
-                    <div class="pt-6 mt-6 border-t border-slate-100">
-                        <button type="button" onclick="openModal('hak-cipta')"
-                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-50 hover:bg-navy-900 hover:text-white text-navy-900 font-semibold text-sm transition-colors cursor-pointer">
-                            <span>Panduan &amp; Syarat</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Card 2: Paten -->
-                <div
-                    class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500/50 transition-all duration-300 flex flex-col justify-between group">
-                    <div class="space-y-4">
-                        <div
-                            class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-navy-900 group-hover:text-gold-500 transition-colors">
-                            <i data-lucide="cpu" class="w-7 h-7" aria-hidden="true"></i>
-                        </div>
-                        <h3 class="font-heading font-bold text-xl text-navy-900">Paten &amp; Sederhana</h3>
-                        <p class="text-slate-500 text-sm leading-relaxed">
-                            Invensi teknologi, mesin, alat tepat guna, dan proses industri.
-                        </p>
-                    </div>
-                    <div class="pt-6 mt-6 border-t border-slate-100">
-                        <button type="button" onclick="openModal('paten')"
-                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-50 hover:bg-navy-900 hover:text-white text-navy-900 font-semibold text-sm transition-colors cursor-pointer">
-                            <span>Panduan &amp; Syarat</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Card 3: Merek -->
-                <div
-                    class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500/50 transition-all duration-300 flex flex-col justify-between group">
-                    <div class="space-y-4">
-                        <div
-                            class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-navy-900 group-hover:text-gold-500 transition-colors">
-                            <i data-lucide="tag" class="w-7 h-7" aria-hidden="true"></i>
-                        </div>
-                        <h3 class="font-heading font-bold text-xl text-navy-900">Merek Dagang</h3>
-                        <p class="text-slate-500 text-sm leading-relaxed">
-                            Logo, nama produk, dan brand usaha atau startup kampus.
-                        </p>
-                    </div>
-                    <div class="pt-6 mt-6 border-t border-slate-100">
-                        <button type="button" onclick="openModal('merek')"
-                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-50 hover:bg-navy-900 hover:text-white text-navy-900 font-semibold text-sm transition-colors cursor-pointer">
-                            <span>Panduan &amp; Syarat</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Card 4: Desain Industri -->
-                <div
-                    class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500/50 transition-all duration-300 flex flex-col justify-between group">
-                    <div class="space-y-4">
-                        <div
-                            class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center group-hover:bg-navy-900 group-hover:text-gold-500 transition-colors">
-                            <i data-lucide="layout" class="w-7 h-7" aria-hidden="true"></i>
-                        </div>
-                        <h3 class="font-heading font-bold text-xl text-navy-900">Desain Industri</h3>
-                        <p class="text-slate-500 text-sm leading-relaxed">
-                            Kreasi bentuk, konfigurasi, garis, dan warna produk fisik.
-                        </p>
-                    </div>
-                    <div class="pt-6 mt-6 border-t border-slate-100">
-                        <button type="button" onclick="openModal('desain')"
-                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-50 hover:bg-navy-900 hover:text-white text-navy-900 font-semibold text-sm transition-colors cursor-pointer">
-                            <span>Panduan &amp; Syarat</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Alur Layanan / Prosedur (Step-by-Step Workflow Dinamis) -->
-    <section id="alur" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto space-y-3 mb-16">
-            <span class="px-3.5 py-1.5 rounded-full bg-navy-900/5 text-navy-900 text-sm font-semibold">
-                SOP Pengajuan
-            </span>
-            <h2 class="font-heading font-bold text-3xl sm:text-4xl text-navy-900 tracking-tight">
-                Alur Mudah Pengajuan KI
-            </h2>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
-            @forelse($alurs as $index => $step)
-                <div
-                    class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative space-y-4 hover:border-gold-500/50 transition flex flex-col justify-between group">
-                    <div class="space-y-4">
-                        <div
-                            class="w-12 h-12 rounded-2xl {{ $index === 0 ? 'bg-gold-500 text-navy-950 shadow-gold-500/30' : ($index === 3 ? 'bg-emerald-600 text-white shadow-emerald-600/30' : 'bg-navy-900 text-white') }} font-bold font-heading text-lg flex items-center justify-center shadow-md">
-                            {{ sprintf('%02d', $step->order ?: $index + 1) }}
-                        </div>
-                        <h3 class="font-heading font-bold text-lg text-navy-900">{{ $step->title }}</h3>
-                        <p class="text-slate-500 text-sm leading-relaxed">
-                            {{ $step->description }}
-                        </p>
-                    </div>
-                    @if ($step->content)
-                        <div class="pt-2">
-                            <a href="{{ route('informasi.show', $step->slug) }}"
-                                class="text-sm font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
-                                <span>Rincian Syarat</span>
-                                <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                    @endif
-                </div>
-            @empty
-                <div
-                    class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative space-y-4 hover:border-gold-500/50 transition">
-                    <div
-                        class="w-12 h-12 rounded-2xl bg-gold-500 text-navy-950 font-bold font-heading text-lg flex items-center justify-center shadow-md shadow-gold-500/30">
-                        01
-                    </div>
-                    <h3 class="font-heading font-bold text-lg text-navy-900">Konsultasi &amp; Dokumen</h3>
-                    <p class="text-slate-500 text-sm leading-relaxed">
-                        Siapkan draf karya, KTP, dan surat pernyataan keaslian.
-                    </p>
-                </div>
-
-                <div
-                    class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative space-y-4 hover:border-gold-500/50 transition">
-                    <div
-                        class="w-12 h-12 rounded-2xl bg-navy-900 text-white font-bold font-heading text-lg flex items-center justify-center shadow-md">
-                        02
-                    </div>
-                    <h3 class="font-heading font-bold text-lg text-navy-900">Unggah ke Sistem</h3>
-                    <p class="text-slate-500 text-sm leading-relaxed">
-                        Isi formulir pengajuan online dan unggah berkas scan asli.
-                    </p>
-                </div>
-
-                <div
-                    class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative space-y-4 hover:border-gold-500/50 transition">
-                    <div
-                        class="w-12 h-12 rounded-2xl bg-navy-900 text-white font-bold font-heading text-lg flex items-center justify-center shadow-md">
-                        03
-                    </div>
-                    <h3 class="font-heading font-bold text-lg text-navy-900">Verifikasi &amp; Review</h3>
-                    <p class="text-slate-500 text-sm leading-relaxed">
-                        Tim ahli Sentra KI memeriksa kelayakan berkas sebelum diajukan ke DJKI.
-                    </p>
-                </div>
-
-                <div
-                    class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative space-y-4 hover:border-gold-500/50 transition">
-                    <div
-                        class="w-12 h-12 rounded-2xl bg-emerald-600 text-white font-bold font-heading text-lg flex items-center justify-center shadow-md shadow-emerald-600/30">
-                        04
-                    </div>
-                    <h3 class="font-heading font-bold text-lg text-navy-900">Terbit Sertifikat</h3>
-                    <p class="text-slate-500 text-sm leading-relaxed">
-                        Sertifikat resmi DJKI terbit dan siap diunduh di portal.
-                    </p>
-                </div>
-            @endforelse
-        </div>
-    </section>
-
-    @if ($announcements->isNotEmpty())
-        <!-- Pengumuman Terbaru Section -->
-        <section id="pengumuman" class="py-16 bg-white border-t border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
-                    <div>
-                        <span class="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-700 text-sm font-semibold">
-                            Info Terkini
-                        </span>
-                        <h2 class="font-heading font-bold text-2xl sm:text-3xl mt-3 text-navy-900 tracking-tight">
-                            Pengumuman Sentra KI
-                        </h2>
-                    </div>
-                    <a href="{{ route('informasi.index', ['kategori' => 'pengumuman']) }}"
-                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-navy-800 hover:underline">
-                        <span>Lihat Semua Pengumuman</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
-                    </a>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @foreach ($announcements->take(3) as $item)
-                        <article
-                            class="bg-slate-50 rounded-2xl border border-slate-200 p-6 flex flex-col justify-between hover:border-navy-800/40 transition">
-                            <div class="space-y-2.5">
-                                <div class="text-xs font-medium text-slate-500">
-                                    {{ $item->created_at?->translatedFormat('d M Y') }}
-                                </div>
-                                <h3 class="font-heading font-bold text-lg text-navy-900 line-clamp-2">
-                                    {{ $item->title }}
-                                </h3>
-                                @if ($item->description)
-                                    <p class="text-sm text-slate-600 line-clamp-3 leading-relaxed">
-                                        {{ $item->description }}
-                                    </p>
-                                @endif
-                            </div>
-                            <div class="pt-4 mt-4 border-t border-slate-200/80">
-                                <a href="{{ route('informasi.show', $item->slug) }}"
-                                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline">
-                                    <span>Baca Selengkapnya</span>
-                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                                </a>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
-
-    <!-- Direktori Publikasi & Karya KI Terbaru (Maks. 3 Data Default) -->
+    <!-- Direktori Karya: Publikasi, KI & Pengabdian Terbaru (Maks. 3 Data Default) -->
     @php
         $pubIndexLabels = [
             'scopus' => 'Scopus',
@@ -355,7 +113,7 @@
             'industrial_design' => 'Desain Industri',
         ];
     @endphp
-    <section id="karya" class="py-20 bg-slate-50 border-t border-slate-200">
+    <section id="karya" class="py-20 bg-slate-100/70 border-y border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             <div class="text-center max-w-2xl mx-auto space-y-3">
                 <span class="px-3.5 py-1.5 rounded-full bg-navy-900/5 text-navy-900 text-sm font-semibold">
@@ -531,6 +289,144 @@
             </div>
         </div>
     </section>
+
+    <!-- Alur Layanan / Prosedur (Step-by-Step Workflow Dinamis) -->
+    <section id="alur" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto space-y-3 mb-16">
+            <span class="px-3.5 py-1.5 rounded-full bg-navy-900/5 text-navy-900 text-sm font-semibold">
+                SOP Pengajuan
+            </span>
+            <h2 class="font-heading font-bold text-3xl sm:text-4xl text-navy-900 tracking-tight">
+                Alur Mudah Pengajuan KI
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+            @forelse($alurs as $index => $step)
+                <div
+                    class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative space-y-4 hover:border-gold-500/50 transition flex flex-col justify-between group">
+                    <div class="space-y-4">
+                        <div
+                            class="w-12 h-12 rounded-2xl {{ $index === 0 ? 'bg-gold-500 text-navy-950 shadow-gold-500/30' : ($index === 3 ? 'bg-emerald-600 text-white shadow-emerald-600/30' : 'bg-navy-900 text-white') }} font-bold font-heading text-lg flex items-center justify-center shadow-md">
+                            {{ sprintf('%02d', $step->order ?: $index + 1) }}
+                        </div>
+                        <h3 class="font-heading font-bold text-lg text-navy-900">{{ $step->title }}</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed">
+                            {{ $step->description }}
+                        </p>
+                    </div>
+                    @if ($step->content)
+                        <div class="pt-2">
+                            <a href="{{ route('informasi.show', $step->slug) }}"
+                                class="text-sm font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
+                                <span>Rincian Syarat</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div
+                    class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative space-y-4 hover:border-gold-500/50 transition">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-gold-500 text-navy-950 font-bold font-heading text-lg flex items-center justify-center shadow-md shadow-gold-500/30">
+                        01
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-navy-900">Konsultasi &amp; Dokumen</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Siapkan draf karya, KTP, dan surat pernyataan keaslian.
+                    </p>
+                </div>
+
+                <div
+                    class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative space-y-4 hover:border-gold-500/50 transition">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-navy-900 text-white font-bold font-heading text-lg flex items-center justify-center shadow-md">
+                        02
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-navy-900">Unggah ke Sistem</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Isi formulir pengajuan online dan unggah berkas scan asli.
+                    </p>
+                </div>
+
+                <div
+                    class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative space-y-4 hover:border-gold-500/50 transition">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-navy-900 text-white font-bold font-heading text-lg flex items-center justify-center shadow-md">
+                        03
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-navy-900">Verifikasi &amp; Review</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Tim ahli Sentra KI memeriksa kelayakan berkas sebelum diajukan ke DJKI.
+                    </p>
+                </div>
+
+                <div
+                    class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative space-y-4 hover:border-gold-500/50 transition">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-emerald-600 text-white font-bold font-heading text-lg flex items-center justify-center shadow-md shadow-emerald-600/30">
+                        04
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-navy-900">Terbit Sertifikat</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Sertifikat resmi DJKI terbit dan siap diunduh di portal.
+                    </p>
+                </div>
+            @endforelse
+        </div>
+    </section>
+
+    @if ($announcements->isNotEmpty())
+        <!-- Pengumuman Terbaru Section -->
+        <section id="pengumuman" class="py-16 bg-white border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <span class="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-700 text-sm font-semibold">
+                            Info Terkini
+                        </span>
+                        <h2 class="font-heading font-bold text-2xl sm:text-3xl mt-3 text-navy-900 tracking-tight">
+                            Pengumuman Sentra KI
+                        </h2>
+                    </div>
+                    <a href="{{ route('informasi.index', ['kategori' => 'pengumuman']) }}"
+                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-navy-800 hover:underline">
+                        <span>Lihat Semua Pengumuman</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    @foreach ($announcements->take(3) as $item)
+                        <article
+                            class="bg-slate-50 rounded-2xl border border-slate-200 p-6 flex flex-col justify-between hover:border-navy-800/40 transition">
+                            <div class="space-y-2.5">
+                                <div class="text-xs font-medium text-slate-500">
+                                    {{ $item->created_at?->translatedFormat('d M Y') }}
+                                </div>
+                                <h3 class="font-heading font-bold text-lg text-navy-900 line-clamp-2">
+                                    {{ $item->title }}
+                                </h3>
+                                @if ($item->description)
+                                    <p class="text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                                        {{ $item->description }}
+                                    </p>
+                                @endif
+                            </div>
+                            <div class="pt-4 mt-4 border-t border-slate-200/80">
+                                <a href="{{ route('informasi.show', $item->slug) }}"
+                                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline">
+                                    <span>Baca Selengkapnya</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
     <!-- Dokumen & Template Unduhan Section (Tablet-Safe Grid) -->
     <section id="dokumen" class="py-20 bg-slate-900 text-white">
