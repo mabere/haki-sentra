@@ -75,6 +75,11 @@ class Lecturer extends Model
         return $this->hasMany(IprInventor::class);
     }
 
+    public function communityServiceMembers(): HasMany
+    {
+        return $this->hasMany(CommunityServiceMember::class);
+    }
+
     public function intellectualProperties(): BelongsToMany
     {
         return $this->belongsToMany(IntellectualProperty::class, 'ipr_inventors', 'lecturer_id', 'intellectual_property_id');

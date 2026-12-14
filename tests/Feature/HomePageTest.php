@@ -13,7 +13,7 @@ class HomePageTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_home_page_renders_seo_metadata_register_link_and_normalized_whatsapp(): void
+    public function test_home_page_renders_seo_metadata_register_link_and_contact_info(): void
     {
         AppSetting::updateOrCreate(
             ['key' => 'institution_phone'],
@@ -34,7 +34,21 @@ class HomePageTest extends TestCase
         $response->assertSee('<meta property="og:title"', false);
         $response->assertSee('<meta name="twitter:card"', false);
         $response->assertSee(route('register'), false);
-        $response->assertSee('https://wa.me/622184978888', false);
+        $response->assertSee('Kontak: (021) 84978888');
+        $response->assertSee('aria-label="Navigasi Utama"', false);
+        $response->assertDontSee('https://cdn.tailwindcss.com', false);
+        $response->assertDontSee('https://unpkg.com/lucide@latest', false);
+    }
+
+    public function test_public_information_page_uses_unified_navbar_and_vite_assets(): void
+    {
+        $response = $this->get(route('informasi.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('aria-label="Navigasi Utama"', false);
+        $response->assertSee(route('public.publications.index'), false);
+        $response->assertSee(route('public.ipr.index'), false);
+        $response->assertSee(route('public.community-services.index'), false);
         $response->assertDontSee('https://cdn.tailwindcss.com', false);
         $response->assertDontSee('https://unpkg.com/lucide@latest', false);
     }

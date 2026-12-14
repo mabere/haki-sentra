@@ -7,6 +7,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommunityService;
 use App\Models\IntellectualProperty;
 use App\Models\Publication;
 use App\Models\VerificationLog;
@@ -349,6 +350,100 @@ class VerificationController extends Controller
 
         return redirect()->route('verification.logs')
             ->with('success', "Berhasil menghapus {$deletedCount} catatan log verifikasi ({$scopeLabel}).");
+    }
+
+    /**
+     * Display community service queue for verification.
+     */
+    public function communityServicesIndex(Request $request)
+    {
+        $query = CommunityService::with(['user.lecturer.department.faculty', 'members', 'verifier']);
+
+        $status = $request->input('status', 'pending');
+        if ($status !== 'all') {
+            $query->where('verification_status', $status);
+        }
+
+        if ($request->filled('q')) {
+            $search = trim($request->input('q'));
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('partner_name', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('scheme') && $request->input('scheme') !== 'all') {
+            $query->where('scheme', $request->input('scheme'));
+        }
+
+        $communityServices = $query->latest()->paginate(10)->withQueryString();
+
+        $counts = [
+            'pending' => CommunityService::where('verification_status', 'pending')->count(),
+            'revision' => CommunityService::where('verification_status', 'revision')->count(),
+            'approved' => CommunityService::where('verification_status', 'approved')->count(),
+            'rejected' => CommunityService::where('verification_status', 'rejected')->count(),
+        ];
+
+        return view('verification.community_services_index', compact('communityServices', 'counts'));
+    }
+
+    /**
+     * Show review page for a community service.
+     */
+    public function communityServiceReview(CommunityService $communityService)
+    {
+        $communityService->load(['user.lecturer.department.faculty', 'members.lecturer', 'verifier', 'verificationLogs.reviewer', 'revisionComments.user']);
+
+        return view('verification.community_service_review', compact('communityService'));
+    }
+
+    /**
+     * Process verification decision for a community service.
+     */
+    public function communityServiceVerify(Request $request, CommunityService $communityService)
+    {
+        $validated = $request->validate([
+            'action' => ['required', 'string', 'in:approve,revision,reject'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $statusBefore = $communityService->verification_status;
+        $statusAfter = match ($validated['action']) {
+            'approve' => 'approved',
+            'revision' => 'revision',
+            'reject' => 'rejected',
+        };
+
+        if (in_array($statusAfter, ['revision', 'rejected']) && empty(trim($validated['notes'] ?? ''))) {
+            return back()->withErrors(['notes' => 'Catatan verifikator wajib diisi jika meminta revisi atau menolak.']);
+        }
+
+        $communityService->update([
+            'verification_status' => $statusAfter,
+            'verified_by' => Auth::id(),
+            'verified_at' => now(),
+            'verification_note' => $validated['notes'] ?? null,
+        ]);
+
+        VerificationLog::create([
+            'verifiable_type' => CommunityService::class,
+            'verifiable_id' => $communityService->id,
+            'user_id' => Auth::id(),
+            'status_before' => $statusBefore,
+            'status_after' => $statusAfter,
+            'notes' => $validated['notes'] ?? 'Kegiatan pengabdian diverifikasi dan disetujui oleh LPPM.',
+        ]);
+
+        $message = match ($statusAfter) {
+            'approved' => 'Pengabdian masyarakat berhasil disetujui.',
+            'revision' => 'Permintaan revisi berhasil dikirim ke dosen pengusul.',
+            'rejected' => 'Pengabdian masyarakat telah ditandai ditolak.',
+        };
+
+        return redirect()->route('verification.community-services.index')->with('success', $message);
     }
 }
 

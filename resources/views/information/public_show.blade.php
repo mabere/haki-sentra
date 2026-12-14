@@ -6,99 +6,38 @@
     <title>{{ $information->title }} - {{ app_setting('app_name', 'Sentra KI') }} {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</title>
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ app_setting_logo('favicon') }}">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Poppins & Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        navy: {
-                            800: '#1e3a8a',
-                            900: '#0f172a',
-                            950: '#090d16',
-                        },
-                        gold: {
-                            400: '#fbbf24',
-                            500: '#f59e0b',
-                            600: '#d97706',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        heading: ['Poppins', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- Font Poppins & Inter (non-blocking) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+            rel="stylesheet">
+    </noscript>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        h1, h2, h3, h4, h5, h6 { font-family: 'Poppins', sans-serif; }
+        body {
+            font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-navy-900 selection:text-white min-h-screen flex flex-col justify-between">
 
-    <!-- Top Bar Informasi Singkat -->
-    <div class="bg-navy-950 text-slate-300 text-xs sm:text-sm py-2 px-4 border-b border-navy-900">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-            <div class="flex items-center gap-2 text-center sm:text-left">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" aria-hidden="true"></span>
-                <span>LPPM {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</span>
-            </div>
-            <div class="flex items-center gap-5 text-slate-300">
-                <span class="hidden md:inline"><span aria-hidden="true">🕒</span> Sen–Jum, 08.00–16.00 WIB</span>
-                <a href="mailto:{{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}" class="hover:text-gold-400 transition">
-                    <span aria-hidden="true">✉️</span> {{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Header / Navbar -->
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
-                <!-- Logo & Brand -->
-                <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
-                    <img src="{{ app_setting_logo('logo') }}" alt="Logo {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}" class="h-11 w-11 object-contain drop-shadow-sm group-hover:scale-105 transition-transform shrink-0">
-                    <div>
-                        <span class="block font-heading font-bold text-base sm:text-lg text-navy-900 tracking-tight leading-none">{{ app_setting('app_name', 'Sentra KI') }}</span>
-                        <span class="block text-[11px] font-medium text-slate-500 mt-1">{{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</span>
-                    </div>
-                </a>
-
-                <!-- Desktop Navigation Menu -->
-                <nav class="hidden md:flex items-center gap-2">
-                    <a href="{{ route('informasi.index') }}" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-navy-900 hover:bg-slate-100 transition-colors">
-                        &larr; Semua Informasi &amp; Dokumen
-                    </a>
-                    <a href="{{ route('home') }}" class="px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-50 transition-colors">
-                        Beranda
-                    </a>
-                </nav>
-
-                <!-- Auth & Action Buttons -->
-                <div class="flex items-center gap-2.5 shrink-0">
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm transition-all shadow-sm">
-                            <i data-lucide="layout-dashboard" class="w-4 h-4 text-gold-400"></i>
-                            <span>Dashboard Akun</span>
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm transition-all shadow-sm">
-                            <i data-lucide="log-in" class="w-4 h-4 text-gold-400"></i>
-                            <span>Masuk Portal Dosen</span>
-                        </a>
-                    @endauth
-                </div>
-            </div>
-        </div>
-    </header>
+    @include('landing.partials.navbar')
 
     <!-- Main Detail Section -->
     <main class="flex-1 py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 w-full">
@@ -278,8 +217,5 @@
         </div>
     </footer>
 
-    <script>
-        lucide.createIcons();
-    </script>
 </body>
 </html>

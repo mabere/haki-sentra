@@ -334,6 +334,204 @@
         </section>
     @endif
 
+    <!-- Direktori Publikasi & Karya KI Terbaru (Maks. 3 Data Default) -->
+    @php
+        $pubIndexLabels = [
+            'scopus' => 'Scopus',
+            'wos' => 'WoS',
+            'sinta' => 'SINTA',
+            'garuda' => 'Garuda',
+        ];
+        $iprLabels = [
+            'hak_cipta' => 'Hak Cipta',
+            'copyright' => 'Hak Cipta',
+            'paten' => 'Paten',
+            'patent' => 'Paten',
+            'paten_sederhana' => 'Paten Sederhana',
+            'simple_patent' => 'Paten Sederhana',
+            'merek' => 'Merek',
+            'trademark' => 'Merek',
+            'desain_industri' => 'Desain Industri',
+            'industrial_design' => 'Desain Industri',
+        ];
+    @endphp
+    <section id="karya" class="py-20 bg-slate-50 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="px-3.5 py-1.5 rounded-full bg-navy-900/5 text-navy-900 text-sm font-semibold">
+                    Direktori Karya
+                </span>
+                <h2 class="font-heading font-bold text-3xl sm:text-4xl text-navy-900 tracking-tight">
+                    Publikasi, KI &amp; Pengabdian Terbaru
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Publikasi Ilmiah Terbaru (3 Data) -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <h3 class="font-heading font-bold text-lg text-navy-900 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 inline-flex items-center justify-center shrink-0">
+                                    <i data-lucide="book-open-text" class="w-4 h-4" aria-hidden="true"></i>
+                                </span>
+                                <span>Publikasi Ilmiah</span>
+                            </h3>
+                            <a href="{{ route('public.publications.index') }}"
+                                class="text-xs sm:text-sm font-semibold text-blue-700 hover:underline shrink-0">
+                                Lihat Semua &rarr;
+                            </a>
+                        </div>
+
+                        <div class="divide-y divide-slate-100">
+                            @forelse ($recentPublications ?? collect() as $pub)
+                                @php
+                                    $pubAuthors = $pub->authors->pluck('author_name')->filter()->implode(', ');
+                                    $pubIdx = $pubIndexLabels[$pub->indexation] ?? null;
+                                @endphp
+                                <article class="py-3.5 first:pt-0 last:pb-0 space-y-1.5">
+                                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                                        @if ($pub->publication_year)
+                                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">{{ $pub->publication_year }}</span>
+                                        @endif
+                                        @if ($pubIdx)
+                                            <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold">{{ $pubIdx }}</span>
+                                        @endif
+                                    </div>
+                                    <h4 class="font-semibold text-sm text-navy-900 line-clamp-2 leading-snug">
+                                        {{ $pub->title }}
+                                    </h4>
+                                    <p class="text-xs text-slate-500 truncate">
+                                        {{ $pubAuthors ?: ($pub->user->name ?? '-') }}
+                                        @if ($pub->journal_name)
+                                            &bull; {{ $pub->journal_name }}
+                                        @endif
+                                    </p>
+                                </article>
+                            @empty
+                                <p class="py-6 text-sm text-slate-500 text-center">Belum ada publikasi terverifikasi.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100">
+                        <a href="{{ route('public.publications.index') }}"
+                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 text-sm font-semibold transition">
+                            <span>Jelajahi Semua Publikasi</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Kekayaan Intelektual Terbaru (3 Data) -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <h3 class="font-heading font-bold text-lg text-navy-900 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 inline-flex items-center justify-center shrink-0">
+                                    <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i>
+                                </span>
+                                <span>Kekayaan Intelektual</span>
+                            </h3>
+                            <a href="{{ route('public.ipr.index') }}"
+                                class="text-xs sm:text-sm font-semibold text-emerald-700 hover:underline shrink-0">
+                                Lihat Semua &rarr;
+                            </a>
+                        </div>
+
+                        <div class="divide-y divide-slate-100">
+                            @forelse ($recentIprs ?? collect() as $ipr)
+                                @php
+                                    $iprInventors = $ipr->inventors->pluck('inventor_name')->filter()->implode(', ');
+                                    $iprType = $iprLabels[$ipr->ipr_type] ?? ucfirst(str_replace('_', ' ', (string) $ipr->ipr_type));
+                                    $iprYear = $ipr->grant_date?->year ?? $ipr->application_date?->year;
+                                @endphp
+                                <article class="py-3.5 first:pt-0 last:pb-0 space-y-1.5">
+                                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                                        <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">{{ $iprType }}</span>
+                                        @if ($iprYear)
+                                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">{{ $iprYear }}</span>
+                                        @endif
+                                    </div>
+                                    <h4 class="font-semibold text-sm text-navy-900 line-clamp-2 leading-snug">
+                                        {{ $ipr->title }}
+                                    </h4>
+                                    <p class="text-xs text-slate-500 truncate">
+                                        {{ $iprInventors ?: ($ipr->user->name ?? '-') }}
+                                        @if ($ipr->registration_number)
+                                            &bull; {{ $ipr->registration_number }}
+                                        @endif
+                                    </p>
+                                </article>
+                            @empty
+                                <p class="py-6 text-sm text-slate-500 text-center">Belum ada karya KI terverifikasi.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100">
+                        <a href="{{ route('public.ipr.index') }}"
+                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 text-sm font-semibold transition">
+                            <span>Jelajahi Semua Karya KI</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Pengabdian Masyarakat Terbaru (3 Data) -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <h3 class="font-heading font-bold text-lg text-navy-900 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 inline-flex items-center justify-center shrink-0">
+                                    <i data-lucide="hand-heart" class="w-4 h-4" aria-hidden="true"></i>
+                                </span>
+                                <span>Pengabdian</span>
+                            </h3>
+                            <a href="{{ route('public.community-services.index') }}"
+                                class="text-xs sm:text-sm font-semibold text-amber-700 hover:underline shrink-0">
+                                Lihat Semua &rarr;
+                            </a>
+                        </div>
+
+                        <div class="divide-y divide-slate-100">
+                            @forelse ($recentCommunityServices ?? collect() as $pkm)
+                                @php
+                                    $pkmMembers = $pkm->members->pluck('member_name')->filter()->implode(', ');
+                                @endphp
+                                <article class="py-3.5 first:pt-0 last:pb-0 space-y-1.5">
+                                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                                        <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold">{{ $pkm->scheme_label }}</span>
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">{{ $pkm->year }}</span>
+                                    </div>
+                                    <h4 class="font-semibold text-sm text-navy-900 line-clamp-2 leading-snug">
+                                        {{ $pkm->title }}
+                                    </h4>
+                                    <p class="text-xs text-slate-500 truncate">
+                                        {{ $pkmMembers ?: ($pkm->user->name ?? '-') }}
+                                        @if ($pkm->partner_name)
+                                            &bull; {{ $pkm->partner_name }}
+                                        @endif
+                                    </p>
+                                </article>
+                            @empty
+                                <p class="py-6 text-sm text-slate-500 text-center">Belum ada pengabdian terverifikasi.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100">
+                        <a href="{{ route('public.community-services.index') }}"
+                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 text-sm font-semibold transition">
+                            <span>Jelajahi Semua Pengabdian</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Dokumen & Template Unduhan Section (Tablet-Safe Grid) -->
     <section id="dokumen" class="py-20 bg-slate-900 text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -7,6 +7,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommunityService;
 use App\Models\IncentiveRequest;
 use App\Models\IntellectualProperty;
 use App\Models\Publication;
@@ -25,7 +26,7 @@ class RevisionCommentController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'verifiable_type' => ['required', 'string', 'in:ipr,publication,incentive'],
+            'verifiable_type' => ['required', 'string', 'in:ipr,publication,incentive,community_service'],
             'verifiable_id' => ['required', 'integer'],
             'comment' => ['required', 'string', 'max:3000'],
             'attachment' => ['nullable', 'file', 'mimes:pdf,doc,docx,zip,png,jpg,jpeg', 'max:10240'],
@@ -38,6 +39,7 @@ class RevisionCommentController extends Controller
             'ipr' => IntellectualProperty::findOrFail($validated['verifiable_id']),
             'publication' => Publication::findOrFail($validated['verifiable_id']),
             'incentive' => IncentiveRequest::findOrFail($validated['verifiable_id']),
+            'community_service' => CommunityService::findOrFail($validated['verifiable_id']),
         };
 
         // Authorization check

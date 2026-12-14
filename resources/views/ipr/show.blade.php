@@ -18,7 +18,13 @@
             </div>
 
             <div class="flex items-center gap-2">
-                @if ($intellectualProperty->verification_status === 'approved')
+                @if (auth()->user()->isVerifikator() || auth()->user()->isAdminLppm())
+                    <a href="{{ route('verification.ipr.review', $intellectualProperty) }}"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition">
+                        <span>Tinjau &amp; Validasi</span>
+                    </a>
+                @endif
+                @if (incentive_enabled() && $intellectualProperty->verification_status === 'approved')
                     <a href="{{ route('dosen.incentives.index') }}"
                         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md shadow-emerald-600/30 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

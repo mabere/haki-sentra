@@ -7,6 +7,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommunityService;
 use App\Models\Department;
 use App\Models\Faculty;
 use App\Models\IntellectualProperty;
@@ -116,6 +117,9 @@ class ReportController extends Controller
         $iprQuery = IntellectualProperty::with(['inventors.lecturer.department', 'user.lecturer'])
             ->where('verification_status', 'approved');
 
+        $communityServicesQuery = CommunityService::with(['members.lecturer.department', 'user.lecturer'])
+            ->where('verification_status', 'approved');
+
         if ($deptId !== 'all') {
             $publicationsQuery->whereHas('authors.lecturer', function ($q) use ($deptId) {
                 $q->where('department_id', $deptId);
@@ -123,13 +127,18 @@ class ReportController extends Controller
             $iprQuery->whereHas('inventors.lecturer', function ($q) use ($deptId) {
                 $q->where('department_id', $deptId);
             });
+            $communityServicesQuery->where(function ($q) use ($deptId) {
+                $q->whereHas('members.lecturer', fn ($mq) => $mq->where('department_id', $deptId))
+                    ->orWhereHas('user.lecturer', fn ($uq) => $uq->where('department_id', $deptId));
+            });
         }
 
         $publications = $publicationsQuery->latest()->get();
         $iprs = $iprQuery->latest()->get();
+        $communityServices = $communityServicesQuery->orderByDesc('year')->latest()->get();
         $departments = Department::with('faculty')->orderBy('name')->get();
 
-        return view('reports.summary', compact('publications', 'iprs', 'departments', 'type', 'deptId'));
+        return view('reports.summary', compact('publications', 'iprs', 'communityServices', 'departments', 'type', 'deptId'));
     }
 
     /**
@@ -141,6 +150,7 @@ class ReportController extends Controller
 
         $publications = Publication::with(['authors', 'user'])->where('verification_status', 'approved')->get();
         $iprs = IntellectualProperty::with(['inventors', 'user'])->where('verification_status', 'approved')->get();
+        $communityServices = CommunityService::with(['members', 'user'])->where('verification_status', 'approved')->get();
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -150,7 +160,7 @@ class ReportController extends Controller
             'Expires' => '0',
         ];
 
-        return response()->stream(function () use ($publications, $iprs) {
+        return response()->stream(function () use ($publications, $iprs, $communityServices) {
             $handle = fopen('php://output', 'w');
             // Write UTF-8 BOM for MS Excel compatibility
             fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
@@ -196,6 +206,21 @@ class ReportController extends Controller
                     $ipr->rights_holder,
                     $ipr->grant_date ? $ipr->grant_date->format('d/m/Y') : '-',
                     strtoupper($ipr->djki_status),
+                ], ';');
+            }
+
+            foreach ($communityServices as $pkm) {
+                $members = $pkm->members->pluck('member_name')->join(', ');
+                fputcsv($handle, [
+                    $no++,
+                    'Pengabdian Masyarakat',
+                    $pkm->title,
+                    $members ?: ($pkm->user->name ?? '-'),
+                    $pkm->scheme_label,
+                    $pkm->location ?? '-',
+                    $pkm->partner_name ?? '-',
+                    (string) $pkm->year,
+                    'Terverifikasi LPPM',
                 ], ';');
             }
 

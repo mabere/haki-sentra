@@ -81,7 +81,7 @@
             $initialGroup = null;
             if (request()->routeIs('dosen.*')) {
                 $initialGroup = 'luaran';
-            } elseif (request()->routeIs('verification.publications.*', 'verification.ipr.*', 'admin.incentives.*')) {
+            } elseif (request()->routeIs('verification.publications.*', 'verification.ipr.*', 'verification.community-services.*', 'admin.incentives.*')) {
                 $initialGroup = 'verifikasi';
             } elseif (request()->routeIs('admin.master.*', 'admin.lecturers.*', 'admin.roles.*')) {
                 $initialGroup = 'master_data';
@@ -145,6 +145,10 @@
                             class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('dosen.ipr.*') ? 'bg-blue-600/30 text-white font-bold border-l-2 border-blue-400 -ml-[17px] pl-[25px]' : 'text-slate-400 hover:text-white hover:bg-[#1a2b3b]/50' }}">
                             <span>Data KI &amp; Paten</span>
                         </a>
+                        <a href="{{ route('dosen.community-services.index') }}"
+                            class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('dosen.community-services.*') ? 'bg-blue-600/30 text-white font-bold border-l-2 border-blue-400 -ml-[17px] pl-[25px]' : 'text-slate-400 hover:text-white hover:bg-[#1a2b3b]/50' }}">
+                            <span>Pengabdian Masyarakat</span>
+                        </a>
                         @if (incentive_enabled())
                             <a href="{{ route('dosen.incentives.index') }}"
                                 class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('dosen.incentives.*') ? 'bg-blue-600/30 text-white font-bold border-l-2 border-blue-400 -ml-[17px] pl-[25px]' : 'text-slate-400 hover:text-white hover:bg-[#1a2b3b]/50' }}">
@@ -188,6 +192,10 @@
                         <a href="{{ route('verification.ipr.index') }}"
                             class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('verification.ipr.*') ? 'bg-amber-500/20 text-amber-300 font-bold border-l-2 border-amber-400 -ml-[17px] pl-[25px]' : 'text-slate-400 hover:text-white hover:bg-[#1a2b3b]/50' }}">
                             <span>Validasi KI</span>
+                        </a>
+                        <a href="{{ route('verification.community-services.index') }}"
+                            class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('verification.community-services.*') ? 'bg-amber-500/20 text-amber-300 font-bold border-l-2 border-amber-400 -ml-[17px] pl-[25px]' : 'text-slate-400 hover:text-white hover:bg-[#1a2b3b]/50' }}">
+                            <span>Validasi Pengabdian</span>
                         </a>
                         @if (auth()->user()->isAdminLppm() && incentive_enabled())
                             <a href="{{ route('admin.incentives.index') }}"

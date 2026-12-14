@@ -188,6 +188,11 @@ class User extends Authenticatable
         return $this->hasMany(IntellectualProperty::class);
     }
 
+    public function communityServices()
+    {
+        return $this->hasMany(CommunityService::class);
+    }
+
     /**
      * Get the user's initials
      */

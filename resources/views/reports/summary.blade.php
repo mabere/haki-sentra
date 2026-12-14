@@ -37,12 +37,10 @@
                 <div class="w-full sm:w-56">
                     <label class="block font-semibold text-slate-700 mb-1">Pilihan Jenis Luaran</label>
                     <select name="type" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
-                        <option value="all" {{ $type === 'all' ? 'selected' : '' }}>Semua Luaran (Publikasi & KI)
-                        </option>
-                        <option value="publications" {{ $type === 'publications' ? 'selected' : '' }}>Hanya Publikasi Ilmiah
-                        </option>
-                        <option value="iprs" {{ $type === 'iprs' ? 'selected' : '' }}>Hanya Hak Kekayaan Intelektual
-                        </option>
+                        <option value="all" {{ $type === 'all' ? 'selected' : '' }}>Semua Luaran (Publikasi, KI &amp; PkM)</option>
+                        <option value="publications" {{ $type === 'publications' ? 'selected' : '' }}>Hanya Publikasi Ilmiah</option>
+                        <option value="iprs" {{ $type === 'iprs' ? 'selected' : '' }}>Hanya Hak Kekayaan Intelektual</option>
+                        <option value="community_services" {{ $type === 'community_services' ? 'selected' : '' }}>Hanya Pengabdian Masyarakat</option>
                     </select>
                 </div>
 
@@ -190,6 +188,55 @@
                                 <tr>
                                     <td colspan="6" class="py-8 text-center text-sm text-slate-400">Tidak ada data
                                         Karya KI terverifikasi.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
+
+        <!-- Table 3: Pengabdian kepada Masyarakat -->
+        @if ($type === 'all' || $type === 'community_services')
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        <span>Pengabdian kepada Masyarakat Terverifikasi ({{ $communityServices->count() }} Data)</span>
+                    </h3>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-700">
+                        <thead class="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500">
+                            <tr>
+                                <th class="py-3 px-4 w-12 text-center">No</th>
+                                <th class="py-3 px-4">Judul Kegiatan</th>
+                                <th class="py-3 px-4">Skema</th>
+                                <th class="py-3 px-4">Tim Pelaksana</th>
+                                <th class="py-3 px-4">Mitra / Lokasi</th>
+                                <th class="py-3 px-4 text-center">Tahun</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($communityServices as $index => $pkm)
+                                <tr class="hover:bg-slate-50/70 transition">
+                                    <td class="py-3 px-4 text-center text-slate-400 font-semibold">{{ $index + 1 }}</td>
+                                    <td class="py-3 px-4 max-w-md font-bold text-slate-900 leading-snug">
+                                        {{ $pkm->title }}
+                                    </td>
+                                    <td class="py-3 px-4 whitespace-nowrap">{{ $pkm->scheme_label }}</td>
+                                    <td class="py-3 px-4">
+                                        {{ $pkm->members->pluck('member_name')->implode(', ') ?: ($pkm->user->name ?? '-') }}
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        {{ collect([$pkm->partner_name, $pkm->location])->filter()->implode(' • ') ?: '-' }}
+                                    </td>
+                                    <td class="py-3 px-4 text-center font-semibold">{{ $pkm->year }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="py-8 text-center text-sm text-slate-400">Tidak ada data Pengabdian Masyarakat terverifikasi.</td>
                                 </tr>
                             @endforelse
                         </tbody>

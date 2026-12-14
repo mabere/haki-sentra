@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppSettingController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommunityServiceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentTemplateController;
 use App\Http\Controllers\HomeController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\PublicInformationController;
+use App\Http\Controllers\PublicRepositoryController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RevisionCommentController;
@@ -24,6 +26,11 @@ use Illuminate\Support\Facades\Route;
 // Landing page Sentra KI & Sitemap
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', [HomeController::class, 'sitemap'])->name('sitemap');
+
+// Direktori Publik Publikasi Ilmiah, Kekayaan Intelektual & Pengabdian Masyarakat
+Route::get('/publikasi', [PublicRepositoryController::class, 'publications'])->name('public.publications.index');
+Route::get('/haki', [PublicRepositoryController::class, 'ipr'])->name('public.ipr.index');
+Route::get('/pengabdian', [PublicRepositoryController::class, 'communityServices'])->name('public.community-services.index');
 
 // Pusat Informasi & Panduan Publik
 Route::get('/informasi', [PublicInformationController::class, 'index'])->name('informasi.index');
@@ -62,6 +69,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/revisi/komentar', [RevisionCommentController::class, 'store'])->name('revisi.komentar.store');
     Route::get('/revisi/lampiran/{comment}', [RevisionCommentController::class, 'downloadAttachment'])->name('revisi.lampiran');
 
+    // Unduhan Berkas Privat Pengabdian (diotorisasi untuk Pemilik, Verifikator, Admin & Pimpinan)
+    Route::get('/dosen/pengabdian/{communityService}/file/{type}', [CommunityServiceController::class, 'downloadFile'])->name('dosen.community-services.file');
+
     // Modul Dosen
     Route::prefix('dosen')->name('dosen.')->middleware('role:dosen,admin_lppm')->group(function () {
         // Publikasi
@@ -87,6 +97,15 @@ Route::middleware('auth')->group(function () {
         Route::delete('/haki/{intellectualProperty}', [IntellectualPropertyController::class, 'destroy'])->name('ipr.destroy');
         Route::get('/haki/{intellectualProperty}/file/{type}', [IntellectualPropertyController::class, 'downloadFile'])->name('ipr.file');
 
+        // Pengabdian kepada Masyarakat (PkM)
+        Route::get('/pengabdian', [CommunityServiceController::class, 'index'])->name('community-services.index');
+        Route::get('/pengabdian/tambah', [CommunityServiceController::class, 'create'])->name('community-services.create');
+        Route::post('/pengabdian', [CommunityServiceController::class, 'store'])->name('community-services.store');
+        Route::get('/pengabdian/{communityService}', [CommunityServiceController::class, 'show'])->name('community-services.show');
+        Route::get('/pengabdian/{communityService}/edit', [CommunityServiceController::class, 'edit'])->name('community-services.edit');
+        Route::put('/pengabdian/{communityService}', [CommunityServiceController::class, 'update'])->name('community-services.update');
+        Route::delete('/pengabdian/{communityService}', [CommunityServiceController::class, 'destroy'])->name('community-services.destroy');
+
         // Pengajuan Insentif Dosen
         Route::middleware('incentive.enabled')->group(function () {
             Route::get('/insentif', [IncentiveController::class, 'dosenIndex'])->name('incentives.index');
@@ -111,7 +130,21 @@ Route::middleware('auth')->group(function () {
         Route::get('/haki/{intellectualProperty}/review', [VerificationController::class, 'iprReview'])->name('ipr.review');
         Route::post('/haki/{intellectualProperty}/verify', [VerificationController::class, 'iprVerify'])->name('ipr.verify');
         Route::get('/haki/{intellectualProperty}/surat-keterangan', [VerificationController::class, 'iprCertificate'])->name('ipr.certificate');
+
+        // Validasi Pengabdian kepada Masyarakat
+        Route::get('/pengabdian', [VerificationController::class, 'communityServicesIndex'])->name('community-services.index');
+        Route::get('/pengabdian/{communityService}/review', [VerificationController::class, 'communityServiceReview'])->name('community-services.review');
+        Route::post('/pengabdian/{communityService}/verify', [VerificationController::class, 'communityServiceVerify'])->name('community-services.verify');
         Route::get('/haki/{intellectualProperty}/file/{type}', [IntellectualPropertyController::class, 'downloadFile'])->name('ipr.file');
+
+        // Pengabdian kepada Masyarakat (PkM)
+        Route::get('/pengabdian', [CommunityServiceController::class, 'index'])->name('community-services.index');
+        Route::get('/pengabdian/tambah', [CommunityServiceController::class, 'create'])->name('community-services.create');
+        Route::post('/pengabdian', [CommunityServiceController::class, 'store'])->name('community-services.store');
+        Route::get('/pengabdian/{communityService}', [CommunityServiceController::class, 'show'])->name('community-services.show');
+        Route::get('/pengabdian/{communityService}/edit', [CommunityServiceController::class, 'edit'])->name('community-services.edit');
+        Route::put('/pengabdian/{communityService}', [CommunityServiceController::class, 'update'])->name('community-services.update');
+        Route::delete('/pengabdian/{communityService}', [CommunityServiceController::class, 'destroy'])->name('community-services.destroy');
         Route::get('/publikasi/{publication}/file/{type}', [PublicationController::class, 'downloadFile'])->name('publications.file');
 
         // Riwayat & Log

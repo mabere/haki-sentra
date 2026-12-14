@@ -19,12 +19,12 @@
                     {{ app_setting('app_tagline', 'Melindungi karya, mewujudkan inovasi mandiri.') }}
                 </p>
                 <div class="pt-2">
-                    <a href="https://wa.me/{{ $whatsappNumber }}?text=Halo%20{{ urlencode(app_setting('app_name', 'Sentra KI')) }},%20saya%20ingin%20konsultasi"
+                    {{-- <a href="https://wa.me/{{ $whatsappNumber }}?text=Halo%20{{ urlencode(app_setting('app_name', 'Sentra KI')) }},%20saya%20ingin%20konsultasi"
                         target="_blank" rel="noopener noreferrer"
                         class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm font-semibold hover:bg-emerald-600 hover:text-white transition">
                         <i data-lucide="phone-call" class="w-3.5 h-3.5" aria-hidden="true"></i>
                         Chat WhatsApp Helpdesk
-                    </a>
+                    </a> --}}
                 </div>
             </div>
 
@@ -32,6 +32,12 @@
                 <h3 class="font-heading font-semibold text-white text-sm">Tautan Cepat</h3>
                 <ul class="space-y-2 text-sm">
                     <li><a href="#beranda" class="hover:text-gold-400 transition-colors">Beranda</a></li>
+                    <li><a href="{{ route('public.publications.index') }}"
+                            class="hover:text-gold-400 transition-colors">Direktori Publikasi</a></li>
+                    <li><a href="{{ route('public.ipr.index') }}"
+                            class="hover:text-gold-400 transition-colors">Direktori Karya KI</a></li>
+                    <li><a href="{{ route('public.community-services.index') }}"
+                            class="hover:text-gold-400 transition-colors">Direktori Pengabdian</a></li>
                     <li><a href="#tentang" class="hover:text-gold-400 transition-colors">Tentang Kami</a></li>
                     <li><a href="#layanan" class="hover:text-gold-400 transition-colors">Layanan KI</a></li>
                     <li><a href="#alur" class="hover:text-gold-400 transition-colors">Panduan &amp; SOP</a></li>
@@ -65,7 +71,7 @@
                     {{ app_setting('institution_address', 'Jl. Raya Hankam, Pondok Melati, Kota Bekasi, Jawa Barat.') }}<br>
                     Email: {{ app_setting('institution_email', 'lppm@panca-sakti.ac.id') }}
                     @if (filled(app_setting('institution_phone')))
-                        <br>Telepon / WA: {{ app_setting('institution_phone') }}
+                        <br>Kontak: {{ app_setting('institution_phone') }}
                     @endif
                 </p>
             </div>
