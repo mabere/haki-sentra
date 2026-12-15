@@ -103,4 +103,57 @@ class AcademicProfileSyncTest extends TestCase
         $bulkResponse->assertRedirect(route('admin.lecturers.index'));
         $bulkResponse->assertSessionHas('success');
     }
+
+    public function test_sync_service_parses_sinta_v3_pr_num_pr_txt_html_and_preserves_score_on_outage(): void
+    {
+        $sintaV3Html = '
+        <div class="stat-profile">
+            <div class="row">
+                <div class="col-4">
+                    <div class="pr-num">1.248</div>
+                    <div class="pr-txt">SINTA Score Overall</div>
+                </div>
+                <div class="col-4">
+                    <div class="pr-num">385</div>
+                    <div class="pr-txt">SINTA Score 3Yr</div>
+                </div>
+            </div>
+        </div>';
+
+        Http::fake([
+            'https://sinta.kemdiktisaintek.go.id/*' => Http::sequence()
+                ->push($sintaV3Html, 200)
+                ->push('', 503)
+                ->push('', 503),
+            'https://scholar.google.com/*' => Http::response('', 503),
+        ]);
+
+        $lecturer = Lecturer::first();
+        $lecturer->update([
+            'sinta_id' => '6012345',
+            'google_scholar_id' => null,
+            'sinta_score_overall' => 0,
+            'sinta_score_3year' => 0,
+        ]);
+
+        $service = app(AcademicProfileSyncService::class);
+        $result = $service->sync($lecturer);
+
+        $this->assertTrue($result['sinta']);
+        $this->assertEquals('sinta_portal', $result['metrics']['sinta']['source']);
+        $this->assertStringContainsString('1,248', $result['message']);
+        $this->assertStringContainsString('385', $result['message']);
+
+        $lecturer->refresh();
+        $this->assertSame(1248, $lecturer->sinta_score_overall);
+        $this->assertSame(385, $lecturer->sinta_score_3year);
+
+        // If SINTA portal later returns 503, preserve existing scores instead of resetting to 0
+        $fallbackResult = $service->sync($lecturer);
+
+        $this->assertEquals('cached', $fallbackResult['metrics']['sinta']['source']);
+        $lecturer->refresh();
+        $this->assertSame(1248, $lecturer->sinta_score_overall);
+        $this->assertSame(385, $lecturer->sinta_score_3year);
+    }
 }

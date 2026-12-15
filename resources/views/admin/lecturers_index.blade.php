@@ -225,8 +225,12 @@
                                             @if ($lec->sinta_id)
                                                 <a href="{{ $lec->sinta_url }}" target="_blank"
                                                     class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold hover:bg-emerald-100 transition"
-                                                    title="SINTA ID: {{ $lec->sinta_id }} (Overall: {{ $lec->sinta_score_overall }}, 3Yr: {{ $lec->sinta_score_3year }})">
-                                                    SINTA: {{ $lec->sinta_score_overall ? number_format($lec->sinta_score_overall) : $lec->sinta_id }}
+                                                    title="SINTA ID: {{ $lec->sinta_id }} (Overall: {{ number_format($lec->sinta_score_overall ?? 0) }}, 3Yr: {{ number_format($lec->sinta_score_3year ?? 0) }})">
+                                                    @if (($lec->sinta_score_overall ?? 0) > 0 || ($lec->sinta_score_3year ?? 0) > 0)
+                                                        SINTA: {{ number_format($lec->sinta_score_overall ?? 0) }} <span class="text-emerald-600/80">(3Yr: {{ number_format($lec->sinta_score_3year ?? 0) }})</span>
+                                                    @else
+                                                        SINTA: {{ $lec->sinta_id }}
+                                                    @endif
                                                 </a>
                                             @endif
                                             @if ($lec->google_scholar_id)

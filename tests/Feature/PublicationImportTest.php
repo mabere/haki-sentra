@@ -232,16 +232,17 @@ class PublicationImportTest extends TestCase
             'count' => 2,
         ]);
 
-        // Verifikasi publikasi tersimpan dengan status pending
+        // Verifikasi publikasi tersimpan dan langsung tervalidasi otomatis (approved)
         $this->assertDatabaseHas('publications', [
             'user_id' => $dosenUser->id,
             'title' => 'Studi Komparasi Kinerja Pembelajaran Bahasa Inggris',
-            'verification_status' => 'pending',
+            'verification_status' => 'approved',
             'quartile' => 'Q1',
         ]);
 
         $pub = Publication::where('title', 'Studi Komparasi Kinerja Pembelajaran Bahasa Inggris')->first();
         $this->assertNotNull($pub);
+        $this->assertNotNull($pub->verified_at);
 
         // Verifikasi penulis pertama adalah dosen yang bersangkutan
         $firstAuthor = $pub->authors()->where('author_order', 1)->first();
@@ -252,12 +253,12 @@ class PublicationImportTest extends TestCase
         // Verifikasi co-authors dibuat
         $this->assertGreaterThan(1, $pub->authors()->count());
 
-        // Verifikasi VerificationLog dibuat
+        // Verifikasi VerificationLog dibuat dengan status approved
         $this->assertDatabaseHas('verification_logs', [
             'verifiable_type' => Publication::class,
             'verifiable_id' => $pub->id,
             'status_before' => 'draft',
-            'status_after' => 'pending',
+            'status_after' => 'approved',
         ]);
     }
 
@@ -273,5 +274,210 @@ class PublicationImportTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['articles']);
+    }
+
+    public function test_preview_import_auto_syncs_sinta_scores_and_execute_import_handles_dirty_scraped_urls(): void
+    {
+        $lecturer = Lecturer::first();
+        $lecturer->update([
+            'sinta_id' => '6012345',
+            'google_scholar_id' => null,
+            'sinta_score_overall' => 0,
+            'sinta_score_3year' => 0,
+        ]);
+
+        $sintaHtml = '
+        <div class="stat-profile">
+            <div class="pr-num">950</div>
+            <div class="pr-txt">SINTA Score Overall</div>
+            <div class="pr-num">215</div>
+            <div class="pr-txt">SINTA Score 3Yr</div>
+        </div>
+        <div class="ar-list-item mb-5">
+            <div class="ar-title">
+                <a href="#">Artikel Tanpa URL Resmi</a>
+            </div>
+            <div class="ar-meta">
+                <a class="ar-pub">Jurnal Nasional</a>
+                <a class="ar-year">2025</a>
+            </div>
+        </div>
+        <div class="ar-list-item mb-5">
+            <div class="ar-title">
+                <a href="/articles/detail/42">Artikel Dengan Path Relatif</a>
+            </div>
+            <div class="ar-meta">
+                <a class="ar-pub">Jurnal SINTA</a>
+                <a class="ar-year">2025</a>
+            </div>
+        </div>';
+
+        Http::fake([
+            'https://sinta.kemdiktisaintek.go.id/*' => Http::response($sintaHtml, 200),
+        ]);
+
+        $dosenUser = $lecturer->user;
+
+        $preview = $this->actingAs($dosenUser)->postJson(route('dosen.publications.preview-import'));
+        $preview->assertOk();
+        $preview->assertJsonPath('sinta_scores.overall', 950);
+        $preview->assertJsonPath('sinta_scores.three_years', 215);
+
+        $lecturer->refresh();
+        $this->assertSame(950, $lecturer->sinta_score_overall);
+        $this->assertSame(215, $lecturer->sinta_score_3year);
+
+        // Execute import with dirty SINTA URLs ('#', relative, spaces, www.) must succeed without 422
+        $import = $this->actingAs($dosenUser)->postJson(route('dosen.publications.import'), [
+            'articles' => [
+                [
+                    'title' => 'Artikel Placeholder Hash',
+                    'journal_name' => 'Jurnal A',
+                    'url' => '#',
+                ],
+                [
+                    'title' => 'Artikel URL Berspasi',
+                    'journal_name' => 'Jurnal B',
+                    'url' => 'https://jurnal.example.ac.id/paper file.pdf',
+                ],
+                [
+                    'title' => 'Artikel WWW Tanpa Skema',
+                    'journal_name' => 'Jurnal C',
+                    'url' => 'www.jurnal.example.ac.id/article/10',
+                ],
+                [
+                    'title' => 'Artikel Path Relatif',
+                    'journal_name' => 'Jurnal D',
+                    'url' => '/articles/detail/42',
+                ],
+            ],
+        ]);
+
+        $import->assertOk()->assertJson(['success' => true, 'count' => 4]);
+
+        $this->assertDatabaseHas('publications', [
+            'title' => 'Artikel Placeholder Hash',
+            'url' => null,
+        ]);
+        $this->assertDatabaseHas('publications', [
+            'title' => 'Artikel URL Berspasi',
+            'url' => 'https://jurnal.example.ac.id/paper%20file.pdf',
+        ]);
+        $this->assertDatabaseHas('publications', [
+            'title' => 'Artikel WWW Tanpa Skema',
+            'url' => 'https://www.jurnal.example.ac.id/article/10',
+        ]);
+    }
+
+    public function test_deduplication_collapses_sinta_tabs_scholar_duplicates_batch_duplicates_and_preserves_citations(): void
+    {
+        $lecturer = Lecturer::first();
+        $lecturer->update([
+            'sinta_id' => '6012345',
+            'google_scholar_id' => '7OCCVl8AAAAJ',
+        ]);
+
+        // Same article appears on SINTA scopus, SINTA garuda, SINTA googlescholar, AND Google Scholar (twice!)
+        $sintaScopusHtml = '
+        <div class="ar-list-item mb-5">
+            <div class="ar-title"><a href="https://scopus.com/1">Deep Learning for Academic Plagiarism Detection</a></div>
+            <div class="ar-meta">
+                <a class="ar-pub">IEEE Access</a>
+                <a class="ar-year">2025</a>
+                <a class="ar-quartile">Q1 as Journal</a>
+                <a class="ar-cited">DOI: 10.1109/ACCESS.2025.001 | 18 cited</a>
+            </div>
+        </div>';
+
+        $sintaGsHtml = '
+        <div class="ar-list-item mb-5">
+            <div class="ar-title"><a href="#">Deep Learning for Academic Plagiarism Detection.</a></div>
+            <div class="ar-meta">
+                <a class="ar-pub">IEEE Access</a>
+                <a class="ar-year">2025</a>
+                <a class="ar-cited">30 cited</a>
+            </div>
+        </div>';
+
+        $scholarHtml = '
+        <table>
+            <tr class="gsc_a_tr">
+                <td class="gsc_a_t">
+                    <a href="/citations?view_op=view_citation&citation_for_view=1" class="gsc_a_at">DEEP LEARNING FOR ACADEMIC PLAGIARISM DETECTION</a>
+                    <div class="gs_gray">Budi Santoso, Siti Rahmawati</div>
+                    <div class="gs_gray">IEEE Access 13 (1), 10-22, 2025</div>
+                </td>
+                <td class="gsc_a_c"><a class="gsc_a_ac">42</a></td>
+                <td class="gsc_a_y"><span class="gsc_a_h">2025</span></td>
+            </tr>
+            <tr class="gsc_a_tr">
+                <td class="gsc_a_t">
+                    <a href="/citations?view_op=view_citation&citation_for_view=2" class="gsc_a_at">Deep learning for academic plagiarism detection!</a>
+                    <div class="gs_gray">B. Santoso</div>
+                    <div class="gs_gray">IEEE Access, 2025</div>
+                </td>
+                <td class="gsc_a_c"><a class="gsc_a_ac">10</a></td>
+                <td class="gsc_a_y"><span class="gsc_a_h">2025</span></td>
+            </tr>
+        </table>';
+
+        Http::fake([
+            'https://sinta.kemdiktisaintek.go.id/authors/profile/6012345/?view=scopus' => Http::response($sintaScopusHtml, 200),
+            'https://sinta.kemdiktisaintek.go.id/authors/profile/6012345/?view=garuda' => Http::response($sintaGsHtml, 200),
+            'https://sinta.kemdiktisaintek.go.id/authors/profile/6012345/?view=googlescholar' => Http::response($sintaGsHtml, 200),
+            'https://scholar.google.com/*' => Http::response($scholarHtml, 200),
+        ]);
+
+        $dosenUser = $lecturer->user;
+
+        $preview = $this->actingAs($dosenUser)->postJson(route('dosen.publications.preview-import'));
+        $preview->assertOk();
+
+        // All 5 overlapping entries across 3 SINTA tabs + 2 Scholar rows MUST collapse to EXACTLY 1 record
+        $articles = $preview->json('articles');
+        $this->assertCount(1, $articles);
+        $this->assertEquals('scopus', $articles[0]['indexation']);
+        $this->assertEquals('Q1', $articles[0]['quartile']);
+        $this->assertEquals(42, $articles[0]['citation_count']);
+        $this->assertEquals(['sinta', 'google_scholar'], $articles[0]['sources']);
+
+        // Execute import with intra-batch duplicates (casing/punctuation/DOI prefix variants) -> only 1 inserted
+        $batchRes = $this->actingAs($dosenUser)->postJson(route('dosen.publications.import'), [
+            'articles' => [
+                [
+                    'title' => 'Deep Learning for Academic Plagiarism Detection',
+                    'journal_name' => 'IEEE Access',
+                    'publication_year' => 2025,
+                    'indexation' => 'scopus',
+                    'quartile' => 'Q1',
+                    'doi' => 'https://doi.org/10.1109/ACCESS.2025.001',
+                    'citation_count' => 42,
+                ],
+                [
+                    'title' => 'deep learning for academic plagiarism detection.',
+                    'journal_name' => 'IEEE Access',
+                    'publication_year' => 2025,
+                    'indexation' => 'google_scholar',
+                    'doi' => '10.1109/access.2025.001',
+                    'citation_count' => 10,
+                ],
+            ],
+        ]);
+
+        $batchRes->assertOk()->assertJson(['success' => true, 'count' => 1]);
+
+        // Re-importing same title with slightly different punctuation must insert 0 rows
+        $repeatRes = $this->actingAs($dosenUser)->postJson(route('dosen.publications.import'), [
+            'articles' => [
+                [
+                    'title' => 'DEEP LEARNING FOR ACADEMIC PLAGIARISM DETECTION!',
+                    'journal_name' => 'IEEE Access',
+                    'publication_year' => 2025,
+                ],
+            ],
+        ]);
+
+        $repeatRes->assertOk()->assertJson(['success' => true, 'count' => 0]);
+        $this->assertEquals(1, Publication::where('user_id', $dosenUser->id)->where('journal_name', 'IEEE Access')->count());
     }
 }

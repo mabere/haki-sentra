@@ -18,12 +18,16 @@ use Illuminate\Support\Str;
 
 class AcademicPublicationImportService
 {
+    /** @var array{overall: int, three_years: int}|null */
+    protected ?array $lastSyncedSintaScores = null;
+
     /**
      * Fetch publications from SINTA and Google Scholar, deduplicate them,
      * and check against already existing publications in SIM-LPPM.
      */
     public function fetchAndDeduplicate(Lecturer $lecturer): array
     {
+        $this->lastSyncedSintaScores = null;
         $hasSinta = !empty($lecturer->sinta_id);
         $hasScholar = !empty($lecturer->google_scholar_id);
 
@@ -92,11 +96,17 @@ class AcademicPublicationImportService
                 'total_existing' => $totalExisting,
                 'total_merged' => $totalMerged,
             ],
+            'sinta_scores' => $this->lastSyncedSintaScores ?? [
+                'overall' => (int) ($lecturer->sinta_score_overall ?? 0),
+                'three_years' => (int) ($lecturer->sinta_score_3year ?? 0),
+            ],
             'articles' => $combined,
             'lecturer' => [
                 'name' => $lecturer->full_name,
                 'sinta_id' => $lecturer->sinta_id,
                 'scholar_id' => $lecturer->google_scholar_id,
+                'sinta_score_overall' => (int) ($lecturer->sinta_score_overall ?? 0),
+                'sinta_score_3year' => (int) ($lecturer->sinta_score_3year ?? 0),
             ],
         ];
     }
@@ -107,7 +117,8 @@ class AcademicPublicationImportService
     protected function fetchSintaPublications(string $sintaId, Lecturer $lecturer): array
     {
         $articles = [];
-        $views = ['garuda', 'scopus', 'googlescholar'];
+        // Fetch highest-prestige indexation first so merging prioritizes Scopus > SINTA/Garuda > Google Scholar
+        $views = ['scopus', 'garuda', 'googlescholar'];
 
         foreach ($views as $view) {
             try {
@@ -121,6 +132,23 @@ class AcademicPublicationImportService
 
                 if ($response->successful()) {
                     $html = $response->body();
+
+                    // Auto-sync SINTA Score Overall & 3Yr from the fetched SINTA profile HTML
+                    if ($this->lastSyncedSintaScores === null) {
+                        $parsedScores = app(AcademicProfileSyncService::class)->parseSintaScoresFromHtml($html);
+                        if ($parsedScores !== null) {
+                            $lecturer->update([
+                                'sinta_score_overall' => $parsedScores['overall'],
+                                'sinta_score_3year' => $parsedScores['three_years'],
+                                'last_synced_at' => now(),
+                            ]);
+                            $this->lastSyncedSintaScores = [
+                                'overall' => $parsedScores['overall'],
+                                'three_years' => $parsedScores['three_years'],
+                            ];
+                        }
+                    }
+
                     if (preg_match_all('/<div class="ar-list-item[^"]*">(.*?)(?=<div class="ar-list-item|$)/is', $html, $matches)) {
                         foreach ($matches[1] as $itemHtml) {
                             $title = '';
@@ -204,7 +232,7 @@ class AcademicPublicationImportService
                                 'doi' => $doi,
                                 'authors' => $authors ?: $lecturer->full_name,
                                 'citation_count' => $citations,
-                                'url' => $urlItem,
+                                'url' => $this->normalizeExternalUrl($urlItem, 'https://sinta.kemdiktisaintek.go.id'),
                             ];
                         }
                     }
@@ -294,7 +322,7 @@ class AcademicPublicationImportService
                             'doi' => null,
                             'authors' => $authors ?: $lecturer->full_name,
                             'citation_count' => $citations,
-                            'url' => $url,
+                            'url' => $this->normalizeExternalUrl($url, 'https://scholar.google.com'),
                         ];
                     }
                 }
@@ -307,20 +335,128 @@ class AcademicPublicationImportService
     }
 
     /**
+     * Indexation prestige rank used when merging duplicate entries across SINTA tabs or Scholar.
+     */
+    protected function indexationRank(?string $indexation): int
+    {
+        return match (strtolower((string) $indexation)) {
+            'scopus', 'wos' => 4,
+            'sinta' => 3,
+            'garuda' => 2,
+            'google_scholar' => 1,
+            default => 0,
+        };
+    }
+
+    /**
+     * Merge two duplicate records from the same or different sources, keeping highest-quality metadata.
+     */
+    protected function mergeTwoRecords(array $primary, array $secondary): array
+    {
+        // Ensure higher-prestige indexation is always treated as the preferred base
+        if ($this->indexationRank($secondary['indexation'] ?? null) > $this->indexationRank($primary['indexation'] ?? null)) {
+            [$primary, $secondary] = [$secondary, $primary];
+        }
+
+        $titleA = trim((string) ($primary['title'] ?? ''));
+        $titleB = trim((string) ($secondary['title'] ?? ''));
+        $title = strlen($titleA) >= strlen($titleB) ? $titleA : $titleB;
+
+        $journalA = trim((string) ($primary['journal_name'] ?? ''));
+        $journalB = trim((string) ($secondary['journal_name'] ?? ''));
+        $genericJournals = ['', 'Jurnal Ilmiah', 'Google Scholar', 'Jurnal Akademik'];
+        $journal = !in_array($journalA, $genericJournals, true)
+            ? $journalA
+            : (!in_array($journalB, $genericJournals, true) ? $journalB : ($journalA ?: ($journalB ?: 'Jurnal Akademik')));
+
+        $doi = $this->cleanDoi($primary['doi'] ?? null) ?: $this->cleanDoi($secondary['doi'] ?? null);
+        $pubType = $primary['publication_type'] ?? ($secondary['publication_type'] ?? 'jurnal_internasional');
+        $indexation = $primary['indexation'] ?? ($secondary['indexation'] ?? 'sinta');
+        $quartile = $primary['quartile'] ?? ($secondary['quartile'] ?? null);
+        $sintaGrade = $primary['sinta_grade'] ?? ($secondary['sinta_grade'] ?? null);
+
+        $year = !empty($primary['publication_year'])
+            ? (int) $primary['publication_year']
+            : (!empty($secondary['publication_year']) ? (int) $secondary['publication_year'] : (int) date('Y'));
+
+        $volume = $primary['volume'] ?? ($secondary['volume'] ?? null);
+        $issue = $primary['issue'] ?? ($secondary['issue'] ?? null);
+        $pages = $primary['pages'] ?? ($secondary['pages'] ?? null);
+        $url = !empty($primary['url']) ? $primary['url'] : ($secondary['url'] ?? null);
+
+        $authorsA = trim((string) ($primary['authors'] ?? ''));
+        $authorsB = trim((string) ($secondary['authors'] ?? ''));
+        $authors = strlen($authorsA) >= strlen($authorsB) ? $authorsA : $authorsB;
+
+        $citations = max(
+            (int) ($primary['citation_count'] ?? 0),
+            (int) ($secondary['citation_count'] ?? 0)
+        );
+
+        return [
+            'title' => $title,
+            'journal_name' => $journal,
+            'publication_type' => $pubType,
+            'publication_year' => $year,
+            'indexation' => $indexation,
+            'quartile' => $quartile,
+            'sinta_grade' => $sintaGrade,
+            'doi' => $doi,
+            'volume' => $volume,
+            'issue' => $issue,
+            'pages' => $pages,
+            'url' => $url,
+            'authors' => $authors,
+            'citation_count' => $citations,
+        ];
+    }
+
+    /**
+     * Deduplicate articles within a single source (e.g. across SINTA's scopus/garuda/googlescholar tabs,
+     * or duplicate entries inside Google Scholar itself).
+     */
+    protected function deduplicateWithinSource(array $articles): array
+    {
+        $unique = [];
+
+        foreach ($articles as $candidate) {
+            $matchedIdx = null;
+            foreach ($unique as $idx => $existing) {
+                if ($this->isSamePublication($existing, $candidate)) {
+                    $matchedIdx = $idx;
+                    break;
+                }
+            }
+
+            if ($matchedIdx !== null) {
+                $unique[$matchedIdx] = $this->mergeTwoRecords($unique[$matchedIdx], $candidate);
+            } else {
+                $unique[] = $candidate;
+            }
+        }
+
+        return $unique;
+    }
+
+    /**
      * Deduplicate publications from SINTA & Scholar, merge their metadata,
      * and check against user's existing publications in the database.
      */
     public function deduplicateAndCrossCheck(array $sintaArticles, array $scholarArticles, int $userId): array
     {
+        // 0. Deduplicate internally within SINTA (scopus/garuda/googlescholar tabs) & within Scholar first
+        $sintaArticles = $this->deduplicateWithinSource($sintaArticles);
+        $scholarArticles = $this->deduplicateWithinSource($scholarArticles);
+
         $mergedList = [];
         $scholarUsed = [];
 
-        // 1. Process each SINTA article and check if an equivalent exists in Scholar
+        // 1. Process each deduplicated SINTA article and check if an equivalent exists in Scholar
         foreach ($sintaArticles as $sItem) {
             $matchedScholarIndex = null;
 
             foreach ($scholarArticles as $gIndex => $gItem) {
-                if (in_array($gIndex, $scholarUsed)) {
+                if (in_array($gIndex, $scholarUsed, true)) {
                     continue;
                 }
 
@@ -347,7 +483,7 @@ class AcademicPublicationImportService
 
         // 2. Add remaining Scholar articles that were not in SINTA
         foreach ($scholarArticles as $gIndex => $gItem) {
-            if (!in_array($gIndex, $scholarUsed)) {
+            if (!in_array($gIndex, $scholarUsed, true)) {
                 $gItem['sources'] = ['google_scholar'];
                 $gItem['source_label'] = 'Google Scholar';
                 $gItem['import_key'] = $this->generateImportKey($gItem);
@@ -425,44 +561,9 @@ class AcademicPublicationImportService
      */
     protected function mergePublicationData(array $sinta, array $scholar): array
     {
-        // Prioritize title with better casing/completeness
-        $title = strlen($sinta['title']) >= strlen($scholar['title']) ? $sinta['title'] : $scholar['title'];
-
-        // DOI
-        $doi = $sinta['doi'] ?: ($scholar['doi'] ?? null);
-
-        // Publication Type & Indexation (prioritize SINTA's accreditation if available)
-        $pubType = $sinta['publication_type'] ?? ($scholar['publication_type'] ?? 'jurnal_internasional');
-        $indexation = $sinta['indexation'] ?? ($scholar['indexation'] ?? 'scopus');
-        $quartile = $sinta['quartile'] ?? ($scholar['quartile'] ?? null);
-        $sintaGrade = $sinta['sinta_grade'] ?? ($scholar['sinta_grade'] ?? null);
-
-        $journal = $sinta['journal_name'] ?: ($scholar['journal_name'] ?? 'Jurnal Akademik');
-        $year = $sinta['publication_year'] ?: ($scholar['publication_year'] ?? (int) date('Y'));
-        $volume = $sinta['volume'] ?? ($scholar['volume'] ?? null);
-        $issue = $sinta['issue'] ?? ($scholar['issue'] ?? null);
-        $pages = $sinta['pages'] ?? ($scholar['pages'] ?? null);
-        $url = $sinta['url'] ?: ($scholar['url'] ?? null);
-        $authors = $sinta['authors'] ?: ($scholar['authors'] ?? '');
-
-        $merged = [
-            'title' => $title,
-            'journal_name' => $journal,
-            'publication_type' => $pubType,
-            'publication_year' => (int) $year,
-            'indexation' => $indexation,
-            'quartile' => $quartile,
-            'sinta_grade' => $sintaGrade,
-            'doi' => $doi,
-            'volume' => $volume,
-            'issue' => $issue,
-            'pages' => $pages,
-            'url' => $url,
-            'authors' => $authors,
-            'sources' => ['sinta', 'google_scholar'],
-            'source_label' => 'SINTA & Google Scholar (Tergabung)',
-        ];
-
+        $merged = $this->mergeTwoRecords($sinta, $scholar);
+        $merged['sources'] = ['sinta', 'google_scholar'];
+        $merged['source_label'] = 'SINTA & Google Scholar (Tergabung)';
         $merged['import_key'] = $this->generateImportKey($merged);
 
         return $merged;
@@ -481,24 +582,37 @@ class AcademicPublicationImportService
         $user = $lecturer->user;
 
         DB::transaction(function () use ($lecturer, $user, $selectedArticles, &$importedCount) {
+            // Load existing user publications with lock to prevent duplicate inserts (both vs DB & within the same batch)
+            $knownRecords = Publication::where('user_id', $user->id)
+                ->lockForUpdate()
+                ->get(['title', 'doi', 'publication_year'])
+                ->map(fn ($p) => [
+                    'title' => $p->title,
+                    'doi' => $p->doi,
+                    'publication_year' => $p->publication_year,
+                ])
+                ->all();
+
             foreach ($selectedArticles as $item) {
                 // Ensure article has required fields
                 if (empty($item['title']) || empty($item['journal_name'])) {
                     continue;
                 }
 
-                // Check again to avoid duplicate race condition
-                $already = Publication::where('user_id', $user->id)
-                    ->where(function ($q) use ($item) {
-                        $q->where('title', $item['title']);
-                        if (!empty($item['doi'])) {
-                            $q->orWhere('doi', $item['doi']);
-                        }
-                    })->exists();
+                // Semantic duplicate guard (normalized DOI, normalized title, and >= 88% title similarity)
+                $already = false;
+                foreach ($knownRecords as $known) {
+                    if ($this->isSamePublication($item, $known)) {
+                        $already = true;
+                        break;
+                    }
+                }
 
                 if ($already) {
                     continue;
                 }
+
+                $cleanedDoi = $this->cleanDoi($item['doi'] ?? null);
 
                 $publicationType = $item['publication_type'] ?? 'jurnal_internasional';
                 $validTypes = [
@@ -517,22 +631,31 @@ class AcademicPublicationImportService
 
                 $publication = Publication::create([
                     'user_id' => $user->id,
-                    'title' => $item['title'],
+                    'title' => trim((string) $item['title']),
                     'publication_type' => $publicationType,
-                    'journal_name' => $item['journal_name'],
-                    'doi' => $item['doi'] ?? null,
+                    'journal_name' => trim((string) $item['journal_name']),
+                    'doi' => $cleanedDoi,
                     'volume' => $item['volume'] ?? null,
                     'issue' => $item['issue'] ?? null,
                     'pages' => $item['pages'] ?? null,
                     'publication_year' => (int) ($item['publication_year'] ?? date('Y')),
                     'publication_date' => !empty($item['publication_year']) ? "{$item['publication_year']}-01-01" : null,
-                    'url' => $item['url'] ?? null,
+                    'url' => $this->normalizeExternalUrl($item['url'] ?? null),
                     'indexation' => $item['indexation'] ?? 'sinta',
                     'quartile' => $item['quartile'] ?? null,
                     'sinta_grade' => $item['sinta_grade'] ?? null,
                     'citation_count' => (int) ($item['citation_count'] ?? 0),
-                    'verification_status' => 'pending',
+                    'verification_status' => 'approved',
+                    'verified_at' => now(),
+                    'verification_note' => 'Tervalidasi otomatis melalui impor resmi portal ' . ($item['source_label'] ?? 'SINTA/Google Scholar') . '.',
                 ]);
+
+                // Track newly inserted article so duplicate entries inside the same batch are also skipped
+                $knownRecords[] = [
+                    'title' => $publication->title,
+                    'doi' => $publication->doi,
+                    'publication_year' => $publication->publication_year,
+                ];
 
                 // Authors processing: degree-aware author parsing and accurate lecturer role mapping
                 $authorsRaw = $item['authors'] ?? $lecturer->full_name;
@@ -558,8 +681,8 @@ class AcademicPublicationImportService
                     'verifiable_id' => $publication->id,
                     'user_id' => $user->id,
                     'status_before' => 'draft',
-                    'status_after' => 'pending',
-                    'notes' => 'Artikel diimpor otomatis dari portal ' . ($item['source_label'] ?? 'SINTA/Scholar') . ' dan menunggu validasi LPPM.',
+                    'status_after' => 'approved',
+                    'notes' => 'Artikel diimpor dan tervalidasi otomatis dari portal ' . ($item['source_label'] ?? 'SINTA/Google Scholar') . '.',
                 ]);
 
                 $importedCount++;
@@ -662,6 +785,45 @@ class AcademicPublicationImportService
         }
 
         return $authors;
+    }
+
+    /**
+     * Normalize and validate scraped external URLs (http/https only; drops placeholders like '#').
+     */
+    public function normalizeExternalUrl(?string $rawUrl, ?string $baseOrigin = null): ?string
+    {
+        if ($rawUrl === null) {
+            return null;
+        }
+
+        $url = trim(html_entity_decode($rawUrl, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ($url === '' || $url === '#' || $url === '#!' || $url === '-') {
+            return null;
+        }
+
+        // Explicitly reject non-HTTP schemes (e.g., javascript:, data:, vbscript:)
+        if (preg_match('/^([a-z][a-z0-9+.-]*):/i', $url, $schemeMatch)) {
+            $scheme = strtolower($schemeMatch[1]);
+            if (!in_array($scheme, ['http', 'https'], true)) {
+                return null;
+            }
+        } elseif (str_starts_with($url, '//')) {
+            $url = 'https:' . $url;
+        } elseif (str_starts_with($url, '/') && $baseOrigin) {
+            $url = rtrim($baseOrigin, '/') . $url;
+        } elseif (preg_match('/^www\./i', $url)) {
+            $url = 'https://' . $url;
+        } else {
+            return null;
+        }
+
+        $url = str_replace(' ', '%20', $url);
+
+        if (strlen($url) > 500) {
+            return null;
+        }
+
+        return filter_var($url, FILTER_VALIDATE_URL) !== false ? $url : null;
     }
 
     /**

@@ -53,17 +53,122 @@ class AcademicProfileSyncService
 
         $lecturer->update($updateData);
 
-        if ($results['sinta'] && $results['scholar']) {
-            $results['message'] = 'Profil SINTA dan Google Scholar berhasil disinkronkan!';
-        } elseif ($results['sinta']) {
-            $results['message'] = 'Profil SINTA berhasil diperbarui.';
-        } elseif ($results['scholar']) {
-            $results['message'] = 'Profil Google Scholar berhasil diperbarui.';
-        } else {
-            $results['message'] = 'Data ID SINTA atau Google Scholar belum terisi.';
+        $messages = [];
+        if ($results['sinta']) {
+            $ov = number_format((int) $sintaMetrics['overall']);
+            $yr3 = number_format((int) $sintaMetrics['three_years']);
+            $messages[] = match ($sintaMetrics['source'] ?? 'sinta_portal') {
+                'sinta_portal' => "SINTA berhasil disinkronkan dari Portal SINTA (Overall: {$ov} | 3Yr: {$yr3})",
+                'cached' => "Portal SINTA sedang tidak dapat diakses; skor sebelumnya dipertahankan (Overall: {$ov} | 3Yr: {$yr3})",
+                default => "SINTA diperbarui dari data lokal (Overall: {$ov} | 3Yr: {$yr3}; portal SINTA tidak merespons)",
+            };
         }
 
+        if ($results['scholar']) {
+            $cit = number_format((int) $scholarMetrics['citations']);
+            $hIdx = (int) $scholarMetrics['h_index'];
+            $messages[] = ($scholarMetrics['source'] ?? '') === 'scholar_portal'
+                ? "Google Scholar disinkronkan (Sitasi: {$cit} | h-index: {$hIdx})"
+                : "Google Scholar diperbarui dari data lokal (Sitasi: {$cit} | h-index: {$hIdx})";
+        }
+
+        $results['message'] = !empty($messages)
+            ? implode('. ', $messages) . '.'
+            : 'Data ID SINTA atau Google Scholar belum terisi.';
+
         return $results;
+    }
+
+    /**
+     * Extract SINTA Score Overall and SINTA Score 3Yr from SINTA v3 profile HTML.
+     *
+     * @return array{overall: int, three_years: int, source: string}|null
+     */
+    public function parseSintaScoresFromHtml(string $html): ?array
+    {
+        if (trim($html) === '') {
+            return null;
+        }
+
+        $overall = null;
+        $threeYr = null;
+
+        // 1. Primary: DOMDocument + DOMXPath (handles SINTA v3 .pr-num + .pr-txt cards cleanly)
+        if (class_exists(\DOMDocument::class)) {
+            $dom = new \DOMDocument();
+            $prevErrors = libxml_use_internal_errors(true);
+            $dom->loadHTML('<?xml encoding="utf-8" ?>' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+            libxml_clear_errors();
+            libxml_use_internal_errors($prevErrors);
+
+            $xpath = new \DOMXPath($dom);
+            $numNodes = $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " pr-num ")]');
+            $txtNodes = $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " pr-txt ")]');
+
+            if ($numNodes && $txtNodes && $numNodes->length > 0 && $txtNodes->length > 0) {
+                $pairCount = min($numNodes->length, $txtNodes->length);
+                for ($i = 0; $i < $pairCount; $i++) {
+                    $label = trim(preg_replace('/\s+/', ' ', (string) $txtNodes->item($i)?->textContent));
+                    $rawValue = trim((string) $numNodes->item($i)?->textContent);
+
+                    if ($overall === null && preg_match('/sinta\s*score\s*overall|overall\s*sinta\s*score/i', $label)) {
+                        $overall = $this->parseSintaNumber($rawValue);
+                    } elseif ($threeYr === null && preg_match('/sinta\s*score\s*3\s*yr|3\s*yr\s*sinta\s*score/i', $label)) {
+                        $threeYr = $this->parseSintaNumber($rawValue);
+                    }
+                }
+            }
+        }
+
+        // 2. Fallback Regex: number-before-label (SINTA v3) or label-before-number (legacy)
+        if ($overall === null) {
+            if (preg_match('/class=["\'][^"\']*\bpr-num\b[^"\']*["\'][^>]*>\s*([\d.,]+)\s*<\/[^>]+>[\s\S]{0,200}?class=["\'][^"\']*\bpr-txt\b[^"\']*["\'][^>]*>\s*SINTA\s+Score\s+Overall/i', $html, $m)) {
+                $overall = $this->parseSintaNumber($m[1]);
+            } elseif (preg_match('/(?:Overall\s+SINTA\s+Score|SINTA\s+Score\s+Overall)[^\d]{0,80}([\d][\d.,]*)/i', $html, $m)) {
+                $overall = $this->parseSintaNumber($m[1]);
+            }
+        }
+
+        if ($threeYr === null) {
+            if (preg_match('/class=["\'][^"\']*\bpr-num\b[^"\']*["\'][^>]*>\s*([\d.,]+)\s*<\/[^>]+>[\s\S]{0,200}?class=["\'][^"\']*\bpr-txt\b[^"\']*["\'][^>]*>\s*SINTA\s+Score\s+3\s*Yr/i', $html, $m)) {
+                $threeYr = $this->parseSintaNumber($m[1]);
+            } elseif (preg_match('/(?:3\s*Yr\s+SINTA\s+Score|SINTA\s+Score\s+3\s*Yr)[^\d]{0,80}([\d][\d.,]*)/i', $html, $m)) {
+                $threeYr = $this->parseSintaNumber($m[1]);
+            }
+        }
+
+        if ($overall !== null && $threeYr !== null) {
+            return [
+                'overall' => $overall,
+                'three_years' => $threeYr,
+                'source' => 'sinta_portal',
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * Parse SINTA numeric string supporting thousand separators (1.234 / 1,234) and decimals (125,5 / 125.5).
+     */
+    protected function parseSintaNumber(string $raw): int
+    {
+        $clean = trim($raw);
+        if ($clean === '' || $clean === '-') {
+            return 0;
+        }
+
+        // Thousand-grouped integers like 1.234, 12,345, 1.234.567
+        if (preg_match('/^\d{1,3}([.,]\d{3})+$/', $clean)) {
+            return (int) str_replace(['.', ','], '', $clean);
+        }
+
+        // Decimal score like 125,5 or 125.50
+        if (preg_match('/^\d+[.,]\d{1,2}$/', $clean)) {
+            return (int) round((float) str_replace(',', '.', $clean));
+        }
+
+        return (int) preg_replace('/[^\d]/', '', $clean);
     }
 
     /**
@@ -75,32 +180,33 @@ class AcademicProfileSyncService
             return null;
         }
 
-        // Coba request remote SINTA author profile jika tersedia
+        // Coba request remote SINTA author profile dengan header browser & timeout memadai
         try {
             $safeSintaId = rawurlencode(trim((string) $lecturer->sinta_id));
             $url = "https://sinta.kemdiktisaintek.go.id/authors/profile/{$safeSintaId}";
-            $response = Http::timeout(3)->get($url);
+            $response = Http::withHeaders([
+                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language' => 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
+            ])->retry(1, 250)->timeout(10)->get($url);
 
             if ($response->successful()) {
-                $html = $response->body();
-
-                // Cari pola Score SINTA di HTML jika struktur SINTA tersedia
-                if (
-                    preg_match('/Overall SINTA Score.*?(\d+[\.,]?\d*)/is', $html, $matchesOverall) &&
-                    preg_match('/3 Yr SINTA Score.*?(\d+[\.,]?\d*)/is', $html, $matches3Yr)
-                ) {
-                    $overall = (int) str_replace(['.', ','], '', $matchesOverall[1]);
-                    $threeYr = (int) str_replace(['.', ','], '', $matches3Yr[1]);
-
-                    return [
-                        'overall' => $overall,
-                        'three_years' => $threeYr,
-                        'source' => 'sinta_portal',
-                    ];
+                $parsed = $this->parseSintaScoresFromHtml($response->body());
+                if ($parsed !== null) {
+                    return $parsed;
                 }
             }
         } catch (\Throwable $e) {
             Log::info("Remote SINTA sync skipped or timed out for lecturer {$lecturer->id}: {$e->getMessage()}");
+        }
+
+        // Jangan menimpa skor portal SINTA yang sudah tersimpan dengan 0 saat portal sedang tidak merespons
+        if ((int) ($lecturer->sinta_score_overall ?? 0) > 0 || (int) ($lecturer->sinta_score_3year ?? 0) > 0) {
+            return [
+                'overall' => (int) ($lecturer->sinta_score_overall ?? 0),
+                'three_years' => (int) ($lecturer->sinta_score_3year ?? 0),
+                'source' => 'cached',
+            ];
         }
 
         // Fallback: Kalkulasi resmi berdasarkan luaran terverifikasi yang tersimpan di sistem

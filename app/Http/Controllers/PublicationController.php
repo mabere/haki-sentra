@@ -129,8 +129,44 @@ class PublicationController extends Controller
             ], 422);
         }
 
+        // Sanitize benign scraped URLs (e.g., '#', empty, relative, or unencoded spaces from SINTA)
+        // while keeping explicit non-HTTP schemes (like javascript:) intact so validation rejects them with 422.
+        $rawArticles = $request->input('articles');
+        if (is_array($rawArticles)) {
+            foreach ($rawArticles as $idx => $art) {
+                if (!is_array($art) || !array_key_exists('url', $art)) {
+                    continue;
+                }
+
+                $url = is_string($art['url']) ? trim($art['url']) : '';
+                if ($url === '' || $url === '#' || $url === '#!' || $url === '-') {
+                    $rawArticles[$idx]['url'] = null;
+                    continue;
+                }
+
+                if (preg_match('/^([a-z][a-z0-9+.-]*):/i', $url, $m)) {
+                    $scheme = strtolower($m[1]);
+                    if (in_array($scheme, ['http', 'https'], true)) {
+                        $encoded = str_replace(' ', '%20', $url);
+                        $rawArticles[$idx]['url'] = (strlen($encoded) <= 500 && filter_var($encoded, FILTER_VALIDATE_URL) !== false)
+                            ? $encoded
+                            : null;
+                    }
+                    // Non-HTTP scheme (javascript:, data:, etc.) left untouched to fail url:http,https validation
+                } elseif (preg_match('/^www\./i', $url)) {
+                    $candidate = 'https://' . str_replace(' ', '%20', $url);
+                    $rawArticles[$idx]['url'] = (strlen($candidate) <= 500 && filter_var($candidate, FILTER_VALIDATE_URL) !== false)
+                        ? $candidate
+                        : null;
+                } else {
+                    $rawArticles[$idx]['url'] = null;
+                }
+            }
+            $request->merge(['articles' => $rawArticles]);
+        }
+
         $validated = $request->validate([
-            'articles' => ['required', 'array', 'min:1', 'max:100'],
+            'articles' => ['required', 'array', 'min:1', 'max:500'],
             'articles.*.title' => ['required', 'string', 'max:1000'],
             'articles.*.journal_name' => ['required', 'string', 'max:255'],
             'articles.*.publication_type' => ['nullable', 'string', 'max:100'],
@@ -156,7 +192,7 @@ class PublicationController extends Controller
         return response()->json([
             'success' => true,
             'count' => $count,
-            'message' => "Berhasil mengimpor {$count} artikel publikasi ilmiah ke SIM-LPPM!",
+            'message' => "Berhasil mengimpor {$count} artikel publikasi ilmiah (status langsung Tervalidasi)!",
         ]);
     }
 
