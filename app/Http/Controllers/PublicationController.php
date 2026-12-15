@@ -14,8 +14,10 @@ use App\Services\AcademicPublicationImportService;
 use App\Services\CrossrefService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class PublicationController extends Controller
 {
@@ -111,6 +113,16 @@ class PublicationController extends Controller
 
         $result = $importService->fetchAndDeduplicate($lecturer);
 
+        if (!empty($result['success']) && !empty($result['articles']) && is_array($result['articles'])) {
+            $cachedByKey = [];
+            foreach ($result['articles'] as $article) {
+                if (!empty($article['import_key']) && empty($article['is_already_imported'])) {
+                    $cachedByKey[(string) $article['import_key']] = $article;
+                }
+            }
+            Cache::put("pub_import_preview:{$user->id}", $cachedByKey, now()->addMinutes(30));
+        }
+
         return response()->json($result);
     }
 
@@ -129,8 +141,49 @@ class PublicationController extends Controller
             ], 422);
         }
 
-        // Sanitize benign scraped URLs (e.g., '#', empty, relative, or unencoded spaces from SINTA)
-        // while keeping explicit non-HTTP schemes (like javascript:) intact so validation rejects them with 422.
+        // Authoritative server-verified import path: client submits only import_keys from previewImport() cache.
+        if ($request->has('import_keys')) {
+            $validatedKeys = $request->validate([
+                'import_keys' => ['required', 'array', 'min:1', 'max:500'],
+                'import_keys.*' => ['required', 'string', 'max:64'],
+            ], [
+                'import_keys.required' => 'Pilih minimal 1 artikel untuk diimpor.',
+                'import_keys.min' => 'Pilih minimal 1 artikel untuk diimpor.',
+            ]);
+
+            $cachedPreview = Cache::get("pub_import_preview:{$user->id}", []);
+            if (!is_array($cachedPreview) || empty($cachedPreview)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Sesi pratinjau impor telah kedaluwarsa. Silakan tarik ulang data dari SINTA/Google Scholar.',
+                ], 422);
+            }
+
+            $verifiedArticles = [];
+            foreach (array_unique($validatedKeys['import_keys']) as $key) {
+                if (isset($cachedPreview[$key])) {
+                    $verifiedArticles[] = $cachedPreview[$key];
+                }
+            }
+
+            if (empty($verifiedArticles)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Artikel yang dipilih tidak ditemukan dalam sesi pratinjau. Silakan tarik ulang data.',
+                ], 422);
+            }
+
+            $count = $importService->importSelected($lecturer, $verifiedArticles, autoApprove: true);
+
+            return response()->json([
+                'success' => true,
+                'count' => $count,
+                'message' => "Berhasil mengimpor {$count} artikel publikasi ilmiah (status langsung Tervalidasi)!",
+            ]);
+        }
+
+        // Direct client-supplied articles path: NEVER auto-approve (always pending LPPM verification).
+        // Sanitize benign scraped URLs while keeping explicit non-HTTP schemes (javascript:, data:) intact so validation rejects them with 422.
         $rawArticles = $request->input('articles');
         if (is_array($rawArticles)) {
             foreach ($rawArticles as $idx => $art) {
@@ -152,7 +205,6 @@ class PublicationController extends Controller
                             ? $encoded
                             : null;
                     }
-                    // Non-HTTP scheme (javascript:, data:, etc.) left untouched to fail url:http,https validation
                 } elseif (preg_match('/^www\./i', $url)) {
                     $candidate = 'https://' . str_replace(' ', '%20', $url);
                     $rawArticles[$idx]['url'] = (strlen($candidate) <= 500 && filter_var($candidate, FILTER_VALIDATE_URL) !== false)
@@ -171,9 +223,9 @@ class PublicationController extends Controller
             'articles.*.journal_name' => ['required', 'string', 'max:255'],
             'articles.*.publication_type' => ['nullable', 'string', 'max:100'],
             'articles.*.publication_year' => ['nullable', 'integer', 'min:1990', 'max:' . ((int) date('Y') + 1)],
-            'articles.*.indexation' => ['nullable', 'string', 'max:50'],
-            'articles.*.quartile' => ['nullable', 'string', 'max:10'],
-            'articles.*.sinta_grade' => ['nullable', 'string', 'max:10'],
+            'articles.*.indexation' => ['nullable', 'string', Rule::in(['scopus', 'wos', 'sinta', 'garuda', 'google_scholar', 'non_terindeks', 'lainnya'])],
+            'articles.*.quartile' => ['nullable', 'string', Rule::in(['Q1', 'Q2', 'Q3', 'Q4'])],
+            'articles.*.sinta_grade' => ['nullable', 'string', Rule::in(['S1', 'S2', 'S3', 'S4', 'S5', 'S6'])],
             'articles.*.doi' => ['nullable', 'string', 'max:255'],
             'articles.*.volume' => ['nullable', 'string', 'max:50'],
             'articles.*.issue' => ['nullable', 'string', 'max:50'],
@@ -187,12 +239,12 @@ class PublicationController extends Controller
             'articles.min' => 'Pilih minimal 1 artikel untuk diimpor.',
         ]);
 
-        $count = $importService->importSelected($lecturer, $validated['articles']);
+        $count = $importService->importSelected($lecturer, $validated['articles'], autoApprove: false);
 
         return response()->json([
             'success' => true,
             'count' => $count,
-            'message' => "Berhasil mengimpor {$count} artikel publikasi ilmiah (status langsung Tervalidasi)!",
+            'message' => "Berhasil mengimpor {$count} artikel publikasi ilmiah (menunggu verifikasi LPPM).",
         ]);
     }
 
@@ -206,7 +258,7 @@ class PublicationController extends Controller
             'publication_type' => ['required', 'string', 'max:100'],
             'journal_name' => ['required', 'string', 'max:255'],
             'doi' => ['nullable', 'string', 'max:255'],
-            'issn_isbn' => ['nullable', 'string', 'max:100'],
+            'issn_isbn' => ['nullable', 'string', 'max:50'],
             'volume' => ['nullable', 'string', 'max:50'],
             'issue' => ['nullable', 'string', 'max:50'],
             'pages' => ['nullable', 'string', 'max:50'],
@@ -361,7 +413,7 @@ class PublicationController extends Controller
             'publication_type' => ['required', 'string', 'max:100'],
             'journal_name' => ['required', 'string', 'max:255'],
             'doi' => ['nullable', 'string', 'max:255'],
-            'issn_isbn' => ['nullable', 'string', 'max:100'],
+            'issn_isbn' => ['nullable', 'string', 'max:50'],
             'volume' => ['nullable', 'string', 'max:50'],
             'issue' => ['nullable', 'string', 'max:50'],
             'pages' => ['nullable', 'string', 'max:50'],
@@ -419,16 +471,23 @@ class PublicationController extends Controller
                 'verification_status' => $statusAfter,
             ]);
 
-            // Re-sync authors
+            // Re-sync authors preserving the publication owner's lecturer attribution (never the editing admin's)
             $publication->authors()->delete();
-            $lecturer = Auth::user()->lecturer;
+            $owner = $publication->user()->with('lecturer')->first();
+            $lecturer = $owner?->lecturer;
+            $ownerName = $owner?->name ?? '';
+            $lecturerFullName = $lecturer?->full_name ?? '';
+            $ownerAssigned = false;
 
             foreach ($validated['authors'] as $index => $authorData) {
                 $lecturerId = null;
-                if ($authorData['type'] === 'internal_lecturer' && $lecturer && (
-                    stripos($authorData['name'], Auth::user()->name) !== false || $index === 0
+                if (!$ownerAssigned && $authorData['type'] === 'internal_lecturer' && $lecturer && (
+                    ($ownerName !== '' && stripos($authorData['name'], $ownerName) !== false)
+                    || ($lecturerFullName !== '' && stripos($authorData['name'], $lecturerFullName) !== false)
+                    || $index === 0
                 )) {
                     $lecturerId = $lecturer->id;
+                    $ownerAssigned = true;
                 }
 
                 PublicationAuthor::create([
@@ -480,16 +539,29 @@ class PublicationController extends Controller
             return redirect()->back()->withErrors(['error' => 'Publikasi yang sudah disetujui tidak dapat dihapus.']);
         }
 
-        if ($publication->file_path && Storage::disk('private')->exists($publication->file_path)) {
-            Storage::disk('private')->delete($publication->file_path);
-        }
+        $filesToDelete = array_values(array_filter([
+            $publication->file_path,
+            $publication->loa_path,
+        ]));
 
-        if ($publication->loa_path && Storage::disk('private')->exists($publication->loa_path)) {
-            Storage::disk('private')->delete($publication->loa_path);
-        }
+        DB::transaction(function () use ($publication, &$filesToDelete) {
+            foreach ($publication->revisionComments as $comment) {
+                if ($comment->attachment_path) {
+                    $filesToDelete[] = $comment->attachment_path;
+                }
+            }
+            $publication->revisionComments()->delete();
+            $publication->authors()->delete();
+            $publication->delete();
 
-        $publication->authors()->delete();
-        $publication->delete();
+            DB::afterCommit(function () use ($filesToDelete) {
+                foreach ($filesToDelete as $path) {
+                    if ($path && Storage::disk('private')->exists($path)) {
+                        Storage::disk('private')->delete($path);
+                    }
+                }
+            });
+        });
 
         return redirect()->route('dosen.publications.index')
             ->with('success', 'Data publikasi ilmiah berhasil dihapus.');

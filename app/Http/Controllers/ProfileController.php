@@ -8,7 +8,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -43,7 +45,7 @@ class ProfileController extends Controller
         ];
 
         if ($user->lecturer) {
-            $rules['nidn'] = ['nullable', 'string', 'max:30', Rule::unique('lecturers', 'nidn')->ignore($user->lecturer->id)];
+            $rules['nidn'] = ['nullable', 'string', 'max:20', Rule::unique('lecturers', 'nidn')->ignore($user->lecturer->id)];
             $rules['nip'] = ['nullable', 'string', 'max:30', Rule::unique('lecturers', 'nip')->ignore($user->lecturer->id)];
             $rules['front_title'] = ['nullable', 'string', 'max:30'];
             $rules['back_title'] = ['nullable', 'string', 'max:30'];
@@ -56,56 +58,82 @@ class ProfileController extends Controller
 
         $validated = $request->validate($rules);
 
-        // Upload & simpan foto baru
+        $oldPhotos = [];
+        $newPhotoPath = null;
         if ($request->hasFile('photo')) {
-            // Hapus foto lama jika ada
-            if ($user->photo && Storage::disk('public')->exists($user->photo)) {
-                Storage::disk('public')->delete($user->photo);
+            if ($user->photo) {
+                $oldPhotos[] = $user->photo;
             }
-            if ($user->avatar && Storage::disk('public')->exists($user->avatar) && $user->avatar !== $user->photo) {
-                Storage::disk('public')->delete($user->avatar);
+            if ($user->avatar && $user->avatar !== $user->photo) {
+                $oldPhotos[] = $user->avatar;
             }
-
-            $photoPath = $request->file('photo')->store('photos', 'public');
-            $user->photo = $photoPath;
-            $user->avatar = $photoPath;
+            $newPhotoPath = $request->file('photo')->store('photos', 'public');
         }
-
-        $user->name = $validated['name'];
-        $user->email = $validated['email'];
-        $user->phone = $validated['phone'] ?? null;
 
         $passwordChanged = !empty($validated['password']);
-        if ($passwordChanged) {
-            $user->password = Hash::make($validated['password']);
-        }
 
-        $user->save();
+        try {
+            DB::transaction(function () use ($user, $validated, $newPhotoPath, $passwordChanged, $oldPhotos) {
+                if ($newPhotoPath !== null) {
+                    $user->photo = $newPhotoPath;
+                    $user->avatar = $newPhotoPath;
+                }
+
+                $user->name = $validated['name'];
+                $user->email = $validated['email'];
+                $user->phone = $validated['phone'] ?? null;
+
+                if ($passwordChanged) {
+                    $user->password = Hash::make($validated['password']);
+                }
+
+                $user->save();
+
+                if ($user->lecturer) {
+                    $user->lecturer->update([
+                        'nidn' => $validated['nidn'] ?? null,
+                        'nip' => $validated['nip'] ?? null,
+                        'front_title' => $validated['front_title'] ?? null,
+                        'back_title' => $validated['back_title'] ?? null,
+                        'academic_rank' => $validated['academic_rank'] ?? null,
+                        'sinta_id' => $validated['sinta_id'] ?? null,
+                        'scopus_id' => $validated['scopus_id'] ?? null,
+                        'google_scholar_id' => $validated['google_scholar_id'] ?? null,
+                        'orcid_id' => $validated['orcid_id'] ?? null,
+                        'phone' => $validated['phone'] ?? null,
+                    ]);
+                }
+
+                DB::afterCommit(function () use ($oldPhotos) {
+                    foreach ($oldPhotos as $oldPath) {
+                        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                            Storage::disk('public')->delete($oldPath);
+                        }
+                    }
+                });
+            });
+        } catch (\Throwable $e) {
+            if ($newPhotoPath && Storage::disk('public')->exists($newPhotoPath)) {
+                Storage::disk('public')->delete($newPhotoPath);
+            }
+            throw $e;
+        }
 
         if ($passwordChanged) {
             $request->session()->regenerate();
         }
 
-        // Update data dosen jika ada
-        if ($user->lecturer) {
-            $user->lecturer->update([
-                'nidn' => $validated['nidn'] ?? null,
-                'nip' => $validated['nip'] ?? null,
-                'front_title' => $validated['front_title'] ?? null,
-                'back_title' => $validated['back_title'] ?? null,
-                'academic_rank' => $validated['academic_rank'] ?? null,
-                'sinta_id' => $validated['sinta_id'] ?? null,
-                'scopus_id' => $validated['scopus_id'] ?? null,
-                'google_scholar_id' => $validated['google_scholar_id'] ?? null,
-                'orcid_id' => $validated['orcid_id'] ?? null,
-                'phone' => $validated['phone'] ?? null,
-            ]);
-        }
-
         $syncMsg = '';
         if ($user->lecturer && $request->input('action') === 'save_and_sync') {
-            $syncRes = $syncService->sync($user->lecturer);
-            $syncMsg = ' ' . $syncRes['message'];
+            $rateKey = 'academic-sync:' . $user->id;
+            if (RateLimiter::tooManyAttempts($rateKey, 10)) {
+                $seconds = RateLimiter::availableIn($rateKey);
+                $syncMsg = " Sinkronisasi ditunda karena batas frekuensi tercapai (coba lagi dalam {$seconds} detik).";
+            } else {
+                RateLimiter::hit($rateKey, 60);
+                $syncRes = $syncService->sync($user->lecturer);
+                $syncMsg = ' ' . $syncRes['message'];
+            }
         }
 
         return redirect()->route('profile.edit')->with('success', 'Profil dan foto pengguna berhasil diperbarui.' . $syncMsg);

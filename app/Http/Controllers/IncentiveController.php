@@ -20,29 +20,11 @@ use Illuminate\Support\Facades\Storage;
 class IncentiveController extends Controller
 {
     /**
-     * Helper to get or safely create basic lecturer profile.
+     * Retrieve lecturer profile without mutating the database on GET requests.
      */
     private function getLecturerForUser($user)
     {
-        if ($user->lecturer) {
-            return $user->lecturer;
-        }
-
-        $dept = \App\Models\Department::first();
-        if ($dept) {
-            return \App\Models\Lecturer::firstOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'department_id' => $dept->id,
-                    'nidn' => $user->isAdminLppm() ? 'ADMIN-' . $user->id : '00' . str_pad($user->id, 8, '0', STR_PAD_LEFT),
-                    'nip' => '1985' . str_pad($user->id, 14, '0', STR_PAD_LEFT),
-                    'academic_rank' => $user->isAdminLppm() ? 'Administrator LPPM' : 'Tenaga Pengajar',
-                    'phone' => $user->phone ?? '081200000000',
-                ]
-            );
-        }
-
-        return null;
+        return $user->lecturer;
     }
 
     /**
@@ -296,10 +278,11 @@ class IncentiveController extends Controller
      */
     public function adminProcess(Request $request, IncentiveRequest $incentiveRequest)
     {
-        if (in_array($incentiveRequest->status, ['disbursed', 'rejected'])) {
-            return redirect()->route('admin.incentives.show', $incentiveRequest)
-                ->with('error', 'Pengajuan insentif ini sudah selesai diproses dan tidak dapat diubah lagi.');
-        }
+        $allowedTransitions = [
+            'submitted' => ['verify', 'reject'],
+            'verified' => ['approve_finance', 'reject'],
+            'approved_finance' => ['disburse', 'reject'],
+        ];
 
         $validated = $request->validate([
             'action' => ['required', 'string', 'in:verify,approve_finance,disburse,reject'],
@@ -313,66 +296,106 @@ class IncentiveController extends Controller
             return back()->withErrors(['notes' => 'Alasan penolakan wajib diisi.']);
         }
 
-        $oldProofPath = null;
-        $proofPath = $incentiveRequest->transfer_proof_file;
+        $newProofPath = null;
         if ($validated['action'] === 'disburse' && $request->hasFile('transfer_proof')) {
-            $oldProofPath = $incentiveRequest->transfer_proof_file;
-            $proofPath = $request->file('transfer_proof')->store('incentives/proofs', 'private');
+            $newProofPath = $request->file('transfer_proof')->store('incentives/proofs', 'private');
         }
 
-        $statusBefore = $incentiveRequest->status;
-        $statusAfter = $statusBefore;
+        $transitionError = null;
 
-        DB::transaction(function () use ($validated, $incentiveRequest, $proofPath, $statusBefore, &$statusAfter) {
-            if ($validated['action'] === 'verify') {
-                $statusAfter = 'verified';
-                $incentiveRequest->update([
-                    'status' => 'verified',
-                    'reviewed_by' => Auth::id(),
-                    'notes' => $validated['notes'] ?? 'Berkas administrasi dinyatakan valid oleh LPPM.',
-                ]);
-            } elseif ($validated['action'] === 'approve_finance') {
-                $statusAfter = 'approved_finance';
-                $approvedAmount = !empty($validated['approved_amount']) ? $validated['approved_amount'] : $incentiveRequest->requested_amount;
-                $incentiveRequest->update([
-                    'status' => 'approved_finance',
-                    'approved_amount' => $approvedAmount,
-                    'reviewed_by' => Auth::id(),
-                    'notes' => $validated['notes'] ?? 'Disetujui pencairan dana oleh bagian keuangan.',
-                ]);
-            } elseif ($validated['action'] === 'disburse') {
-                $statusAfter = 'disbursed';
-                $approvedAmount = $incentiveRequest->approved_amount ?? $incentiveRequest->requested_amount;
+        try {
+            DB::transaction(function () use ($validated, $incentiveRequest, $allowedTransitions, $newProofPath, &$transitionError) {
+                $locked = IncentiveRequest::whereKey($incentiveRequest->id)->lockForUpdate()->firstOrFail();
 
-                $incentiveRequest->update([
-                    'status' => 'disbursed',
-                    'approved_amount' => $approvedAmount,
-                    'disbursed_at' => $validated['disbursed_at'] ?? now()->toDateString(),
-                    'transfer_proof_file' => $proofPath,
-                    'reviewed_by' => Auth::id(),
-                    'notes' => $validated['notes'] ?? 'Dana insentif telah berhasil dicairkan dan ditransfer ke rekening dosen.',
+                if (in_array($locked->status, ['disbursed', 'rejected'], true)) {
+                    $transitionError = 'Pengajuan insentif ini sudah selesai diproses dan tidak dapat diubah lagi.';
+
+                    return;
+                }
+
+                $validActions = $allowedTransitions[$locked->status] ?? [];
+                if (!in_array($validated['action'], $validActions, true)) {
+                    $transitionError = "Aksi '{$validated['action']}' tidak diizinkan untuk status '{$locked->status}'.";
+
+                    return;
+                }
+
+                $oldProofPath = $newProofPath !== null ? $locked->transfer_proof_file : null;
+                $proofPath = $newProofPath ?? $locked->transfer_proof_file;
+                $statusBefore = $locked->status;
+                $statusAfter = $statusBefore;
+
+                if ($validated['action'] === 'verify') {
+                    $statusAfter = 'verified';
+                    $locked->update([
+                        'status' => 'verified',
+                        'reviewed_by' => Auth::id(),
+                        'notes' => $validated['notes'] ?? 'Berkas administrasi dinyatakan valid oleh LPPM.',
+                    ]);
+                } elseif ($validated['action'] === 'approve_finance') {
+                    $statusAfter = 'approved_finance';
+                    $hasExplicitAmount = array_key_exists('approved_amount', $validated)
+                        && $validated['approved_amount'] !== null
+                        && $validated['approved_amount'] !== '';
+                    $approvedAmount = $hasExplicitAmount ? (float) $validated['approved_amount'] : $locked->requested_amount;
+                    $locked->update([
+                        'status' => 'approved_finance',
+                        'approved_amount' => $approvedAmount,
+                        'reviewed_by' => Auth::id(),
+                        'notes' => $validated['notes'] ?? 'Disetujui pencairan dana oleh bagian keuangan.',
+                    ]);
+                } elseif ($validated['action'] === 'disburse') {
+                    $statusAfter = 'disbursed';
+                    $approvedAmount = $locked->approved_amount ?? $locked->requested_amount;
+
+                    $locked->update([
+                        'status' => 'disbursed',
+                        'approved_amount' => $approvedAmount,
+                        'disbursed_at' => $validated['disbursed_at'] ?? now()->toDateString(),
+                        'transfer_proof_file' => $proofPath,
+                        'reviewed_by' => Auth::id(),
+                        'notes' => $validated['notes'] ?? 'Dana insentif telah berhasil dicairkan dan ditransfer ke rekening dosen.',
+                    ]);
+                } elseif ($validated['action'] === 'reject') {
+                    $statusAfter = 'rejected';
+                    $locked->update([
+                        'status' => 'rejected',
+                        'reviewed_by' => Auth::id(),
+                        'notes' => $validated['notes'],
+                    ]);
+                }
+
+                VerificationLog::create([
+                    'verifiable_type' => IncentiveRequest::class,
+                    'verifiable_id' => $locked->id,
+                    'user_id' => Auth::id(),
+                    'status_before' => $statusBefore,
+                    'status_after' => $statusAfter,
+                    'notes' => $validated['notes'] ?? 'Status insentif diubah menjadi ' . $statusAfter,
                 ]);
-            } elseif ($validated['action'] === 'reject') {
-                $statusAfter = 'rejected';
-                $incentiveRequest->update([
-                    'status' => 'rejected',
-                    'reviewed_by' => Auth::id(),
-                    'notes' => $validated['notes'],
-                ]);
+
+                if ($oldProofPath) {
+                    DB::afterCommit(function () use ($oldProofPath) {
+                        if (Storage::disk('private')->exists($oldProofPath)) {
+                            Storage::disk('private')->delete($oldProofPath);
+                        }
+                    });
+                }
+            });
+        } catch (\Throwable $e) {
+            if ($newProofPath && Storage::disk('private')->exists($newProofPath)) {
+                Storage::disk('private')->delete($newProofPath);
+            }
+            throw $e;
+        }
+
+        if ($transitionError !== null) {
+            if ($newProofPath && Storage::disk('private')->exists($newProofPath)) {
+                Storage::disk('private')->delete($newProofPath);
             }
 
-            VerificationLog::create([
-                'verifiable_type' => IncentiveRequest::class,
-                'verifiable_id' => $incentiveRequest->id,
-                'user_id' => Auth::id(),
-                'status_before' => $statusBefore,
-                'status_after' => $statusAfter,
-                'notes' => $validated['notes'] ?? 'Status insentif diubah menjadi ' . $statusAfter,
-            ]);
-        });
-
-        if ($oldProofPath && Storage::disk('private')->exists($oldProofPath)) {
-            Storage::disk('private')->delete($oldProofPath);
+            return redirect()->route('admin.incentives.show', $incentiveRequest)
+                ->with('error', $transitionError);
         }
 
         return redirect()->route('admin.incentives.show', $incentiveRequest)

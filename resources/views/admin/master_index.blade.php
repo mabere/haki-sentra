@@ -137,76 +137,88 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-slate-700">
-                    <thead class="bg-slate-50 border-b border-slate-200 text-sm font-semibold uppercase tracking-wider text-slate-500">
+                <table class="w-full lg:table-fixed text-left text-sm text-slate-700">
+                    <thead class="bg-slate-50 border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="py-3 px-4 w-12 text-center">No</th>
-                            <th class="py-3 px-4">Nama Skema Insentif</th>
-                            <th class="py-3 px-4">Kategori</th>
-                            <th class="py-3 px-4">Tier / Tingkat</th>
-                            <th class="py-3 px-4 text-right">Nominal Tarif</th>
-                            <th class="py-3 px-4 text-center">Tahun Anggaran</th>
-                            <th class="py-3 px-4 text-center">Status</th>
-                            <th class="py-3 px-4 text-right">Aksi</th>
+                            <th scope="col" class="py-3 px-3 w-12 text-center">No</th>
+                            <th scope="col" class="py-3 px-4 w-[28%]">Nama Skema Insentif</th>
+                            <th scope="col" class="py-3 px-3 w-[14%]">Kategori</th>
+                            <th scope="col" class="py-3 px-3 w-[11%]">Tier</th>
+                            <th scope="col" class="py-3 px-3 w-[15%] text-right">Nominal Tarif</th>
+                            <th scope="col" class="py-3 px-2 w-[8%] text-center">Tahun</th>
+                            <th scope="col" class="py-3 px-2 w-[9%] text-center">Status</th>
+                            <th scope="col" class="py-3 px-3 w-[11%] text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($schemes as $index => $scheme)
                         <tr class="hover:bg-slate-50/70 transition">
-                            <td class="py-3.5 px-4 text-center text-slate-400 font-semibold">{{ $index + 1 }}</td>
-                            <td class="py-3.5 px-4">
-                                <span class="font-bold text-slate-900 block leading-snug">{{ $scheme->name }}</span>
+                            <td class="py-3.5 px-3 text-center align-top text-slate-400 font-semibold tabular-nums">{{ $index + 1 }}</td>
+                            <td class="py-3.5 px-4 align-top">
+                                <p class="font-bold text-slate-900 leading-snug break-words">{{ $scheme->name }}</p>
                                 @if($scheme->description)
-                                    <span class="text-sm text-slate-500 mt-0.5 line-clamp-1 italic">{{ $scheme->description }}</span>
+                                    <p class="text-xs text-slate-500 mt-0.5 leading-snug break-words">{{ $scheme->description }}</p>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap">
+                            <td class="py-3.5 px-3 align-top">
                                 @if($scheme->category === 'publication')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] sm:text-sm font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                        Publikasi Ilmiah
+                                    <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                        Publikasi
                                     </span>
                                 @else
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] sm:text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         Karya KI
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="font-mono font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded text-sm">
+                            <td class="py-3.5 px-3 align-top">
+                                <span class="inline-block font-mono font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded text-xs break-words">
                                     {{ $scheme->tier ?? '-' }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                <span class="font-extrabold text-sm sm:text-base text-indigo-700">
+                            <td class="py-3.5 px-3 text-right align-top whitespace-nowrap">
+                                <span class="font-extrabold text-sm text-indigo-700 tabular-nums">
                                     Rp {{ number_format($scheme->amount, 0, ',', '.') }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-center whitespace-nowrap font-semibold text-slate-600">
+                            <td class="py-3.5 px-2 text-center align-top font-semibold text-xs text-slate-600 tabular-nums">
                                 {{ $scheme->fiscal_year ?? date('Y') }}
                             </td>
-                            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            <td class="py-3.5 px-2 text-center align-top">
                                 @if($scheme->is_active)
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        Aktif
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-slate-100 text-slate-600">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Nonaktif
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                        Nonaktif
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
+                            <td class="py-3.5 px-3 text-right align-top whitespace-nowrap">
+                                @php
+                                    $schemePayload = [
+                                        'id' => $scheme->id,
+                                        'name' => $scheme->name,
+                                        'category' => $scheme->category,
+                                        'tier' => $scheme->tier,
+                                        'amount' => $scheme->amount,
+                                        'fiscal_year' => $scheme->fiscal_year,
+                                        'description' => $scheme->description,
+                                        'is_active' => (bool) $scheme->is_active,
+                                    ];
+                                @endphp
+                                <div class="inline-flex items-center gap-1">
                                     <button type="button"
-                                            @click='openEdit(@json($scheme))'
-                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-sm transition cursor-pointer">
+                                            @click='openEdit(@json($schemePayload))'
+                                            class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-xs transition cursor-pointer">
                                         Edit
                                     </button>
 
                                     <form method="POST" action="{{ route('admin.master.scheme.destroy', $scheme) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus skema insentif ini?');" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-sm transition cursor-pointer">
+                                        <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition cursor-pointer">
                                             Hapus
                                         </button>
                                     </form>
@@ -243,7 +255,10 @@
             </div>
 
             <div class="divide-y divide-slate-100">
-                @foreach($faculties as $fac)
+                @forelse($faculties as $fac)
+                @php
+                    $facPayload = ['id' => $fac->id, 'name' => $fac->name, 'code' => $fac->code];
+                @endphp
                 <div class="py-3 flex items-center justify-between gap-3 text-sm">
                     <div class="min-w-0">
                         <span class="font-bold text-slate-900 block truncate">{{ $fac->name }}</span>
@@ -251,7 +266,7 @@
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button type="button"
-                                @click='openEditFaculty(@json($fac))'
+                                @click='openEditFaculty(@json($facPayload))'
                                 class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-sm transition cursor-pointer">
                             Edit
                         </button>
@@ -266,7 +281,9 @@
                         </form>
                     </div>
                 </div>
-                @endforeach
+                @empty
+                <div class="py-8 text-center text-sm text-slate-400">Belum ada fakultas terdaftar.</div>
+                @endforelse
             </div>
         </div>
 
@@ -285,26 +302,29 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-slate-700">
-                    <thead class="bg-slate-50 text-sm font-semibold uppercase text-slate-500">
+                <table class="w-full lg:table-fixed text-left text-sm text-slate-700">
+                    <thead class="bg-slate-50 border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="py-2.5 px-3">Kode</th>
-                            <th class="py-2.5 px-3">Program Studi</th>
-                            <th class="py-2.5 px-3">Fakultas</th>
-                            <th class="py-2.5 px-3 text-right">Aksi</th>
+                            <th scope="col" class="py-2.5 px-3 w-[14%]">Kode</th>
+                            <th scope="col" class="py-2.5 px-3 w-[36%]">Program Studi</th>
+                            <th scope="col" class="py-2.5 px-3 w-[30%]">Fakultas</th>
+                            <th scope="col" class="py-2.5 px-3 w-[20%] text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @foreach($departments as $dept)
-                        <tr>
-                            <td class="py-2.5 px-3 font-mono font-bold text-purple-700">{{ $dept->code }}</td>
-                            <td class="py-2.5 px-3 font-semibold text-slate-900">{{ $dept->name }}</td>
-                            <td class="py-2.5 px-3 text-slate-500">{{ $dept->faculty->name ?? '-' }}</td>
-                            <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
+                        @forelse($departments as $dept)
+                        @php
+                            $deptPayload = ['id' => $dept->id, 'faculty_id' => $dept->faculty_id, 'name' => $dept->name, 'code' => $dept->code];
+                        @endphp
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="py-3 px-3 align-top font-mono font-bold text-xs text-purple-700 break-all">{{ $dept->code }}</td>
+                            <td class="py-3 px-3 align-top font-semibold text-slate-900 leading-snug break-words">{{ $dept->name }}</td>
+                            <td class="py-3 px-3 align-top text-xs text-slate-500 leading-snug break-words">{{ $dept->faculty->name ?? '-' }}</td>
+                            <td class="py-3 px-3 text-right align-top whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1">
                                     <button type="button"
-                                            @click='openEditDept(@json($dept))'
-                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-sm transition cursor-pointer">
+                                            @click='openEditDept(@json($deptPayload))'
+                                            class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-xs transition cursor-pointer">
                                         Edit
                                     </button>
                                     <form method="POST" action="{{ route('admin.master.department.destroy', $dept) }}"
@@ -312,14 +332,18 @@
                                           class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-sm transition cursor-pointer">
+                                        <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition cursor-pointer">
                                             Hapus
                                         </button>
                                     </form>
                                 </div>
                             </td>
                         </tr>
-                        @endforeach
+                        @empty
+                        <tr>
+                            <td colspan="4" class="py-8 text-center text-sm text-slate-400">Belum ada program studi terdaftar.</td>
+                        </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -327,11 +351,11 @@
     </div>
 
     <!-- MODAL TAMBAH SKEMA BARU -->
-    <div x-show="schemeModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" style="display: none;">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5" @click.outside="schemeModalOpen = false">
+    <div x-show="schemeModalOpen" x-cloak role="dialog" aria-modal="true" @keydown.escape.window="schemeModalOpen = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto" style="display: none;">
+        <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto" @click.outside="schemeModalOpen = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
                 <h3 class="text-sm font-bold text-slate-900">Tambah Skema Tarif Insentif Baru</h3>
-                <button @click="schemeModalOpen = false" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+                <button type="button" @click="schemeModalOpen = false" aria-label="Tutup modal" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">&times;</button>
             </div>
 
             <form method="POST" action="{{ route('admin.master.scheme.store') }}" class="space-y-4 text-sm">
@@ -392,11 +416,11 @@
     </div>
 
     <!-- MODAL EDIT SKEMA -->
-    <div x-show="editModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" style="display: none;">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5" @click.outside="editModalOpen = false">
+    <div x-show="editModalOpen" x-cloak role="dialog" aria-modal="true" @keydown.escape.window="editModalOpen = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto" style="display: none;">
+        <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto" @click.outside="editModalOpen = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
                 <h3 class="text-sm font-bold text-slate-900">Edit Skema Tarif Insentif</h3>
-                <button @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+                <button type="button" @click="editModalOpen = false" aria-label="Tutup modal" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">&times;</button>
             </div>
 
             <form method="POST" :action="`{{ url('admin/master-data/skema') }}/${editScheme.id}`" class="space-y-4 text-sm">
@@ -458,11 +482,11 @@
     </div>
 
     <!-- MODAL TAMBAH FAKULTAS -->
-    <div x-show="facultyModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" style="display: none;">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4" @click.outside="facultyModalOpen = false">
+    <div x-show="facultyModalOpen" x-cloak role="dialog" aria-modal="true" @keydown.escape.window="facultyModalOpen = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto" style="display: none;">
+        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="facultyModalOpen = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-bold text-slate-900">Tambah Fakultas Baru</h3>
-                <button @click="facultyModalOpen = false" class="text-slate-400 hover:text-slate-600">&times;</button>
+                <button type="button" @click="facultyModalOpen = false" aria-label="Tutup modal" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
             </div>
             <form method="POST" action="{{ route('admin.master.faculty.store') }}" class="space-y-4 text-sm">
                 @csrf
@@ -483,11 +507,11 @@
     </div>
 
     <!-- MODAL TAMBAH PROGRAM STUDI -->
-    <div x-show="deptModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" style="display: none;">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4" @click.outside="deptModalOpen = false">
+    <div x-show="deptModalOpen" x-cloak role="dialog" aria-modal="true" @keydown.escape.window="deptModalOpen = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto" style="display: none;">
+        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="deptModalOpen = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-bold text-slate-900">Tambah Program Studi Baru</h3>
-                <button @click="deptModalOpen = false" class="text-slate-400 hover:text-slate-600">&times;</button>
+                <button type="button" @click="deptModalOpen = false" aria-label="Tutup modal" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
             </div>
             <form method="POST" action="{{ route('admin.master.department.store') }}" class="space-y-4 text-sm">
                 @csrf
@@ -516,11 +540,11 @@
     </div>
 
     <!-- MODAL EDIT FAKULTAS -->
-    <div x-show="editFacultyModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" style="display: none;">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4" @click.outside="editFacultyModalOpen = false">
+    <div x-show="editFacultyModalOpen" x-cloak role="dialog" aria-modal="true" @keydown.escape.window="editFacultyModalOpen = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto" style="display: none;">
+        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="editFacultyModalOpen = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-bold text-slate-900">Edit Fakultas</h3>
-                <button type="button" @click="editFacultyModalOpen = false" class="text-slate-400 hover:text-slate-600">&times;</button>
+                <button type="button" @click="editFacultyModalOpen = false" aria-label="Tutup modal" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
             </div>
             <form method="POST" :action="`{{ url('admin/master-data/fakultas') }}/${editFaculty.id}`" class="space-y-4 text-sm">
                 @csrf
@@ -542,11 +566,11 @@
     </div>
 
     <!-- MODAL EDIT PROGRAM STUDI -->
-    <div x-show="editDeptModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" style="display: none;">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4" @click.outside="editDeptModalOpen = false">
+    <div x-show="editDeptModalOpen" x-cloak role="dialog" aria-modal="true" @keydown.escape.window="editDeptModalOpen = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto" style="display: none;">
+        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="editDeptModalOpen = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-bold text-slate-900">Edit Program Studi</h3>
-                <button type="button" @click="editDeptModalOpen = false" class="text-slate-400 hover:text-slate-600">&times;</button>
+                <button type="button" @click="editDeptModalOpen = false" aria-label="Tutup modal" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
             </div>
             <form method="POST" :action="`{{ url('admin/master-data/prodi') }}/${editDept.id}`" class="space-y-4 text-sm">
                 @csrf

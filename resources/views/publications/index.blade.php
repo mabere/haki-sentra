@@ -1,46 +1,72 @@
 @extends('layouts.app', ['title' => 'Publikasi Ilmiah', 'header' => 'Manajemen Publikasi Ilmiah Dosen'])
 
 @section('content')
+@php
+    $statusStyles = [
+        'approved' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
+        'revision' => 'bg-rose-50 text-rose-700 border-rose-200',
+        'rejected' => 'bg-slate-100 text-slate-700 border-slate-200',
+    ];
+    $statusNames = [
+        'approved' => 'Disetujui',
+        'pending' => 'Menunggu Validasi',
+        'revision' => 'Perlu Perbaikan',
+        'rejected' => 'Ditolak',
+    ];
+    $pubTypeLabels = [
+        'jurnal_internasional' => 'Jurnal Internasional',
+        'jurnal_nasional_sinta' => 'Jurnal Nasional SINTA',
+        'jurnal_nasional' => 'Jurnal Nasional',
+        'prosiding_internasional' => 'Prosiding Internasional',
+        'prosiding_nasional' => 'Prosiding Nasional',
+        'buku_referensi' => 'Buku Referensi',
+        'book_chapter' => 'Book Chapter',
+        'lainnya' => 'Lainnya',
+    ];
+@endphp
 <div class="space-y-6" x-data="publicationImportManager()">
 
     <!-- Top Action & Title Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-xl font-bold text-slate-900">Daftar Publikasi Ilmiah</h1>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Daftar Publikasi Ilmiah</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Kelola publikasi ilmiah manual maupun hasil impor resmi SINTA &amp; Google Scholar.</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <button type="button"
                     @click="openImportModal()"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 shadow-xs transition duration-150">
-                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 shadow-2xs transition duration-150 cursor-pointer">
+                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                 </svg>
                 <span>Tarik dari SINTA / Scholar</span>
             </button>
 
             <a href="{{ route('dosen.publications.create') }}"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-md shadow-indigo-600/30 transition duration-150">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                <span>Tambah Publikasi (+ Tarik DOI)</span>
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm shadow-indigo-600/20 transition duration-150">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span>Tambah Publikasi</span>
             </a>
         </div>
     </div>
 
     <!-- Filter Card -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-        <form method="GET" action="{{ route('dosen.publications.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs">
+        <form method="GET" action="{{ route('dosen.publications.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-end">
 
             <!-- Search Keyword -->
             <div class="lg:col-span-2">
-                <label class="block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1">Cari Judul / Jurnal / DOI</label>
+                <label for="pub-search" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Cari Judul / Jurnal / DOI</label>
                 <div class="relative">
-                    <input type="text"
+                    <input id="pub-search"
+                           type="text"
                            name="q"
                            value="{{ request('q') }}"
                            placeholder="Judul, jurnal, atau DOI..."
-                           class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                 </div>
@@ -48,8 +74,8 @@
 
             <!-- Status Filter -->
             <div>
-                <label class="block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1">Status Verifikasi</label>
-                <select name="status" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                <label for="pub-status" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Status Verifikasi</label>
+                <select id="pub-status" name="status" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                     <option value="all">Semua Status</option>
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Validasi</option>
                     <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Disetujui</option>
@@ -60,8 +86,8 @@
 
             <!-- Indexation Filter -->
             <div>
-                <label class="block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1">Indeksasi</label>
-                <select name="indexation" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                <label for="pub-indexation" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Indeksasi</label>
+                <select id="pub-indexation" name="indexation" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                     <option value="all">Semua Indeksasi</option>
                     <option value="scopus" {{ request('indexation') === 'scopus' ? 'selected' : '' }}>Scopus</option>
                     <option value="wos" {{ request('indexation') === 'wos' ? 'selected' : '' }}>Web of Science (WoS)</option>
@@ -71,12 +97,12 @@
             </div>
 
             <!-- Actions Filter -->
-            <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold shadow-xs transition">
+            <div class="flex items-center gap-2">
+                <button type="submit" class="flex-1 py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold shadow-2xs transition cursor-pointer">
                     Filter
                 </button>
                 @if(request()->anyFilled(['q', 'status', 'indexation', 'year']))
-                <a href="{{ route('dosen.publications.index') }}" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm font-semibold transition" title="Reset filter">
+                <a href="{{ route('dosen.publications.index') }}" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition" title="Reset filter">
                     Reset
                 </a>
                 @endif
@@ -85,68 +111,148 @@
         </form>
     </div>
 
-    <!-- Publications List Table -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+    <!-- Publications List -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-slate-700">
-                <thead class="bg-slate-50 border-b border-slate-200 text-sm font-semibold uppercase tracking-wider text-slate-500">
+        <!-- Mobile Cards (< md) -->
+        <div class="md:hidden divide-y divide-slate-100">
+            @forelse($publications as $index => $pub)
+                @php
+                    $cleanDoi = $pub->doi ? preg_replace('#^https?://(dx\.)?doi\.org/#i', '', $pub->doi) : null;
+                    $typeLabel = $pubTypeLabels[$pub->publication_type] ?? ucwords(str_replace('_', ' ', (string) $pub->publication_type));
+                @endphp
+                <article class="p-4 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-400 tabular-nums">#{{ $publications->firstItem() + $index }}</span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $statusStyles[$pub->verification_status] ?? 'bg-slate-100 text-slate-700 border-slate-200' }}">
+                            {{ $statusNames[$pub->verification_status] ?? $pub->verification_status }}
+                        </span>
+                    </div>
+
+                    <h2 class="text-sm font-bold text-slate-900 leading-snug break-words">
+                        <a href="{{ route('dosen.publications.show', $pub) }}" class="hover:text-indigo-600">{{ $pub->title }}</a>
+                    </h2>
+
+                    <div class="text-xs text-slate-600 space-y-1">
+                        <p class="font-medium text-slate-800 break-words">
+                            {{ $pub->journal_name }} &bull; <span class="tabular-nums">{{ $pub->publication_year }}</span>
+                            @if($pub->volume) &bull; Vol. {{ $pub->volume }}{{ $pub->issue ? '('.$pub->issue.')' : '' }} @endif
+                        </p>
+                        <p class="break-words text-slate-500">{{ $pub->authors->pluck('author_name')->implode(', ') ?: '-' }}</p>
+                        @if($cleanDoi)
+                            <a href="https://doi.org/{{ $cleanDoi }}" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-600 hover:underline break-all inline-block">
+                                DOI: {{ $cleanDoi }}
+                            </a>
+                        @endif
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">{{ $typeLabel }}</span>
+                            @if($pub->quartile)
+                                <span class="px-2 py-0.5 rounded text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Scopus {{ $pub->quartile }}</span>
+                            @endif
+                            @if($pub->sinta_grade)
+                                <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">{{ $pub->sinta_grade }}</span>
+                            @endif
+                            @if($pub->file_path)
+                                <a href="{{ route('dosen.publications.file', [$pub, 'manuscript']) }}" target="_blank" rel="noopener noreferrer"
+                                   class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">PDF</a>
+                            @endif
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <a href="{{ route('dosen.publications.show', $pub) }}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold">Detail</a>
+                            @if($pub->verification_status !== 'approved' || auth()->user()->isAdminLppm())
+                                <a href="{{ route('dosen.publications.edit', $pub) }}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">Edit</a>
+                            @endif
+                        </div>
+                    </div>
+                </article>
+            @empty
+                <div class="p-10 text-center space-y-2">
+                    <p class="text-sm font-semibold text-slate-800">Belum ada publikasi ditemukan</p>
+                    <a href="{{ route('dosen.publications.create') }}" class="inline-block px-3.5 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold">
+                        + Tambah Sekarang
+                    </a>
+                </div>
+            @endforelse
+        </div>
+
+        <!-- Desktop Table (md+) -->
+        <div class="hidden md:block overflow-x-auto">
+            <table class="w-full lg:table-fixed text-left text-sm text-slate-700">
+                <thead class="bg-slate-50 border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <tr>
-                        <th class="py-3.5 px-4 w-12 text-center">No</th>
-                        <th class="py-3.5 px-4">Judul Artikel & Sumber</th>
-                        <th class="py-3.5 px-4">Kategori & Indeksasi</th>
-                        <th class="py-3.5 px-4">Tim Penulis</th>
-                        <th class="py-3.5 px-4 text-center">Berkas</th>
-                        <th class="py-3.5 px-4 text-center">Status</th>
-                        <th class="py-3.5 px-4 text-right">Aksi</th>
+                        <th scope="col" class="py-3 px-3 w-12 text-center">No</th>
+                        <th scope="col" class="py-3 px-4 w-[31%]">Judul Artikel &amp; Sumber</th>
+                        <th scope="col" class="py-3 px-3 w-[15%]">Kategori &amp; Indeksasi</th>
+                        <th scope="col" class="py-3 px-4 w-[21%]">Tim Penulis</th>
+                        <th scope="col" class="py-3 px-2 w-[7%] text-center">Berkas</th>
+                        <th scope="col" class="py-3 px-3 w-[12%] text-center">Status</th>
+                        <th scope="col" class="py-3 px-3 w-[10%] text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($publications as $index => $pub)
+                    @php
+                        $isLongTitle = mb_strlen((string) $pub->title) > 120;
+                        $cleanDoi = $pub->doi ? preg_replace('#^https?://(dx\.)?doi\.org/#i', '', $pub->doi) : null;
+                        $typeLabel = $pubTypeLabels[$pub->publication_type] ?? ucwords(str_replace('_', ' ', (string) $pub->publication_type));
+                    @endphp
                     <tr class="hover:bg-slate-50/70 transition">
 
                         <!-- Number -->
-                        <td class="py-4 px-4 text-center text-slate-400 font-medium">
+                        <td class="py-3.5 px-3 text-center align-top text-slate-400 font-semibold tabular-nums">
                             {{ $publications->firstItem() + $index }}
                         </td>
 
                         <!-- Title & Source -->
-                        <td class="py-4 px-4 max-w-sm">
-                            <a href="{{ route('dosen.publications.show', $pub) }}" class="font-bold text-slate-900 hover:text-indigo-600 leading-snug line-clamp-2 transition">
-                                {{ $pub->title }}
-                            </a>
-                            <div class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-slate-500">
+                        <td class="py-3.5 px-4 align-top" x-data="{ openTitle: false }">
+                            @if($isLongTitle)
+                                <a href="{{ route('dosen.publications.show', $pub) }}"
+                                   class="font-bold text-slate-900 hover:text-indigo-600 leading-snug break-words block transition"
+                                   :class="{ 'line-clamp-2': !openTitle }">
+                                    {{ $pub->title }}
+                                </a>
+                                <button type="button" @click="openTitle = !openTitle"
+                                    class="mt-1 text-xs font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
+                                    x-text="openTitle ? 'Ringkas' : 'Selengkapnya'"></button>
+                            @else
+                                <a href="{{ route('dosen.publications.show', $pub) }}" class="font-bold text-slate-900 hover:text-indigo-600 leading-snug break-words block transition">
+                                    {{ $pub->title }}
+                                </a>
+                            @endif
+                            <p class="mt-1 text-xs text-slate-500 leading-snug break-words">
                                 <span class="font-semibold text-slate-700">{{ $pub->journal_name }}</span>
-                                <span>&bull;</span>
-                                <span>{{ $pub->publication_year }}</span>
+                                &bull; <span class="tabular-nums">{{ $pub->publication_year }}</span>
                                 @if($pub->volume)
-                                    <span>&bull; Vol. {{ $pub->volume }}{{ $pub->issue ? '('.$pub->issue.')' : '' }}</span>
+                                    &bull; Vol. {{ $pub->volume }}{{ $pub->issue ? '('.$pub->issue.')' : '' }}
                                 @endif
-                            </div>
-                            @if($pub->doi)
-                            <div class="mt-1 flex items-center gap-1.5 text-sm text-blue-600">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                <a href="https://doi.org/{{ $pub->doi }}" target="_blank" class="hover:underline truncate max-w-[200px]">
-                                    {{ $pub->doi }}
+                            </p>
+                            @if($cleanDoi)
+                            <div class="mt-1">
+                                <a href="https://doi.org/{{ $cleanDoi }}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-blue-600 hover:underline break-all inline-block">
+                                    DOI: {{ $cleanDoi }}
                                 </a>
                             </div>
                             @endif
                         </td>
 
                         <!-- Category & Quartile -->
-                        <td class="py-4 px-4 whitespace-nowrap">
-                            <div class="space-y-1">
-                                <span class="inline-block px-2 py-0.5 rounded text-[10px] sm:text-sm font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200">
-                                    {{ str_replace('_', ' ', $pub->publication_type) }}
+                        <td class="py-3.5 px-3 align-top">
+                            <div class="space-y-1.5">
+                                <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 leading-snug break-words">
+                                    {{ $typeLabel }}
                                 </span>
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex flex-wrap items-center gap-1">
                                     @if($pub->quartile)
-                                        <span class="px-2 py-0.5 rounded text-[10px] sm:text-sm font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                                             Scopus {{ $pub->quartile }}
                                         </span>
                                     @endif
                                     @if($pub->sinta_grade)
-                                        <span class="px-2 py-0.5 rounded text-[10px] sm:text-sm font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                             {{ $pub->sinta_grade }}
                                         </span>
                                     @endif
@@ -155,73 +261,62 @@
                         </td>
 
                         <!-- Authors List -->
-                        <td class="py-4 px-4 max-w-xs">
-                            <ul class="space-y-1 text-sm">
-                                @foreach($pub->authors->take(3) as $author)
-                                <li class="flex items-center gap-1 text-slate-700 truncate">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $author->author_role === 'first_author' ? 'bg-indigo-500' : 'bg-slate-300' }}"></span>
-                                    <span class="truncate">{{ $author->author_name }}</span>
-                                    @if($author->author_type === 'student')
-                                        <span class="text-[10px] sm:text-sm px-1 py-0.2 rounded bg-amber-100 text-amber-800 font-medium">Mhs</span>
-                                    @endif
+                        <td class="py-3.5 px-4 align-top" x-data="{ openAuthors: false }">
+                            <ul class="space-y-1 text-xs">
+                                @foreach($pub->authors as $aIdx => $author)
+                                <li class="flex items-start gap-1.5 text-slate-700" @if($aIdx >= 3) x-show="openAuthors" x-cloak @endif>
+                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 {{ $author->author_role === 'first_author' ? 'bg-indigo-500' : 'bg-slate-300' }}"></span>
+                                    <span class="break-words leading-snug">
+                                        {{ $author->author_name }}
+                                        @if($author->author_type === 'student')
+                                            <span class="ml-1 text-[10px] px-1 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Mhs</span>
+                                        @endif
+                                    </span>
                                 </li>
                                 @endforeach
                                 @if($pub->authors->count() > 3)
-                                <li class="text-sm text-slate-400 italic">
-                                    + {{ $pub->authors->count() - 3 }} penulis lainnya
+                                <li class="pt-0.5">
+                                    <button type="button" @click="openAuthors = !openAuthors"
+                                        class="text-xs font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
+                                        x-text="openAuthors ? 'Ringkas' : '+{{ $pub->authors->count() - 3 }} penulis lainnya'"></button>
                                 </li>
                                 @endif
                             </ul>
                         </td>
 
                         <!-- Attachment PDF -->
-                        <td class="py-4 px-4 text-center whitespace-nowrap">
+                        <td class="py-3.5 px-2 text-center align-top">
                             @if($pub->file_path)
-                            <a href="{{ route('dosen.publications.file', [$pub, 'manuscript']) }}" target="_blank"
-                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-sm font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">
-                                <svg class="w-3.5 h-3.5 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
-                                <span>PDF</span>
+                            <a href="{{ route('dosen.publications.file', [$pub, 'manuscript']) }}" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">
+                                PDF
                             </a>
                             @else
-                            <span class="text-slate-400 text-sm italic">-</span>
+                            <span class="text-slate-400 italic">-</span>
                             @endif
                         </td>
 
                         <!-- Status Badge -->
-                        <td class="py-4 px-4 text-center whitespace-nowrap">
-                            @php
-                                $statusStyles = [
-                                    'approved' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                    'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
-                                    'revision' => 'bg-rose-50 text-rose-700 border-rose-200',
-                                    'rejected' => 'bg-slate-100 text-slate-700 border-slate-200',
-                                ];
-                                $statusNames = [
-                                    'approved' => 'Disetujui',
-                                    'pending' => 'Menunggu Validasi',
-                                    'revision' => 'Perlu Perbaikan',
-                                    'rejected' => 'Ditolak',
-                                ];
-                            @endphp
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-sm font-semibold border {{ $statusStyles[$pub->verification_status] ?? 'bg-slate-100 text-slate-700' }}">
+                        <td class="py-3.5 px-3 text-center align-top">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $statusStyles[$pub->verification_status] ?? 'bg-slate-100 text-slate-700 border-slate-200' }}">
                                 {{ $statusNames[$pub->verification_status] ?? $pub->verification_status }}
                             </span>
                         </td>
 
                         <!-- Actions -->
-                        <td class="py-4 px-4 text-right whitespace-nowrap">
-                            <div class="flex items-center justify-end gap-1.5">
+                        <td class="py-3.5 px-3 text-right align-top whitespace-nowrap">
+                            <div class="inline-flex items-center justify-end gap-1">
                                 <a href="{{ route('dosen.publications.show', $pub) }}"
-                                   title="Lihat Detail"
+                                   title="Lihat Detail" aria-label="Lihat detail publikasi"
                                    class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                 </a>
 
                                 @if($pub->verification_status !== 'approved' || auth()->user()->isAdminLppm())
                                 <a href="{{ route('dosen.publications.edit', $pub) }}"
-                                   title="Edit Data"
+                                   title="Edit Data" aria-label="Edit publikasi"
                                    class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-slate-100 rounded-lg transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 </a>
 
                                 <form method="POST" action="{{ route('dosen.publications.destroy', $pub) }}"
@@ -230,9 +325,9 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
-                                            title="Hapus Publikasi"
-                                            class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            title="Hapus Publikasi" aria-label="Hapus publikasi"
+                                            class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
                                 </form>
                                 @endif
@@ -245,10 +340,10 @@
                         <td colspan="7" class="py-12 text-center">
                             <div class="max-w-xs mx-auto space-y-2">
                                 <div class="h-12 w-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 </div>
                                 <p class="text-sm font-semibold text-slate-800">Belum ada publikasi ditemukan</p>
-                                <a href="{{ route('dosen.publications.create') }}" class="inline-block mt-2 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-sm font-semibold">
+                                <a href="{{ route('dosen.publications.create') }}" class="inline-block mt-2 px-3.5 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold">
                                     + Tambah Sekarang
                                 </a>
                             </div>
@@ -265,11 +360,12 @@
         </div>
         @endif
 
-    </div>
+    </section>
 
     <!-- Modal Pratinjau & Impor Publikasi SINTA & Google Scholar -->
     <div x-show="showModal"
          x-cloak
+         @keydown.escape.window="if(!importing) showModal = false"
          class="fixed inset-0 z-50 overflow-y-auto"
          aria-labelledby="modal-title" role="dialog" aria-modal="true"
          style="display: none;">
@@ -309,7 +405,8 @@
                     </div>
                     <button type="button"
                             @click="if(!importing) showModal = false"
-                            class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+                            aria-label="Tutup modal"
+                            class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
@@ -410,9 +507,9 @@
                                 <p class="text-lg sm:text-xl font-black text-emerald-700 mt-0.5" x-text="summary.total_new || 0"></p>
                             </div>
 
-                            <!-- Card 3: Sudah Ada di SIM-LPPM -->
+                            <!-- Card 3: Sudah Tersimpan -->
                             <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-center">
-                                <span class="text-[11px] sm:text-sm font-semibold uppercase tracking-wider text-slate-600">Sudah di SIM-LPPM</span>
+                                <span class="text-[11px] sm:text-sm font-semibold uppercase tracking-wider text-slate-600">Sudah Tersimpan</span>
                                 <p class="text-lg sm:text-xl font-black text-slate-700 mt-0.5" x-text="summary.total_existing || 0"></p>
                             </div>
 
@@ -478,7 +575,7 @@
                                                 <!-- Checkbox -->
                                                 <td class="py-3 px-3 text-center align-top">
                                                     <template x-if="article.is_already_imported">
-                                                        <span class="text-slate-400 font-bold" title="Artikel ini sudah ada di SIM-LPPM">&check;</span>
+                                                        <span class="text-slate-400 font-bold" title="Artikel ini sudah tersimpan di SENTRA KI">&check;</span>
                                                     </template>
                                                     <template x-if="!article.is_already_imported">
                                                         <input type="checkbox"
@@ -534,10 +631,10 @@
                                                     <!-- Quartile / Grade if present -->
                                                     <div class="flex items-center gap-1">
                                                         <template x-if="article.quartile">
-                                                            <span class="px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200" x-text="article.quartile"></span>
+                                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200" x-text="article.quartile"></span>
                                                         </template>
                                                         <template x-if="article.sinta_grade">
-                                                            <span class="px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200" x-text="article.sinta_grade"></span>
+                                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200" x-text="article.sinta_grade"></span>
                                                         </template>
                                                     </div>
                                                 </td>
@@ -551,7 +648,7 @@
                                                 <td class="py-3 px-3 text-center whitespace-nowrap align-top">
                                                     <template x-if="article.is_already_imported">
                                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] sm:text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                                                            Sudah di SIM-LPPM
+                                                            Sudah Tersimpan
                                                         </span>
                                                     </template>
                                                     <template x-if="!article.is_already_imported">
@@ -746,11 +843,11 @@ function publicationImportManager() {
         async executeImport() {
             if (this.selectedKeys.length === 0) return;
 
-            const selectedArticles = this.articles.filter(a =>
-                !a.is_already_imported && this.selectedKeys.includes(a.import_key)
-            );
+            const selectedImportKeys = this.articles
+                .filter(a => !a.is_already_imported && this.selectedKeys.includes(a.import_key))
+                .map(a => a.import_key);
 
-            if (selectedArticles.length === 0) return;
+            if (selectedImportKeys.length === 0) return;
 
             this.importing = true;
             this.errorMessage = '';
@@ -764,7 +861,7 @@ function publicationImportManager() {
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
                     body: JSON.stringify({
-                        articles: selectedArticles
+                        import_keys: selectedImportKeys
                     })
                 });
 

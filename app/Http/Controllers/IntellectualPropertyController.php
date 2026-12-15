@@ -283,16 +283,23 @@ class IntellectualPropertyController extends Controller
                 'verification_status' => $statusAfter,
             ]);
 
-            // Re-sync inventors
+            // Re-sync inventors preserving the IPR owner's lecturer attribution (never the editing admin's)
             $intellectualProperty->inventors()->delete();
-            $lecturer = Auth::user()->lecturer;
+            $owner = $intellectualProperty->user()->with('lecturer')->first();
+            $lecturer = $owner?->lecturer;
+            $ownerName = $owner?->name ?? '';
+            $lecturerFullName = $lecturer?->full_name ?? '';
+            $ownerAssigned = false;
 
             foreach ($validated['inventors'] as $index => $inventorData) {
                 $lecturerId = null;
-                if ($inventorData['type'] === 'internal_lecturer' && $lecturer && (
-                    stripos($inventorData['name'], Auth::user()->name) !== false || $index === 0
+                if (!$ownerAssigned && $inventorData['type'] === 'internal_lecturer' && $lecturer && (
+                    ($ownerName !== '' && stripos($inventorData['name'], $ownerName) !== false)
+                    || ($lecturerFullName !== '' && stripos($inventorData['name'], $lecturerFullName) !== false)
+                    || $index === 0
                 )) {
                     $lecturerId = $lecturer->id;
+                    $ownerAssigned = true;
                 }
 
                 IprInventor::create([
@@ -345,16 +352,29 @@ class IntellectualPropertyController extends Controller
             return redirect()->back()->withErrors(['error' => 'Data KI yang sudah disetujui tidak dapat dihapus.']);
         }
 
-        if ($intellectualProperty->certificate_file && Storage::disk('private')->exists($intellectualProperty->certificate_file)) {
-            Storage::disk('private')->delete($intellectualProperty->certificate_file);
-        }
+        $filesToDelete = array_values(array_filter([
+            $intellectualProperty->certificate_file,
+            $intellectualProperty->description_file,
+        ]));
 
-        if ($intellectualProperty->description_file && Storage::disk('private')->exists($intellectualProperty->description_file)) {
-            Storage::disk('private')->delete($intellectualProperty->description_file);
-        }
+        DB::transaction(function () use ($intellectualProperty, &$filesToDelete) {
+            foreach ($intellectualProperty->revisionComments as $comment) {
+                if ($comment->attachment_path) {
+                    $filesToDelete[] = $comment->attachment_path;
+                }
+            }
+            $intellectualProperty->revisionComments()->delete();
+            $intellectualProperty->inventors()->delete();
+            $intellectualProperty->delete();
 
-        $intellectualProperty->inventors()->delete();
-        $intellectualProperty->delete();
+            DB::afterCommit(function () use ($filesToDelete) {
+                foreach ($filesToDelete as $path) {
+                    if ($path && Storage::disk('private')->exists($path)) {
+                        Storage::disk('private')->delete($path);
+                    }
+                }
+            });
+        });
 
         return redirect()->route('dosen.ipr.index')
             ->with('success', 'Data karya KI berhasil dihapus.');

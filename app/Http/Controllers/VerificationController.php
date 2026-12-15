@@ -361,6 +361,15 @@ class VerificationController extends Controller
 
         $deletedCount = $query->delete();
 
+        if ($deletedCount > 0) {
+            \Illuminate\Support\Facades\Log::warning('Verification logs purged', [
+                'actor_id' => Auth::id(),
+                'actor_email' => Auth::user()?->email,
+                'older_than' => $validated['older_than'],
+                'deleted_count' => $deletedCount,
+            ]);
+        }
+
         if ($deletedCount === 0) {
             return redirect()->route('verification.logs')
                 ->with('info', "Tidak ada log verifikasi ({$scopeLabel}) yang perlu dihapus.");

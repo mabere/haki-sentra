@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Dashboard' }} - {{ app_setting('app_name', 'SIM-KIPUB') }}</title>
+    <title>{{ $title ?? 'Dashboard' }} - {{ app_setting('app_name', 'Sentra KI') }}</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ app_setting_logo('favicon') }}">
@@ -16,7 +16,7 @@
     @livewireStyles
 </head>
 
-<body class="h-full font-sans antialiased text-slate-800 flex" x-data="{ sidebarOpen: false }">
+<body class="h-full font-sans antialiased text-slate-800 flex" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
 
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="sidebarOpen" x-transition:enter="transition-opacity ease-linear duration-300"
@@ -27,7 +27,7 @@
 
     <!-- Sidebar Navigation -->
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-        class="fixed inset-y-0 left-0 z-50 w-72 bg-[#203345] text-slate-100 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 border-r border-[#172635]">
+        class="fixed inset-y-0 left-0 z-50 w-72 bg-[#203345] text-slate-100 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 border-r border-[#172635] print:hidden">
 
         <!-- App Logo & Brand (SISTER Style Banner with Official Logo) -->
         <div
@@ -408,7 +408,7 @@
 
         <!-- Top Navbar (SISTER Clean Light Header) -->
         <header
-            class="min-h-[4.75rem] py-3.5 px-6 sm:px-8 bg-white/95 backdrop-blur-md border-b border-slate-200/90 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
+            class="min-h-[4.75rem] py-3.5 px-6 sm:px-8 bg-white/95 backdrop-blur-md border-b border-slate-200/90 flex items-center justify-between sticky top-0 z-30 shadow-2xs print:hidden">
             <div class="flex items-center gap-4">
                 <button type="button" @click="sidebarOpen = true" aria-label="Buka menu navigasi"
                     class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition">
@@ -418,8 +418,8 @@
                     </svg>
                 </button>
                 <div>
-                    <h1 class="text-base sm:text-lg md:text-xl font-bold text-slate-900 tracking-tight leading-snug">
-                        {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</h1>
+                    <p class="text-base sm:text-lg md:text-xl font-bold text-slate-900 tracking-tight leading-snug">
+                        {{ app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi') }}</p>
                     <nav class="flex items-center gap-1.5 text-sm text-slate-500 font-medium mt-1">
                         <a href="{{ route('dashboard') }}"
                             class="inline-flex items-center gap-1 text-slate-500 hover:text-blue-700 transition">
@@ -623,8 +623,8 @@
         </main>
 
         <!-- Footer -->
-        <footer class="mt-auto border-t border-slate-200 bg-white py-4 px-6 text-center text-sm text-slate-500">
-            &copy; {{ date('Y') }} {{ app_setting('app_name', 'SIM-KIPUB') }} &bull;
+        <footer class="mt-auto border-t border-slate-200 bg-white py-4 px-6 text-center text-sm text-slate-500 print:hidden">
+            &copy; {{ date('Y') }} {{ app_setting('app_name', 'Sentra KI') }} &bull;
             {{ app_setting('lppm_name', 'Lembaga Penelitian dan Pengabdian kepada Masyarakat (LPPM)') }}
             {{ app_setting('institution_name', 'Universitas Panca Sakti') }}.
             Dilindungi Hak Cipta.

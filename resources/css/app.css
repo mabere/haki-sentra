@@ -13,3 +13,7 @@
     --color-gold-500: #f59e0b;
     --color-gold-600: #d97706;
 }
+
+[x-cloak] {
+    display: none !important;
+}

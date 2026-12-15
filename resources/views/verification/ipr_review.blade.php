@@ -19,7 +19,7 @@
 
             @if ($intellectualProperty->verification_status === 'approved')
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('verification.ipr.certificate', $intellectualProperty) }}" target="_blank"
+                    <a href="{{ route('verification.ipr.certificate', $intellectualProperty) }}" target="_blank" rel="noopener noreferrer"
                         class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold text-sm rounded-xl shadow-md transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -82,7 +82,7 @@
                             ($intellectualProperty->application_number ?? '-') .
                             ').';
                     @endphp
-                    <a href="https://wa.me/{{ $cleanPhone }}?text={{ urlencode($waText) }}" target="_blank"
+                    <a href="https://wa.me/{{ $cleanPhone }}?text={{ urlencode($waText) }}" target="_blank" rel="noopener noreferrer"
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold text-sm border border-emerald-200 transition">
                         <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
                             <path
@@ -176,6 +176,7 @@
                 <span class="text-sm text-slate-500">{{ $intellectualProperty->inventors->count() }} Inventor
                     Terdaftar</span>
             </div>
+            <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-700">
                 <thead class="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500">
                     <tr>
@@ -219,6 +220,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
 
         <!-- Certificate & Document Attachments Check -->
@@ -236,7 +238,7 @@
                 </div>
 
                 @if ($intellectualProperty->certificate_file)
-                    <a href="{{ route('verification.ipr.file', [$intellectualProperty, 'certificate']) }}" target="_blank"
+                    <a href="{{ route('verification.ipr.file', [$intellectualProperty, 'certificate']) }}" target="_blank" rel="noopener noreferrer"
                         class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
                         Unduh PDF &rarr;
                     </a>
@@ -259,7 +261,7 @@
 
                 @if ($intellectualProperty->description_file)
                     <a href="{{ route('verification.ipr.file', [$intellectualProperty, 'description']) }}"
-                        target="_blank"
+                        target="_blank" rel="noopener noreferrer"
                         class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
                         Unduh PDF &rarr;
                     </a>

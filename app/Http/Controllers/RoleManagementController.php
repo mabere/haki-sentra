@@ -11,6 +11,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class RoleManagementController extends Controller
 {
@@ -75,6 +76,14 @@ class RoleManagementController extends Controller
         }
 
         $user->syncRoles($selectedRoles);
+
+        if ($user->id !== Auth::id()) {
+            try {
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            } catch (\Throwable $e) {
+                // Ignore if sessions table is not used by the active session driver
+            }
+        }
 
         $roleNames = Role::whereIn('slug', $selectedRoles)->pluck('name')->implode(', ');
 

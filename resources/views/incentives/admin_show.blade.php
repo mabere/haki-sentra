@@ -124,7 +124,7 @@
                         <div class="p-3.5 rounded-xl bg-white border border-emerald-100 space-y-1">
                             <span class="text-slate-400 font-semibold text-sm block">Bukti Transfer Bank</span>
                             @if ($incentiveRequest->transfer_proof_file)
-                                <a href="{{ route('admin.incentives.file', [$incentiveRequest, 'proof']) }}" target="_blank"
+                                <a href="{{ route('admin.incentives.file', [$incentiveRequest, 'proof']) }}" target="_blank" rel="noopener noreferrer"
                                     class="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-800 pt-1">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                     <span>Unduh Bukti Transfer</span>

@@ -93,14 +93,14 @@
                         <label class="block text-sm font-semibold uppercase tracking-wider text-slate-700 mb-1">
                             Status Permohonan DJKI <span class="text-rose-500">*</span>
                         </label>
+                        @php $selectedDjkiStatus = old('djki_status', 'draft'); @endphp
                         <select name="djki_status" required
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
-                            <option value="draft">Draft (Belum Diajukan)</option>
-                            <option value="diajukan">Diajukan ke DJKI</option>
-                            <option value="pemeriksaan_formal">Pemeriksaan Formal</option>
-                            <option value="pemeriksaan_substantif">Pemeriksaan Substantif</option>
-                            <option value="granted" selected>Diberi (Granted / Sertifikat Terbit)</option>
-                            <option value="ditolak">Ditolak / Ditarik Kembali</option>
+                            <option value="draft" {{ $selectedDjkiStatus === 'draft' ? 'selected' : '' }}>Draft (Belum Diajukan)</option>
+                            <option value="diajukan" {{ $selectedDjkiStatus === 'diajukan' ? 'selected' : '' }}>Diajukan ke DJKI</option>
+                            <option value="pemeriksaan" {{ $selectedDjkiStatus === 'pemeriksaan' ? 'selected' : '' }}>Dalam Pemeriksaan</option>
+                            <option value="granted" {{ $selectedDjkiStatus === 'granted' ? 'selected' : '' }}>Diberi (Granted / Sertifikat Terbit)</option>
+                            <option value="ditolak" {{ $selectedDjkiStatus === 'ditolak' ? 'selected' : '' }}>Ditolak / Ditarik Kembali</option>
                         </select>
                     </div>
 
@@ -291,17 +291,27 @@
 
     </div>
 
+    @php
+        $initialIprType = old('ipr_type', 'hak_cipta');
+        $initialInventors = old('inventors');
+        if (!is_array($initialInventors) || empty($initialInventors)) {
+            $initialInventors = [[
+                'name' => $lecturer ? $lecturer->full_name : auth()->user()->name,
+                'type' => 'internal_lecturer',
+                'role' => 'inventor_utama',
+                'contribution_percentage' => 100,
+                'affiliation' => 'Universitas',
+            ]];
+        } else {
+            $initialInventors = array_values($initialInventors);
+        }
+    @endphp
+
     <script>
         function iprForm() {
             return {
-                iprType: 'hak_cipta',
-                inventors: [{
-                    name: @json($lecturer ? $lecturer->full_name : auth()->user()->name),
-                    type: 'internal_lecturer',
-                    role: 'inventor_utama',
-                    contribution_percentage: 100,
-                    affiliation: 'Universitas'
-                }],
+                iprType: @json($initialIprType),
+                inventors: @json($initialInventors),
                 addInventor() {
                     this.inventors.push({
                         name: '',

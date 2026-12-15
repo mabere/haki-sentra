@@ -164,7 +164,7 @@
 
                         @if (app_setting('app_logo'))
                             <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end">
-                                <button type="submit" formaction="{{ route('admin.settings.reset-file', 'logo') }}"
+                                <button type="submit" formnovalidate formaction="{{ route('admin.settings.reset-file', 'logo') }}"
                                     onclick="return confirm('Apakah Anda yakin ingin mengembalikan logo ke standar awal sistem?')"
                                     class="text-sm text-rose-600 hover:text-rose-800 font-semibold inline-flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -227,7 +227,7 @@
 
                         @if (app_setting('app_favicon'))
                             <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end">
-                                <button type="submit" formaction="{{ route('admin.settings.reset-file', 'favicon') }}"
+                                <button type="submit" formnovalidate formaction="{{ route('admin.settings.reset-file', 'favicon') }}"
                                     onclick="return confirm('Kembalikan favicon ke standar awal?')"
                                     class="text-sm text-rose-600 hover:text-rose-800 font-semibold inline-flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -550,7 +550,7 @@
 
                         @if (app_setting_signature())
                             <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end">
-                                <button type="submit" formaction="{{ route('admin.settings.reset-file', 'signature') }}"
+                                <button type="submit" formnovalidate formaction="{{ route('admin.settings.reset-file', 'signature') }}"
                                     onclick="return confirm('Hapus file tanda tangan & stempel grafis dan gunakan cap teks standar?')"
                                     class="text-sm text-rose-600 hover:text-rose-800 font-semibold inline-flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

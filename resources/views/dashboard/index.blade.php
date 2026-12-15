@@ -42,12 +42,12 @@
         <!-- Quick Action Buttons -->
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 shrink-0">
             @if(auth()->user()->isDosen())
-                <a href="{{ route('dosen.publications.index') }}"
+                <a href="{{ route('dosen.publications.create') }}"
                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-2xs transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     <span>Tambah Publikasi</span>
                 </a>
-                <a href="{{ route('dosen.ipr.index') }}"
+                <a href="{{ route('dosen.ipr.create') }}"
                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-2xs transition">
                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>Input Karya KI</span>
@@ -323,6 +323,11 @@
             : ($dashboardRole === 'pimpinan' ? route('reports.summary') : route('dosen.ipr.index'));
 
         $iprTypeLabels = [
+            'hak_cipta' => 'Hak Cipta',
+            'paten' => 'Paten Biasa',
+            'paten_sederhana' => 'Paten Sederhana',
+            'desain_industri' => 'Desain Industri',
+            'merek' => 'Merek Dagang',
             'copyright' => 'Hak Cipta',
             'patent' => 'Paten Biasa',
             'simple_patent' => 'Paten Sederhana',
@@ -332,9 +337,12 @@
 
         $djkiStatusLabels = [
             'draft' => 'Draf',
+            'diajukan' => 'Diajukan',
+            'pemeriksaan' => 'Dalam Pemeriksaan',
             'submitted' => 'Diajukan',
             'registered' => 'Terdaftar',
             'granted' => 'Terbit / Granted',
+            'ditolak' => 'Ditolak',
             'rejected' => 'Ditolak',
         ];
     @endphp
@@ -424,7 +432,7 @@
                             {{ $ipr->title }}
                         </h4>
 
-                        <span class="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-lg text-sm font-semibold border {{ $ipr->djki_status === 'granted' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ($ipr->djki_status === 'rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-blue-50 text-blue-700 border-blue-200') }}">
+                        <span class="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-lg text-sm font-semibold border {{ $ipr->djki_status === 'granted' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (in_array($ipr->djki_status, ['rejected', 'ditolak'], true) ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-blue-50 text-blue-700 border-blue-200') }}">
                             {{ $djkiStatusLabels[$ipr->djki_status] ?? ucfirst($ipr->djki_status) }}
                         </span>
                     </div>
@@ -470,6 +478,7 @@
                 $incentiveStatusStyle = [
                     'submitted' => 'bg-amber-50 text-amber-700 border-amber-200',
                     'verified' => 'bg-blue-50 text-blue-700 border-blue-200',
+                    'approved_finance' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                     'approved' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                     'disbursed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                     'rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -477,6 +486,7 @@
                 $incentiveStatusLabel = [
                     'submitted' => 'Diajukan',
                     'verified' => 'Diverifikasi',
+                    'approved_finance' => 'Disetujui Keuangan',
                     'approved' => 'Disetujui',
                     'disbursed' => 'Dicairkan',
                     'rejected' => 'Ditolak',
@@ -521,9 +531,18 @@
 
 @push('scripts')
 @if($dashboardRole !== 'dosen')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Chart === 'undefined') {
+        document.querySelectorAll('canvas').forEach(function (canvas) {
+            const msg = document.createElement('p');
+            msg.className = 'text-xs text-slate-400 text-center py-8';
+            msg.textContent = 'Grafik tidak dapat dimuat (jaringan offline).';
+            canvas.replaceWith(msg);
+        });
+        return;
+    }
     const years = @json($analytics['years'] ?? []);
     const trendPub = @json($analytics['trend_publications'] ?? []);
     const trendIpr = @json($analytics['trend_ipr'] ?? []);

@@ -12,8 +12,11 @@ use App\Models\Faculty;
 use App\Models\Lecturer;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rules\Password;
 
 class LecturerManagementController extends Controller
 {
@@ -77,7 +80,7 @@ class LecturerManagementController extends Controller
             'scopus_id' => ['nullable', 'string', 'max:50'],
             'google_scholar_id' => ['nullable', 'string', 'max:50'],
             'orcid_id' => ['nullable', 'string', 'max:50'],
-            'password' => ['required', 'string', 'min:12', 'max:128'],
+            'password' => ['required', 'string', 'min:12', 'max:128', Password::defaults()],
         ], [
             'email.unique' => 'Email ini sudah terdaftar di sistem.',
             'nidn.unique' => 'NIDN ini sudah terdaftar di sistem.',
@@ -132,7 +135,7 @@ class LecturerManagementController extends Controller
             'scopus_id' => ['nullable', 'string', 'max:50'],
             'google_scholar_id' => ['nullable', 'string', 'max:50'],
             'orcid_id' => ['nullable', 'string', 'max:50'],
-            'password' => ['nullable', 'string', 'min:12', 'max:128'],
+            'password' => ['nullable', 'string', 'min:12', 'max:128', Password::defaults()],
         ]);
 
         DB::transaction(function () use ($validated, $lecturer) {
@@ -173,6 +176,26 @@ class LecturerManagementController extends Controller
     public function toggleStatus(Lecturer $lecturer)
     {
         $user = $lecturer->user;
+
+        if ($user->id === Auth::id() && $user->is_active) {
+            return redirect()->route('admin.lecturers.index')
+                ->withErrors(['error' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.']);
+        }
+
+        if ($user->is_active && $user->isAdminLppm()) {
+            $activeAdmins = User::where('is_active', true)
+                ->where(function ($q) {
+                    $q->where('role', 'admin_lppm')
+                        ->orWhereHas('roles', fn ($rq) => $rq->where('slug', 'admin_lppm'));
+                })
+                ->count();
+
+            if ($activeAdmins <= 1) {
+                return redirect()->route('admin.lecturers.index')
+                    ->withErrors(['error' => 'Tidak dapat menonaktifkan satu-satunya Admin Sentra KI yang aktif.']);
+            }
+        }
+
         $user->is_active = !$user->is_active;
         $user->save();
 
@@ -202,19 +225,35 @@ class LecturerManagementController extends Controller
     }
 
     /**
-     * Sinkronisasi massal seluruh dosen aktif.
+     * Sinkronisasi massal seluruh dosen aktif yang memiliki ID akademik valid.
      */
     public function syncAll(\App\Services\AcademicProfileSyncService $syncService)
     {
-        $lecturers = Lecturer::whereNotNull('sinta_id')->orWhereNotNull('google_scholar_id')->get();
         $synced = 0;
+        $failed = 0;
 
-        foreach ($lecturers as $lecturer) {
-            $syncService->sync($lecturer);
-            $synced++;
+        Lecturer::query()
+            ->where(function ($q) {
+                $q->where(fn ($s) => $s->whereNotNull('sinta_id')->where('sinta_id', '!=', ''))
+                    ->orWhere(fn ($g) => $g->whereNotNull('google_scholar_id')->where('google_scholar_id', '!=', ''));
+            })
+            ->chunkById(25, function ($lecturers) use ($syncService, &$synced, &$failed) {
+                foreach ($lecturers as $lecturer) {
+                    try {
+                        $syncService->sync($lecturer);
+                        $synced++;
+                    } catch (\Throwable $e) {
+                        $failed++;
+                        Log::warning("Bulk academic sync failed for lecturer {$lecturer->id}: {$e->getMessage()}");
+                    }
+                }
+            });
+
+        $msg = "Sinkronisasi massal selesai untuk {$synced} dosen.";
+        if ($failed > 0) {
+            $msg .= " ({$failed} gagal dan dicatat di log.)";
         }
 
-        return redirect()->route('admin.lecturers.index')
-            ->with('success', "Sinkronisasi massal berhasil dijalankan untuk {$synced} dosen.");
+        return redirect()->route('admin.lecturers.index')->with('success', $msg);
     }
 }

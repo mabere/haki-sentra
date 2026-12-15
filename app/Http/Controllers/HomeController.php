@@ -23,9 +23,9 @@ class HomeController extends Controller
     {
         $stats = Cache::remember('home_ipr_stats', 300, function () {
             return [
-                'copyright_count' => IntellectualProperty::where('ipr_type', 'hak_cipta')->count(),
-                'patent_count' => IntellectualProperty::whereIn('ipr_type', ['paten', 'paten_sederhana'])->count(),
-                'brand_count' => IntellectualProperty::whereIn('ipr_type', ['merek', 'desain_industri'])->count(),
+                'copyright_count' => IntellectualProperty::approved()->whereIn('ipr_type', ['hak_cipta', 'copyright'])->count(),
+                'patent_count' => IntellectualProperty::approved()->whereIn('ipr_type', ['paten', 'paten_sederhana', 'patent', 'simple_patent'])->count(),
+                'brand_count' => IntellectualProperty::approved()->whereIn('ipr_type', ['merek', 'desain_industri', 'trademark', 'industrial_design'])->count(),
             ];
         });
 

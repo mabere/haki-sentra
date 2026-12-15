@@ -101,17 +101,17 @@ class Lecturer extends Model
 
     public function getSintaUrlAttribute(): ?string
     {
-        return $this->sinta_id ? "https://sinta.kemdiktisaintek.go.id/authors/profile/{$this->sinta_id}" : null;
+        return $this->sinta_id ? 'https://sinta.kemdiktisaintek.go.id/authors/profile/' . rawurlencode(trim($this->sinta_id)) : null;
     }
 
     public function getScholarUrlAttribute(): ?string
     {
-        return $this->google_scholar_id ? "https://scholar.google.com/citations?user={$this->google_scholar_id}" : null;
+        return $this->google_scholar_id ? 'https://scholar.google.com/citations?user=' . rawurlencode(trim($this->google_scholar_id)) : null;
     }
 
     public function getScopusUrlAttribute(): ?string
     {
-        return $this->scopus_id ? "https://www.scopus.com/authid/detail.uri?authorId={$this->scopus_id}" : null;
+        return $this->scopus_id ? 'https://www.scopus.com/authid/detail.uri?authorId=' . rawurlencode(trim($this->scopus_id)) : null;
     }
 }
 

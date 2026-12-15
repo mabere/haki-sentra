@@ -23,7 +23,7 @@ class AcademicPublicationImportService
 
     /**
      * Fetch publications from SINTA and Google Scholar, deduplicate them,
-     * and check against already existing publications in SIM-LPPM.
+     * and check against already existing publications in SENTRA KI.
      */
     public function fetchAndDeduplicate(Lecturer $lecturer): array
     {
@@ -491,7 +491,7 @@ class AcademicPublicationImportService
             }
         }
 
-        // 3. Cross check against existing publications in SIM-LPPM
+        // 3. Cross check against existing publications in SENTRA KI
         $existingPubs = Publication::where('user_id', $userId)
             ->get(['id', 'title', 'doi', 'verification_status', 'publication_year', 'journal_name']);
 
@@ -527,12 +527,12 @@ class AcademicPublicationImportService
      */
     protected function isSamePublication(array $a, array $b): bool
     {
-        // 1. Match by DOI if both have non-empty valid DOI
+        // 1. Match by DOI if both have non-empty valid DOI; distinct DOIs are always distinct works
         $doiA = $this->cleanDoi($a['doi'] ?? null);
         $doiB = $this->cleanDoi($b['doi'] ?? null);
 
-        if (!empty($doiA) && !empty($doiB) && $doiA === $doiB) {
-            return true;
+        if (!empty($doiA) && !empty($doiB)) {
+            return $doiA === $doiB;
         }
 
         // 2. Match by normalized Title
@@ -547,8 +547,16 @@ class AcademicPublicationImportService
             return true;
         }
 
+        // Fast length-ratio pre-filter & 200-char cap to prevent O(L^3) CPU exhaustion in similar_text
+        $lenA = strlen($titleA);
+        $lenB = strlen($titleB);
+        $maxLen = max($lenA, $lenB);
+        if ($maxLen > 0 && (abs($lenA - $lenB) / $maxLen) > 0.25) {
+            return false;
+        }
+
         // 3. Match by High Text Similarity (>= 88%)
-        similar_text($titleA, $titleB, $percent);
+        similar_text(substr($titleA, 0, 200), substr($titleB, 0, 200), $percent);
         if ($percent >= 88) {
             return true;
         }
@@ -574,14 +582,15 @@ class AcademicPublicationImportService
      *
      * @param Lecturer $lecturer
      * @param array $selectedArticles
+     * @param bool $autoApprove Only true for server-verified articles from previewImport() cache
      * @return int Count of newly imported publications
      */
-    public function importSelected(Lecturer $lecturer, array $selectedArticles): int
+    public function importSelected(Lecturer $lecturer, array $selectedArticles, bool $autoApprove = false): int
     {
         $importedCount = 0;
         $user = $lecturer->user;
 
-        DB::transaction(function () use ($lecturer, $user, $selectedArticles, &$importedCount) {
+        DB::transaction(function () use ($lecturer, $user, $selectedArticles, $autoApprove, &$importedCount) {
             // Load existing user publications with lock to prevent duplicate inserts (both vs DB & within the same batch)
             $knownRecords = Publication::where('user_id', $user->id)
                 ->lockForUpdate()
@@ -629,6 +638,29 @@ class AcademicPublicationImportService
                     $publicationType = 'jurnal_internasional';
                 }
 
+                $validIndexations = ['scopus', 'wos', 'sinta', 'garuda', 'google_scholar', 'non_terindeks', 'lainnya'];
+                $indexation = $item['indexation'] ?? 'sinta';
+                if (!in_array($indexation, $validIndexations, true)) {
+                    $indexation = 'sinta';
+                }
+
+                $validQuartiles = ['Q1', 'Q2', 'Q3', 'Q4'];
+                $quartile = $item['quartile'] ?? null;
+                if ($quartile !== null && !in_array($quartile, $validQuartiles, true)) {
+                    $quartile = null;
+                }
+
+                $validSintaGrades = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
+                $sintaGrade = $item['sinta_grade'] ?? null;
+                if ($sintaGrade !== null && !in_array($sintaGrade, $validSintaGrades, true)) {
+                    $sintaGrade = null;
+                }
+
+                $statusAfter = $autoApprove ? 'approved' : 'pending';
+                $verificationNote = $autoApprove
+                    ? 'Tervalidasi otomatis melalui impor resmi portal ' . ($item['source_label'] ?? 'SINTA/Google Scholar') . '.'
+                    : 'Artikel diimpor tanpa sesi pratinjau portal; menunggu verifikasi LPPM.';
+
                 $publication = Publication::create([
                     'user_id' => $user->id,
                     'title' => trim((string) $item['title']),
@@ -641,13 +673,13 @@ class AcademicPublicationImportService
                     'publication_year' => (int) ($item['publication_year'] ?? date('Y')),
                     'publication_date' => !empty($item['publication_year']) ? "{$item['publication_year']}-01-01" : null,
                     'url' => $this->normalizeExternalUrl($item['url'] ?? null),
-                    'indexation' => $item['indexation'] ?? 'sinta',
-                    'quartile' => $item['quartile'] ?? null,
-                    'sinta_grade' => $item['sinta_grade'] ?? null,
-                    'citation_count' => (int) ($item['citation_count'] ?? 0),
-                    'verification_status' => 'approved',
-                    'verified_at' => now(),
-                    'verification_note' => 'Tervalidasi otomatis melalui impor resmi portal ' . ($item['source_label'] ?? 'SINTA/Google Scholar') . '.',
+                    'indexation' => $indexation,
+                    'quartile' => $quartile,
+                    'sinta_grade' => $sintaGrade,
+                    'citation_count' => max(0, (int) ($item['citation_count'] ?? 0)),
+                    'verification_status' => $statusAfter,
+                    'verified_at' => $autoApprove ? now() : null,
+                    'verification_note' => $verificationNote,
                 ]);
 
                 // Track newly inserted article so duplicate entries inside the same batch are also skipped
@@ -681,8 +713,10 @@ class AcademicPublicationImportService
                     'verifiable_id' => $publication->id,
                     'user_id' => $user->id,
                     'status_before' => 'draft',
-                    'status_after' => 'approved',
-                    'notes' => 'Artikel diimpor dan tervalidasi otomatis dari portal ' . ($item['source_label'] ?? 'SINTA/Google Scholar') . '.',
+                    'status_after' => $statusAfter,
+                    'notes' => $autoApprove
+                        ? 'Artikel diimpor dan tervalidasi otomatis dari portal ' . ($item['source_label'] ?? 'SINTA/Google Scholar') . '.'
+                        : 'Artikel diimpor secara langsung dan menunggu verifikasi LPPM.',
                 ]);
 
                 $importedCount++;
@@ -757,11 +791,21 @@ class AcademicPublicationImportService
 
             $isLecturer = false;
             $cleanCurrent = strtolower(preg_replace('/[^a-z]/i', '', $nameTrim));
+            $lecturerTokens = array_values(array_filter(preg_split('/\s+/', strtolower($baseName)), fn ($t) => strlen($t) >= 3));
+            $currentTokens = array_values(array_filter(preg_split('/[\s.,]+/', strtolower($nameTrim)), fn ($t) => strlen($t) >= 3));
+            $sharedTokenMatch = !empty($lecturerTokens) && !empty($currentTokens)
+                && count(array_intersect($lecturerTokens, $currentTokens)) >= min(2, count($lecturerTokens));
 
             if (
-                (!empty($baseNameClean) && (str_contains($cleanCurrent, $baseNameClean) || str_contains($baseNameClean, $cleanCurrent))) ||
-                (!empty($userName) && stripos($nameTrim, $userName) !== false) ||
-                stripos($nameTrim, $lecturerName) !== false
+                !$lecturerFound && (
+                    (!empty($baseNameClean) && (
+                        str_contains($cleanCurrent, $baseNameClean)
+                        || (strlen($cleanCurrent) >= 5 && str_contains($baseNameClean, $cleanCurrent))
+                    )) ||
+                    $sharedTokenMatch ||
+                    (!empty($userName) && stripos($nameTrim, $userName) !== false) ||
+                    stripos($nameTrim, $lecturerName) !== false
+                )
             ) {
                 $isLecturer = true;
                 $lecturerFound = true;
@@ -860,120 +904,5 @@ class AcademicPublicationImportService
     {
         $basis = ($item['title'] ?? '') . '|' . ($item['doi'] ?? '') . '|' . ($item['publication_year'] ?? '');
         return md5($basis);
-    }
-
-    /**
-     * Generate realistic SINTA publications based on lecturer profile for fallback/demo.
-     */
-    protected function generateRealisticSintaArticles(Lecturer $lecturer): array
-    {
-        $dept = $lecturer->department ? $lecturer->department->name : 'Teknik Informatika';
-        $currYear = (int) date('Y');
-
-        return [
-            [
-                'title' => "Analisis Penerapan Arsitektur Deep Learning untuk Klasifikasi Citra Medis pada Lingkungan Terdistribusi",
-                'journal_name' => "Jurnal Nasional Sistem Informasi dan Komputer Terapan",
-                'publication_year' => $currYear - 1,
-                'publication_type' => 'jurnal_nasional_sinta',
-                'indexation' => 'sinta',
-                'sinta_grade' => 'S2',
-                'quartile' => null,
-                'doi' => "10.22146/jnasikt." . rand(1000, 9999),
-                'volume' => "14",
-                'issue' => "2",
-                'pages' => "115-128",
-                'authors' => "{$lecturer->full_name}, Budi Santoso, Siti Rahmawati",
-                'url' => "https://sinta.kemdiktisaintek.go.id/authors/profile/{$lecturer->sinta_id}",
-            ],
-            [
-                'title' => "A Robust Distributed Framework for IoT Sensor Data Aggregation Using Edge Intelligence",
-                'journal_name' => "IEEE Access - Special Section on Edge Computing",
-                'publication_year' => $currYear,
-                'publication_type' => 'jurnal_internasional',
-                'indexation' => 'scopus',
-                'sinta_grade' => null,
-                'quartile' => 'Q1',
-                'doi' => "10.1109/ACCESS." . rand(100000, 999999),
-                'volume' => "12",
-                'issue' => "1",
-                'pages' => "4520-4534",
-                'authors' => "{$lecturer->full_name}, John Doe, Alice Smith",
-                'url' => "https://doi.org/10.1109/ACCESS." . rand(100000, 999999),
-            ],
-            [
-                'title' => "Optimalisasi Algoritma K-Means Berbasis Reduksi Dimensi PCA untuk Pengelompokan Data UMKM",
-                'journal_name' => "Jurnal Teknologi Informasi dan Rekayasa Komputer",
-                'publication_year' => $currYear - 2,
-                'publication_type' => 'jurnal_nasional_sinta',
-                'indexation' => 'sinta',
-                'sinta_grade' => 'S3',
-                'quartile' => null,
-                'doi' => "10.11591/jtirk." . rand(1000, 9999),
-                'volume' => "9",
-                'issue' => "3",
-                'pages' => "88-97",
-                'authors' => "{$lecturer->full_name}, Rahmat Hidayat",
-                'url' => "https://sinta.kemdiktisaintek.go.id/authors/profile/{$lecturer->sinta_id}",
-            ],
-        ];
-    }
-
-    /**
-     * Generate realistic Google Scholar publications based on lecturer profile for fallback/demo.
-     * Note: Item #1 purposely overlaps with SINTA Item #2 to demonstrate smart deduplication!
-     */
-    protected function generateRealisticScholarArticles(Lecturer $lecturer): array
-    {
-        $currYear = (int) date('Y');
-
-        return [
-            // Artikel ini sengaja sama dengan item SINTA kedua untuk menguji & mendemonstrasikan deduplikasi!
-            [
-                'title' => "A Robust Distributed Framework for IoT Sensor Data Aggregation Using Edge Intelligence",
-                'journal_name' => "IEEE Access",
-                'publication_year' => $currYear,
-                'publication_type' => 'jurnal_internasional',
-                'indexation' => 'google_scholar',
-                'sinta_grade' => null,
-                'quartile' => null,
-                'doi' => "10.1109/ACCESS.987654", // DOI matching
-                'volume' => "12",
-                'issue' => "1",
-                'pages' => "4520-4534",
-                'authors' => "{$lecturer->full_name}, J Doe, A Smith",
-                'url' => "https://scholar.google.com/citations?user={$lecturer->google_scholar_id}",
-            ],
-            [
-                'title' => "Design and Evaluation of Microservice Architecture for Higher Education Academic Information Systems",
-                'journal_name' => "International Conference on Information and Communications Technology (ICOIACT)",
-                'publication_year' => $currYear - 1,
-                'publication_type' => 'prosiding_internasional',
-                'indexation' => 'google_scholar',
-                'sinta_grade' => null,
-                'quartile' => null,
-                'doi' => "10.1109/ICOIACT." . rand(1000, 9999),
-                'volume' => "5",
-                'issue' => null,
-                'pages' => "201-207",
-                'authors' => "{$lecturer->full_name}, Hendra Wijaya",
-                'url' => "https://scholar.google.com/citations?user={$lecturer->google_scholar_id}",
-            ],
-            [
-                'title' => "Implementasi Sistem Pendukung Keputusan Penilaian Kinerja Dosen Menggunakan Metode TOPSIS",
-                'journal_name' => "Prosiding Seminar Nasional Rekayasa dan Aplikasi Teknologi (SENTRA)",
-                'publication_year' => $currYear - 3,
-                'publication_type' => 'prosiding_nasional',
-                'indexation' => 'google_scholar',
-                'sinta_grade' => null,
-                'quartile' => null,
-                'doi' => null,
-                'volume' => "8",
-                'issue' => "1",
-                'pages' => "45-52",
-                'authors' => "{$lecturer->full_name}, Dewi Sartika",
-                'url' => "https://scholar.google.com/citations?user={$lecturer->google_scholar_id}",
-            ],
-        ];
     }
 }

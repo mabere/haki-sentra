@@ -14,6 +14,7 @@ use App\Models\IntellectualProperty;
 use App\Models\Lecturer;
 use App\Models\Publication;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
@@ -62,19 +63,39 @@ class ReportController extends Controller
         $realisasiIku5 = $scopusPubs + $grantedIpr;
         $persenIku5 = $targetIku5 > 0 ? min(100, round(($realisasiIku5 / $targetIku5) * 100, 1)) : 0;
 
-        // 4. Distribusi Luaran per Fakultas
-        $faculties = Faculty::with(['departments.lecturers.publications', 'departments.lecturers.iprInventors.intellectualProperty'])->get();
-        $facultyStats = $faculties->map(function ($fac) {
-            $pubCount = 0;
-            $iprCount = 0;
-            foreach ($fac->departments as $dept) {
-                foreach ($dept->lecturers as $lec) {
-                    $pubCount += $lec->publications->where('verification_status', 'approved')->count();
-                    $iprCount += $lec->iprInventors->filter(function ($inv) {
-                        return $inv->intellectualProperty && $inv->intellectualProperty->verification_status === 'approved';
-                    })->count();
-                }
-            }
+        // 4. Distribusi Luaran per Fakultas (SQL aggregate distinct, menghormati filter tahun & status approved)
+        $pubFacultyCounts = DB::table('publications')
+            ->join('publication_authors', 'publications.id', '=', 'publication_authors.publication_id')
+            ->join('lecturers', 'publication_authors.lecturer_id', '=', 'lecturers.id')
+            ->join('departments', 'lecturers.department_id', '=', 'departments.id')
+            ->where('publications.verification_status', 'approved')
+            ->when($filterYear, fn ($q) => $q->where('publications.publication_year', $filterYear))
+            ->groupBy('departments.faculty_id')
+            ->selectRaw('departments.faculty_id, COUNT(DISTINCT publications.id) as total')
+            ->pluck('total', 'faculty_id');
+
+        $iprFacultyCounts = DB::table('intellectual_properties')
+            ->join('ipr_inventors', 'intellectual_properties.id', '=', 'ipr_inventors.intellectual_property_id')
+            ->join('lecturers', 'ipr_inventors.lecturer_id', '=', 'lecturers.id')
+            ->join('departments', 'lecturers.department_id', '=', 'departments.id')
+            ->where('intellectual_properties.verification_status', 'approved')
+            ->when($filterYear, function ($q) use ($filterYear) {
+                $q->where(function ($sub) use ($filterYear) {
+                    $sub->whereYear('intellectual_properties.grant_date', $filterYear)
+                        ->orWhere(function ($fallback) use ($filterYear) {
+                            $fallback->whereNull('intellectual_properties.grant_date')
+                                ->whereYear('intellectual_properties.application_date', $filterYear);
+                        });
+                });
+            })
+            ->groupBy('departments.faculty_id')
+            ->selectRaw('departments.faculty_id, COUNT(DISTINCT intellectual_properties.id) as total')
+            ->pluck('total', 'faculty_id');
+
+        $facultyStats = Faculty::orderBy('name')->get(['id', 'name', 'code'])->map(function ($fac) use ($pubFacultyCounts, $iprFacultyCounts) {
+            $pubCount = (int) ($pubFacultyCounts[$fac->id] ?? 0);
+            $iprCount = (int) ($iprFacultyCounts[$fac->id] ?? 0);
+
             return [
                 'faculty' => $fac->name,
                 'code' => $fac->code,
@@ -84,12 +105,13 @@ class ReportController extends Controller
             ];
         });
 
-        // 5. Top Dosen Kontributor
+        // 5. Top Dosen Kontributor (menghormati filter tahun)
         $topLecturers = Lecturer::with(['user', 'department.faculty'])
             ->withCount([
-                'publications' => function ($q) {
-                    $q->where('verification_status', 'approved');
-                }
+                'publications' => function ($q) use ($filterYear) {
+                    $q->where('verification_status', 'approved')
+                        ->when($filterYear, fn ($sub) => $sub->where('publication_year', $filterYear));
+                },
             ])
             ->orderByDesc('publications_count')
             ->take(5)
@@ -118,33 +140,44 @@ class ReportController extends Controller
     public function summary(Request $request)
     {
         $type = $request->input('type', 'all');
+        if ($type === 'iprs') {
+            $type = 'ipr';
+        }
         $deptId = $request->input('department_id', 'all');
 
-        $publicationsQuery = Publication::with(['authors.lecturer.department', 'user.lecturer'])
-            ->where('verification_status', 'approved');
-
-        $iprQuery = IntellectualProperty::with(['inventors.lecturer.department', 'user.lecturer'])
-            ->where('verification_status', 'approved');
-
-        $communityServicesQuery = CommunityService::with(['members.lecturer.department', 'user.lecturer'])
-            ->where('verification_status', 'approved');
-
-        if ($deptId !== 'all') {
-            $publicationsQuery->whereHas('authors.lecturer', function ($q) use ($deptId) {
-                $q->where('department_id', $deptId);
-            });
-            $iprQuery->whereHas('inventors.lecturer', function ($q) use ($deptId) {
-                $q->where('department_id', $deptId);
-            });
-            $communityServicesQuery->where(function ($q) use ($deptId) {
-                $q->whereHas('members.lecturer', fn ($mq) => $mq->where('department_id', $deptId))
-                    ->orWhereHas('user.lecturer', fn ($uq) => $uq->where('department_id', $deptId));
-            });
+        $publications = collect();
+        if (in_array($type, ['all', 'publications'], true)) {
+            $publicationsQuery = Publication::with(['authors.lecturer.department', 'user.lecturer'])
+                ->where('verification_status', 'approved');
+            if ($deptId !== 'all') {
+                $publicationsQuery->whereHas('authors.lecturer', fn ($q) => $q->where('department_id', $deptId));
+            }
+            $publications = $publicationsQuery->latest()->get();
         }
 
-        $publications = $publicationsQuery->latest()->get();
-        $iprs = $iprQuery->latest()->get();
-        $communityServices = $communityServicesQuery->orderByDesc('year')->latest()->get();
+        $iprs = collect();
+        if (in_array($type, ['all', 'ipr'], true)) {
+            $iprQuery = IntellectualProperty::with(['inventors.lecturer.department', 'user.lecturer'])
+                ->where('verification_status', 'approved');
+            if ($deptId !== 'all') {
+                $iprQuery->whereHas('inventors.lecturer', fn ($q) => $q->where('department_id', $deptId));
+            }
+            $iprs = $iprQuery->latest()->get();
+        }
+
+        $communityServices = collect();
+        if (in_array($type, ['all', 'community_services'], true)) {
+            $communityServicesQuery = CommunityService::with(['members.lecturer.department', 'user.lecturer'])
+                ->where('verification_status', 'approved');
+            if ($deptId !== 'all') {
+                $communityServicesQuery->where(function ($q) use ($deptId) {
+                    $q->whereHas('members.lecturer', fn ($mq) => $mq->where('department_id', $deptId))
+                        ->orWhereHas('user.lecturer', fn ($uq) => $uq->where('department_id', $deptId));
+                });
+            }
+            $communityServices = $communityServicesQuery->orderByDesc('year')->latest()->get();
+        }
+
         $departments = Department::with('faculty')->orderBy('name')->get();
 
         return view('reports.summary', compact('publications', 'iprs', 'communityServices', 'departments', 'type', 'deptId'));
@@ -229,7 +262,7 @@ class ReportController extends Controller
                 }
             }
 
-            if (in_array($type, ['all', 'ipr'], true)) {
+            if (in_array($type, ['all', 'ipr', 'iprs'], true)) {
                 foreach ($iprQuery->lazy(500) as $ipr) {
                     $inventors = $ipr->inventors->pluck('inventor_name')->join(', ');
                     fputcsv($handle, [

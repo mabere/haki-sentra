@@ -1,14 +1,18 @@
 @props(['target', 'type'])
 
 @php
-    $comments = $target->revisionComments()->with('user.lecturer')->oldest()->get();
+    $comments = $target->relationLoaded('revisionComments')
+        ? $target->revisionComments->sortBy('created_at')->values()
+        : $target->revisionComments()->with('user.lecturer')->oldest()->get();
     $status = $target->verification_status ?? $target->status;
     $isRevision = in_array($status, ['revision']);
     $user = auth()->user();
-    $isOwner = ($type === 'incentive') 
+    $isOwner = ($type === 'incentive')
         ? ($user->lecturer && $target->lecturer_id === $user->lecturer->id)
         : ($target->user_id === $user->id);
-    $canManage = $user->isVerifikator() || $user->isAdminLppm();
+    $canManage = ($type === 'incentive')
+        ? $user->isAdminLppm()
+        : ($user->isVerifikator() || $user->isAdminLppm());
 @endphp
 
 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mt-6">
@@ -57,12 +61,13 @@
                     @php
                         $isMe = $comment->user_id === auth()->id();
                         $commentUser = $comment->user;
-                        $roleLabel = match($commentUser->role) {
+                        $commentRole = $commentUser->primaryRole();
+                        $roleLabel = match($commentRole) {
                             'admin_lppm' => 'Admin LPPM',
                             'verifikator' => 'Verifikator LPPM',
                             default => 'Dosen Pengusul',
                         };
-                        $roleColor = match($commentUser->role) {
+                        $roleColor = match($commentRole) {
                             'admin_lppm' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                             'verifikator' => 'bg-amber-50 text-amber-700 border-amber-200',
                             default => 'bg-blue-50 text-blue-700 border-blue-200',

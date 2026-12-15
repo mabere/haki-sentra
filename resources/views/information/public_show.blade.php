@@ -110,7 +110,7 @@
             <!-- External Link -->
             @if($information->external_link)
                 <div class="pt-4 border-t border-slate-100">
-                    <a href="{{ $information->external_link }}" target="_blank"
+                    <a href="{{ $information->external_link }}" target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
                         <span>Kunjungi Tautan Eksternal</span>
                         <i data-lucide="external-link" class="w-4 h-4"></i>

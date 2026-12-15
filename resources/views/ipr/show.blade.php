@@ -254,7 +254,7 @@
                     </div>
 
                     @if ($intellectualProperty->certificate_file)
-                        <a href="{{ route('dosen.ipr.file', [$intellectualProperty, 'certificate']) }}" target="_blank"
+                        <a href="{{ route('dosen.ipr.file', [$intellectualProperty, 'certificate']) }}" target="_blank" rel="noopener noreferrer"
                             class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition">
                             Unduh Sertifikat
                         </a>
@@ -274,7 +274,7 @@
                     </div>
 
                     @if ($intellectualProperty->description_file)
-                        <a href="{{ route('dosen.ipr.file', [$intellectualProperty, 'description']) }}" target="_blank"
+                        <a href="{{ route('dosen.ipr.file', [$intellectualProperty, 'description']) }}" target="_blank" rel="noopener noreferrer"
                             class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition">
                             Unduh Deskripsi
                         </a>

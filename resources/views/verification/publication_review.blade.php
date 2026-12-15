@@ -92,7 +92,7 @@
                 <div>
                     <span class="text-slate-400 font-semibold block">Tautan DOI</span>
                     @if ($publication->doi)
-                        <a href="https://doi.org/{{ $publication->doi }}" target="_blank"
+                        <a href="https://doi.org/{{ preg_replace('#^https?://(dx\.)?doi\.org/#i', '', $publication->doi) }}" target="_blank" rel="noopener noreferrer"
                             class="font-semibold text-blue-600 hover:underline">
                             {{ $publication->doi }} &rarr;
                         </a>
@@ -109,6 +109,7 @@
                 <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">Susunan Tim Penulis</h3>
                 <span class="text-sm text-slate-500">{{ $publication->authors->count() }} Penulis</span>
             </div>
+            <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-700">
                 <thead class="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500">
                     <tr>
@@ -151,6 +152,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
 
         <!-- Documents Preview / Download -->
@@ -166,7 +168,7 @@
             </div>
 
             @if ($publication->file_path)
-                <a href="{{ route('verification.publications.file', [$publication, 'manuscript']) }}" target="_blank"
+                <a href="{{ route('verification.publications.file', [$publication, 'manuscript']) }}" target="_blank" rel="noopener noreferrer"
                     class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
                     Lihat Naskah PDF &rarr;
                 </a>

@@ -385,6 +385,17 @@
             'sinta_grade' => old('sinta_grade', ''),
         ];
         $initialAuthorName = $lecturer ? $lecturer->full_name : auth()->user()->name;
+        $initialAuthors = old('authors');
+        if (!is_array($initialAuthors) || empty($initialAuthors)) {
+            $initialAuthors = [[
+                'name' => $initialAuthorName,
+                'type' => 'internal_lecturer',
+                'role' => 'first_author',
+                'affiliation' => 'Universitas',
+            ]];
+        } else {
+            $initialAuthors = array_values($initialAuthors);
+        }
     @endphp
     <script>
         function publicationForm() {
@@ -394,12 +405,7 @@
                 fetchMessage: '',
                 fetchSuccess: false,
                 formData: @json($initialPubFormData),
-                authors: [{
-                    name: @json($initialAuthorName),
-                    type: 'internal_lecturer',
-                    role: 'first_author',
-                    affiliation: 'Universitas'
-                }],
+                authors: @json($initialAuthors),
                 addAuthor(name = '', type = 'internal_lecturer', role = 'co_author', affiliation = 'Universitas') {
                     this.authors.push({
                         name,

@@ -175,8 +175,12 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/dosen', [LecturerManagementController::class, 'store'])->name('lecturers.store');
             Route::put('/dosen/{lecturer}', [LecturerManagementController::class, 'update'])->name('lecturers.update');
             Route::post('/dosen/{lecturer}/toggle-status', [LecturerManagementController::class, 'toggleStatus'])->name('lecturers.toggle-status');
-            Route::post('/dosen/{lecturer}/sync-academic', [LecturerManagementController::class, 'syncAcademic'])->name('lecturers.sync-academic');
-            Route::post('/dosen/sync-all', [LecturerManagementController::class, 'syncAll'])->name('lecturers.sync-all');
+            Route::post('/dosen/{lecturer}/sync-academic', [LecturerManagementController::class, 'syncAcademic'])
+                ->middleware('throttle:10,1,admin-sync-academic')
+                ->name('lecturers.sync-academic');
+            Route::post('/dosen/sync-all', [LecturerManagementController::class, 'syncAll'])
+                ->middleware('throttle:2,5,admin-sync-all')
+                ->name('lecturers.sync-all');
 
             Route::get('/manajemen-role', [RoleManagementController::class, 'index'])->name('roles.index');
             Route::put('/manajemen-role/{user}', [RoleManagementController::class, 'update'])->name('roles.update');

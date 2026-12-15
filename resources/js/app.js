@@ -4,7 +4,6 @@ import {
     ArrowRightCircle,
     Award,
     Bell,
-    Book,
     BookOpen,
     BookOpenCheck,
     BookOpenText,
@@ -16,9 +15,6 @@ import {
     Cpu,
     Download,
     ExternalLink,
-    FileBadge,
-    FileCheck,
-    FileCheck2,
     FileDown,
     FilePlus,
     FileText,
@@ -27,7 +23,6 @@ import {
     HandHeart,
     HelpCircle,
     Info,
-    Layers,
     Layout,
     LayoutDashboard,
     Lightbulb,
@@ -41,11 +36,9 @@ import {
     PhoneCall,
     PlusCircle,
     Search,
-    SearchCheck,
     SearchX,
     ShieldCheck,
     Tag,
-    UploadCloud,
     UserPlus,
     X,
     createIcons,
@@ -57,7 +50,6 @@ const icons = {
     ArrowRightCircle,
     Award,
     Bell,
-    Book,
     BookOpen,
     BookOpenCheck,
     BookOpenText,
@@ -69,9 +61,6 @@ const icons = {
     Cpu,
     Download,
     ExternalLink,
-    FileBadge,
-    FileCheck,
-    FileCheck2,
     FileDown,
     FilePlus,
     FileText,
@@ -80,7 +69,6 @@ const icons = {
     HandHeart,
     HelpCircle,
     Info,
-    Layers,
     Layout,
     LayoutDashboard,
     Lightbulb,
@@ -94,11 +82,9 @@ const icons = {
     PhoneCall,
     PlusCircle,
     Search,
-    SearchCheck,
     SearchX,
     ShieldCheck,
     Tag,
-    UploadCloud,
     UserPlus,
     X,
 };
@@ -108,7 +94,9 @@ window.lucide = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    window.lucide.createIcons();
+    if (document.querySelector('[data-lucide]')) {
+        window.lucide.createIcons();
+    }
 
     // Unified public mobile menu toggle + aria-expanded sync
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');

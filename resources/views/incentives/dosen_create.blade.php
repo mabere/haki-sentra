@@ -69,7 +69,9 @@
                             sudah berstatus <strong>Disetujui (Approved)</strong> oleh verifikator LPPM.
                         </div>
                     @else
-                        <select name="claimable_id" x-model="selectedClaimableId" :required="category === 'publication'"
+                        <select name="claimable_id" x-model="selectedClaimableId"
+                            :disabled="category !== 'publication'"
+                            :required="category === 'publication'"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                             <option value="">-- Pilih Artikel Publikasi --</option>
                             @foreach ($availablePublications as $pub)
@@ -93,7 +95,9 @@
                             insentif.
                         </div>
                     @else
-                        <select name="claimable_id" x-model="selectedClaimableId" :required="category === 'ipr'"
+                        <select name="claimable_id" x-model="selectedClaimableId"
+                            :disabled="category !== 'ipr'"
+                            :required="category === 'ipr'"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                             <option value="">-- Pilih Karya KI --</option>
                             @foreach ($availableIpr as $ipr)

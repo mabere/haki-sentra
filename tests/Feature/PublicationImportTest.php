@@ -232,17 +232,17 @@ class PublicationImportTest extends TestCase
             'count' => 2,
         ]);
 
-        // Verifikasi publikasi tersimpan dan langsung tervalidasi otomatis (approved)
+        // Verifikasi payload langsung tanpa sesi preview TIDAK auto-approve (tetap pending untuk mencegah bypass verifikasi)
         $this->assertDatabaseHas('publications', [
             'user_id' => $dosenUser->id,
             'title' => 'Studi Komparasi Kinerja Pembelajaran Bahasa Inggris',
-            'verification_status' => 'approved',
+            'verification_status' => 'pending',
             'quartile' => 'Q1',
         ]);
 
         $pub = Publication::where('title', 'Studi Komparasi Kinerja Pembelajaran Bahasa Inggris')->first();
         $this->assertNotNull($pub);
-        $this->assertNotNull($pub->verified_at);
+        $this->assertNull($pub->verified_at);
 
         // Verifikasi penulis pertama adalah dosen yang bersangkutan
         $firstAuthor = $pub->authors()->where('author_order', 1)->first();
@@ -253,12 +253,12 @@ class PublicationImportTest extends TestCase
         // Verifikasi co-authors dibuat
         $this->assertGreaterThan(1, $pub->authors()->count());
 
-        // Verifikasi VerificationLog dibuat dengan status approved
+        // Verifikasi VerificationLog dibuat dengan status pending untuk impor langsung tanpa preview cache
         $this->assertDatabaseHas('verification_logs', [
             'verifiable_type' => Publication::class,
             'verifiable_id' => $pub->id,
             'status_before' => 'draft',
-            'status_after' => 'approved',
+            'status_after' => 'pending',
         ]);
     }
 

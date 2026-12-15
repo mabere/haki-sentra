@@ -64,11 +64,8 @@ class PublicSubmissionController extends Controller
                 );
             }
 
-            // Generate clean application number
+            // Generate collision-resistant application number (locked + existence check)
             $year = date('Y');
-            $count = IntellectualProperty::whereYear('created_at', $year)->count() + 1;
-
-            // Format: EC00YYYYXXXXX for copyright, P00 for patent, DID for brand, IDD for design
             $prefix = match ($validated['ipr_type']) {
                 'hak_cipta' => 'EC00',
                 'paten', 'paten_sederhana' => 'P00',
@@ -76,7 +73,16 @@ class PublicSubmissionController extends Controller
                 'desain_industri' => 'IDD',
                 default => 'HKI',
             };
-            $appNumber = sprintf("%s%s%05d", $prefix, $year, $count);
+
+            $seq = IntellectualProperty::whereYear('created_at', $year)
+                ->lockForUpdate()
+                ->count() + 1;
+            do {
+                $appNumber = sprintf('%s%s%05d', $prefix, $year, $seq);
+                $seq++;
+            } while (IntellectualProperty::where('application_number', $appNumber)->exists());
+
+            $institutionName = app_setting('institution_legal_name', 'Universitas Panca Sakti Bekasi');
 
             $ipr = IntellectualProperty::create([
                 'user_id' => $user->id,
@@ -94,7 +100,7 @@ class PublicSubmissionController extends Controller
                 'registration_number' => null,
                 'grant_date' => null,
                 'djki_status' => 'draft',
-                'rights_holder' => 'Universitas Panca Sakti Bekasi',
+                'rights_holder' => $institutionName,
                 'verification_status' => 'pending',
                 'verification_note' => !empty($validated['notes']) ? 'Catatan awal pemohon: ' . $validated['notes'] : null,
             ]);
@@ -109,7 +115,7 @@ class PublicSubmissionController extends Controller
                 'role' => 'inventor_utama',
                 'inventor_order' => 1,
                 'contribution_percentage' => 100.00,
-                'affiliation' => 'Universitas Panca Sakti Bekasi',
+                'affiliation' => $institutionName,
             ]);
 
             return response()->json([

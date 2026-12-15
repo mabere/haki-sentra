@@ -58,9 +58,7 @@ class CommunityServiceController extends Controller
      */
     public function create()
     {
-        $lecturers = Lecturer::with('user')->get()->sortBy(fn ($l) => $l->user?->name ?? '')->values();
-
-        return view('community_services.create', compact('lecturers'));
+        return view('community_services.create');
     }
 
     /**
@@ -173,9 +171,8 @@ class CommunityServiceController extends Controller
         }
 
         $communityService->load('members');
-        $lecturers = Lecturer::with('user')->get()->sortBy(fn ($l) => $l->user?->name ?? '')->values();
 
-        return view('community_services.edit', compact('communityService', 'lecturers'));
+        return view('community_services.edit', compact('communityService'));
     }
 
     /**
@@ -254,7 +251,8 @@ class CommunityServiceController extends Controller
             ]);
 
             $communityService->members()->delete();
-            $this->syncMembers($communityService, $validated['members'] ?? [], $user);
+            $owner = $communityService->user()->with('lecturer')->first() ?? $user;
+            $this->syncMembers($communityService, $validated['members'] ?? [], $owner);
 
             if ($statusBefore === 'revision') {
                 VerificationLog::create([
@@ -294,14 +292,35 @@ class CommunityServiceController extends Controller
             return back()->with('error', 'Data pengabdian yang sudah disetujui tidak dapat dihapus.');
         }
 
-        if ($communityService->sk_file && Storage::disk('local')->exists($communityService->sk_file)) {
-            Storage::disk('local')->delete($communityService->sk_file);
-        }
-        if ($communityService->report_file && Storage::disk('local')->exists($communityService->report_file)) {
-            Storage::disk('local')->delete($communityService->report_file);
-        }
+        $localFilesToDelete = array_values(array_filter([
+            $communityService->sk_file,
+            $communityService->report_file,
+        ]));
+        $privateAttachmentsToDelete = [];
 
-        $communityService->delete();
+        DB::transaction(function () use ($communityService, $localFilesToDelete, &$privateAttachmentsToDelete) {
+            foreach ($communityService->revisionComments as $comment) {
+                if ($comment->attachment_path) {
+                    $privateAttachmentsToDelete[] = $comment->attachment_path;
+                }
+            }
+            $communityService->revisionComments()->delete();
+            $communityService->members()->delete();
+            $communityService->delete();
+
+            DB::afterCommit(function () use ($localFilesToDelete, $privateAttachmentsToDelete) {
+                foreach ($localFilesToDelete as $path) {
+                    if ($path && Storage::disk('local')->exists($path)) {
+                        Storage::disk('local')->delete($path);
+                    }
+                }
+                foreach ($privateAttachmentsToDelete as $path) {
+                    if ($path && Storage::disk('private')->exists($path)) {
+                        Storage::disk('private')->delete($path);
+                    }
+                }
+            });
+        });
 
         return redirect()->route('dosen.community-services.index')
             ->with('success', 'Data pengabdian berhasil dihapus.');

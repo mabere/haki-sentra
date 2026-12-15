@@ -92,17 +92,71 @@
             </div>
         </form>
 
-        <!-- Users Table -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
-                    <thead class="bg-slate-50 text-slate-600 font-semibold text-left">
+        <!-- Users List / Table -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <!-- Mobile Cards (< md) -->
+            <div class="md:hidden divide-y divide-slate-100">
+                @forelse ($users as $item)
+                    @php
+                        $assignedSlugs = $item->roleSlugs();
+                        $userPayload = [
+                            'name' => $item->name,
+                            'email' => $item->email,
+                            'roles' => $assignedSlugs,
+                            'isSelf' => $item->id === auth()->id(),
+                            'updateUrl' => route('admin.roles.update', $item),
+                        ];
+                    @endphp
+                    <article class="p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-900 text-sm leading-snug break-words">{{ $item->name }}</p>
+                                <p class="text-xs text-slate-500 break-all">{{ $item->email }}</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold border shrink-0 {{ $item->is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200' }}">
+                                {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600 break-words">
+                            @if ($item->lecturer)
+                                {{ $item->lecturer->department->name ?? '-' }} &bull; <span class="font-mono">NIDN: {{ $item->lecturer->nidn ?? '-' }}</span>
+                            @else
+                                Akun Non-Dosen
+                            @endif
+                        </p>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div class="flex flex-wrap gap-1">
+                                @foreach ($roles as $r)
+                                    @if (in_array($r->slug, $assignedSlugs, true))
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold border {{ $roleBadges[$r->slug] ?? 'bg-slate-100 text-slate-700 border-slate-200' }}">
+                                            {{ $r->name }}
+                                        </span>
+                                    @endif
+                                @endforeach
+                            </div>
+                            <button type="button" @click='openEditModal(@json($userPayload))'
+                                class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer shrink-0">
+                                Atur Role
+                            </button>
+                        </div>
+                    </article>
+                @empty
+                    <div class="p-10 text-center text-sm text-slate-500">
+                        Tidak ada pengguna yang sesuai dengan filter.
+                    </div>
+                @endforelse
+            </div>
+
+            <!-- Desktop Table (md+) -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full lg:table-fixed text-left text-sm text-slate-700">
+                    <thead class="bg-slate-50 border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="px-5 py-3.5">Pengguna</th>
-                            <th class="px-5 py-3.5">Unit / NIDN</th>
-                            <th class="px-5 py-3.5">Role Aktif</th>
-                            <th class="px-5 py-3.5">Status</th>
-                            <th class="px-5 py-3.5 text-right">Aksi</th>
+                            <th scope="col" class="px-4 py-3 w-[28%]">Pengguna</th>
+                            <th scope="col" class="px-4 py-3 w-[24%]">Unit / NIDN</th>
+                            <th scope="col" class="px-4 py-3 w-[26%]">Role Aktif</th>
+                            <th scope="col" class="px-3 py-3 w-[10%] text-center">Status</th>
+                            <th scope="col" class="px-4 py-3 w-[12%] text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -118,48 +172,45 @@
                                 ];
                             @endphp
                             <tr class="hover:bg-slate-50/70 transition">
-                                <td class="px-5 py-3.5">
-                                    <div class="font-semibold text-slate-900">{{ $item->name }}</div>
-                                    <div class="text-xs text-slate-500">{{ $item->email }}</div>
+                                <td class="px-4 py-3.5 align-top">
+                                    <p class="font-semibold text-slate-900 leading-snug break-words">{{ $item->name }}</p>
+                                    <p class="text-xs text-slate-500 break-all mt-0.5">{{ $item->email }}</p>
                                 </td>
-                                <td class="px-5 py-3.5 text-slate-600">
+                                <td class="px-4 py-3.5 align-top text-slate-600">
                                     @if ($item->lecturer)
-                                        <div class="font-medium text-slate-800">
+                                        <p class="font-medium text-slate-800 leading-snug break-words">
                                             {{ $item->lecturer->department->name ?? '-' }}
-                                        </div>
-                                        <div class="text-xs text-slate-500 font-mono">
+                                        </p>
+                                        <p class="text-xs text-slate-500 font-mono mt-0.5">
                                             NIDN: {{ $item->lecturer->nidn ?? '-' }}
-                                        </div>
+                                        </p>
                                     @else
                                         <span class="text-xs text-slate-400">Akun Non-Dosen</span>
                                     @endif
                                 </td>
-                                <td class="px-5 py-3.5">
+                                <td class="px-4 py-3.5 align-top">
                                     <div class="flex flex-wrap gap-1.5">
                                         @foreach ($roles as $r)
                                             @if (in_array($r->slug, $assignedSlugs, true))
-                                                <span
-                                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $roleBadges[$r->slug] ?? 'bg-slate-100 text-slate-700 border-slate-200' }}">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border {{ $roleBadges[$r->slug] ?? 'bg-slate-100 text-slate-700 border-slate-200' }}">
                                                     {{ $r->name }}
                                                 </span>
                                             @endif
                                         @endforeach
                                     </div>
                                 </td>
-                                <td class="px-5 py-3.5">
+                                <td class="px-3 py-3.5 text-center align-top">
                                     @if ($item->is_active)
-                                        <span
-                                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                             Aktif
                                         </span>
                                     @else
-                                        <span
-                                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                                             Nonaktif
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-5 py-3.5 text-right">
+                                <td class="px-4 py-3.5 text-right align-top whitespace-nowrap">
                                     <button type="button" @click='openEditModal(@json($userPayload))'
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer">
                                         <span>Atur Role</span>
@@ -182,10 +233,10 @@
                     {{ $users->links() }}
                 </div>
             @endif
-        </div>
+        </section>
 
         <!-- Edit Role Modal -->
-        <div x-show="editModalOpen" x-transition.opacity
+        <div x-show="editModalOpen" x-cloak role="dialog" aria-modal="true" x-transition.opacity
             class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
             style="display: none;" @keydown.escape.window="editModalOpen = false">
             <div @click.away="editModalOpen = false"

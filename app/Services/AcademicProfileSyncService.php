@@ -102,19 +102,58 @@ class AcademicProfileSyncService
             libxml_use_internal_errors($prevErrors);
 
             $xpath = new \DOMXPath($dom);
-            $numNodes = $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " pr-num ")]');
             $txtNodes = $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " pr-txt ")]');
 
-            if ($numNodes && $txtNodes && $numNodes->length > 0 && $txtNodes->length > 0) {
-                $pairCount = min($numNodes->length, $txtNodes->length);
-                for ($i = 0; $i < $pairCount; $i++) {
-                    $label = trim(preg_replace('/\s+/', ' ', (string) $txtNodes->item($i)?->textContent));
-                    $rawValue = trim((string) $numNodes->item($i)?->textContent);
+            // 1a. Prefer local sibling / card-scoped pairing so extra .pr-num nodes elsewhere on page cannot shift indices
+            if ($txtNodes && $txtNodes->length > 0) {
+                for ($i = 0; $i < $txtNodes->length; $i++) {
+                    $txtNode = $txtNodes->item($i);
+                    if (!$txtNode) {
+                        continue;
+                    }
+                    $label = trim(preg_replace('/\s+/', ' ', (string) $txtNode->textContent));
+                    $isOverall = $overall === null && preg_match('/sinta\s*score\s*overall|overall\s*sinta\s*score/i', $label);
+                    $isThreeYr = $threeYr === null && preg_match('/sinta\s*score\s*3\s*yr|3\s*yr\s*sinta\s*score/i', $label);
 
-                    if ($overall === null && preg_match('/sinta\s*score\s*overall|overall\s*sinta\s*score/i', $label)) {
-                        $overall = $this->parseSintaNumber($rawValue);
-                    } elseif ($threeYr === null && preg_match('/sinta\s*score\s*3\s*yr|3\s*yr\s*sinta\s*score/i', $label)) {
-                        $threeYr = $this->parseSintaNumber($rawValue);
+                    if (!$isOverall && !$isThreeYr) {
+                        continue;
+                    }
+
+                    $numCandidate = $xpath->query('preceding-sibling::*[contains(concat(" ", normalize-space(@class), " "), " pr-num ")][1]', $txtNode)?->item(0)
+                        ?? $xpath->query('following-sibling::*[contains(concat(" ", normalize-space(@class), " "), " pr-num ")][1]', $txtNode)?->item(0);
+
+                    if (!$numCandidate && $txtNode->parentNode) {
+                        $scopedNums = $xpath->query('.//*[contains(concat(" ", normalize-space(@class), " "), " pr-num ")]', $txtNode->parentNode);
+                        if ($scopedNums && $scopedNums->length === 1) {
+                            $numCandidate = $scopedNums->item(0);
+                        }
+                    }
+
+                    if ($numCandidate) {
+                        $parsed = $this->parseSintaNumber(trim((string) $numCandidate->textContent));
+                        if ($isOverall) {
+                            $overall = $parsed;
+                        } elseif ($isThreeYr) {
+                            $threeYr = $parsed;
+                        }
+                    }
+                }
+            }
+
+            // 1b. Fallback to positional pairing only if sibling/card pairing didn't locate both scores
+            if ($overall === null || $threeYr === null) {
+                $numNodes = $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " pr-num ")]');
+                if ($numNodes && $txtNodes && $numNodes->length > 0 && $txtNodes->length > 0) {
+                    $pairCount = min($numNodes->length, $txtNodes->length);
+                    for ($i = 0; $i < $pairCount; $i++) {
+                        $label = trim(preg_replace('/\s+/', ' ', (string) $txtNodes->item($i)?->textContent));
+                        $rawValue = trim((string) $numNodes->item($i)?->textContent);
+
+                        if ($overall === null && preg_match('/sinta\s*score\s*overall|overall\s*sinta\s*score/i', $label)) {
+                            $overall = $this->parseSintaNumber($rawValue);
+                        } elseif ($threeYr === null && preg_match('/sinta\s*score\s*3\s*yr|3\s*yr\s*sinta\s*score/i', $label)) {
+                            $threeYr = $this->parseSintaNumber($rawValue);
+                        }
                     }
                 }
             }
@@ -156,6 +195,18 @@ class AcademicProfileSyncService
         $clean = trim($raw);
         if ($clean === '' || $clean === '-') {
             return 0;
+        }
+
+        // Mixed thousand + decimal: Indonesian format 1.234,50 -> 1235
+        if (preg_match('/^\d{1,3}(?:\.\d{3})+,\d{1,2}$/', $clean)) {
+            $normalized = str_replace(',', '.', str_replace('.', '', $clean));
+            return (int) round((float) $normalized);
+        }
+
+        // Mixed thousand + decimal: English format 1,234.50 -> 1235
+        if (preg_match('/^\d{1,3}(?:,\d{3})+\.\d{1,2}$/', $clean)) {
+            $normalized = str_replace(',', '', $clean);
+            return (int) round((float) $normalized);
         }
 
         // Thousand-grouped integers like 1.234, 12,345, 1.234.567
@@ -288,8 +339,10 @@ class AcademicProfileSyncService
             $safeScholarId = rawurlencode(trim((string) $lecturer->google_scholar_id));
             $url = "https://scholar.google.com/citations?user={$safeScholarId}&hl=id";
             $response = Http::withHeaders([
-                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            ])->timeout(3)->get($url);
+                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language' => 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
+            ])->timeout(8)->retry(1, 200, null, false)->get($url);
 
             if ($response->successful()) {
                 $html = $response->body();
@@ -308,6 +361,20 @@ class AcademicProfileSyncService
             }
         } catch (\Throwable $e) {
             Log::info("Remote Scholar sync skipped or timed out for lecturer {$lecturer->id}: {$e->getMessage()}");
+        }
+
+        // Jangan menimpa metrik Google Scholar yang sudah tersimpan saat portal sedang timeout / membatasi request
+        if (
+            (int) ($lecturer->google_scholar_citations ?? 0) > 0
+            || (int) ($lecturer->google_scholar_h_index ?? 0) > 0
+            || (int) ($lecturer->google_scholar_i10_index ?? 0) > 0
+        ) {
+            return [
+                'citations' => (int) ($lecturer->google_scholar_citations ?? 0),
+                'h_index' => (int) ($lecturer->google_scholar_h_index ?? 0),
+                'i10_index' => (int) ($lecturer->google_scholar_i10_index ?? 0),
+                'source' => 'cached_portal',
+            ];
         }
 
         // Fallback: Kalkulasi aktual dari publikasi terverifikasi (tanpa mengarang angka fiktif)

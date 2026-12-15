@@ -3,7 +3,7 @@
 @section('content')
     @php
         $initialTab = 'akun';
-        if ($errors->has('password')) {
+        if ($errors->hasAny(['current_password', 'password'])) {
             $initialTab = 'keamanan';
         } elseif (
             $user->lecturer &&
@@ -31,7 +31,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <!-- Vertical Navbar Tab (Sisi Kiri) -->
-            <aside class="lg:col-span-3 lg:sticky lg:top-6 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-2.5">
+            <aside class="lg:col-span-3 lg:sticky lg:top-24 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-2.5">
                 <nav class="flex flex-row lg:flex-col gap-1 overflow-x-auto lg:overflow-visible"
                     aria-label="Tab Pengaturan Profil">
                     <button type="button" @click="activeTab = 'akun'"
@@ -105,7 +105,7 @@
                             </svg>
                             <span>Keamanan &amp; Password</span>
                         </span>
-                        @if ($errors->has('password'))
+                        @if ($errors->hasAny(['current_password', 'password']))
                             <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
                         @endif
                     </button>
@@ -282,7 +282,7 @@
                                     <select name="academic_rank" id="academic_rank"
                                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                         <option value="">Pilih Jabatan Akademik</option>
-                                        @foreach (['Tenaga Pendidik', 'Asisten Ahli', 'Lektor', 'Lektor Kepala', 'Guru Besar'] as $rank)
+                                        @foreach (['Tenaga Pengajar', 'Asisten Ahli', 'Lektor', 'Lektor Kepala', 'Guru Besar'] as $rank)
                                             <option value="{{ $rank }}"
                                                 {{ old('academic_rank', $user->lecturer->academic_rank) === $rank ? 'selected' : '' }}>
                                                 {{ $rank }}
@@ -377,7 +377,7 @@
                                 <!-- Tombol Sinkronkan Sekarang -->
                                 <button type="submit" form="sync-academic-form"
                                     class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer shrink-0">
-                                    <svg class="w-4 h-4 animate-spin-hover" fill="none" stroke="currentColor"
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                         viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -391,7 +391,7 @@
                                 class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
                                 <div class="flex items-center gap-2 text-emerald-900">
                                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                    <span class="font-medium">Pemuktakhiran:</span>
+                                    <span class="font-medium">Pemutakhiran:</span>
                                     <span class="font-bold text-emerald-950">
                                         {{ $user->lecturer->last_synced_at ? $user->lecturer->last_synced_at->format('d F Y, H:i') : 'Belum pernah disinkronkan' }}
                                     </span>
@@ -432,9 +432,9 @@
 
                             <!-- Tautan Eksternal ke Profil Publik -->
                             <div class="flex flex-wrap items-center gap-2 pt-1 text-sm">
-                                <span class="text-slate-500 font-semibold">Akses Profile:</span>
+                                <span class="text-slate-500 font-semibold">Akses Profil:</span>
                                 @if ($user->lecturer->sinta_url)
-                                    <a href="{{ $user->lecturer->sinta_url }}" target="_blank"
+                                    <a href="{{ $user->lecturer->sinta_url }}" target="_blank" rel="noopener noreferrer"
                                         class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold border border-emerald-200 inline-flex items-center gap-1.5 transition">
                                         <span>SINTA</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
@@ -445,7 +445,7 @@
                                     </a>
                                 @endif
                                 @if ($user->lecturer->scholar_url)
-                                    <a href="{{ $user->lecturer->scholar_url }}" target="_blank"
+                                    <a href="{{ $user->lecturer->scholar_url }}" target="_blank" rel="noopener noreferrer"
                                         class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold border border-blue-200 inline-flex items-center gap-1.5 transition">
                                         <span>Google Scholar</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
@@ -456,7 +456,7 @@
                                     </a>
                                 @endif
                                 @if ($user->lecturer->scopus_url)
-                                    <a href="{{ $user->lecturer->scopus_url }}" target="_blank"
+                                    <a href="{{ $user->lecturer->scopus_url }}" target="_blank" rel="noopener noreferrer"
                                         class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 font-semibold border border-amber-200 inline-flex items-center gap-1.5 transition">
                                         <span>Scopus</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"

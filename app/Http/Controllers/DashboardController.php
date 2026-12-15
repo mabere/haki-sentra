@@ -13,6 +13,7 @@ use App\Models\Lecturer;
 use App\Models\Publication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -39,17 +40,22 @@ class DashboardController extends Controller
             $myIprCount = IntellectualProperty::where('user_id', $user->id)->count();
             $myIprApproved = IntellectualProperty::where('user_id', $user->id)->where('verification_status', 'approved')->count();
 
-            $myIncentives = incentive_enabled() && $lecturer
-                ? IncentiveRequest::where('lecturer_id', $lecturer->id)->get()
-                : collect();
-            $totalIncentiveDisbursed = $myIncentives->where('status', 'disbursed')->sum('approved_amount');
+            $incentivesTotal = 0;
+            $totalIncentiveDisbursed = 0.0;
+            if (incentive_enabled() && $lecturer) {
+                $incSummary = IncentiveRequest::where('lecturer_id', $lecturer->id)
+                    ->selectRaw("COUNT(*) as total_count, COALESCE(SUM(CASE WHEN status = 'disbursed' THEN approved_amount ELSE 0 END), 0) as disbursed_sum")
+                    ->first();
+                $incentivesTotal = (int) ($incSummary->total_count ?? 0);
+                $totalIncentiveDisbursed = (float) ($incSummary->disbursed_sum ?? 0);
+            }
 
             $stats = [
                 'publications_total' => $myPublicationsCount,
                 'publications_approved' => $myPublicationsApproved,
                 'ipr_total' => $myIprCount,
                 'ipr_approved' => $myIprApproved,
-                'incentives_total' => $myIncentives->count(),
+                'incentives_total' => $incentivesTotal,
                 'incentives_disbursed' => $totalIncentiveDisbursed,
             ];
 
@@ -177,32 +183,34 @@ class DashboardController extends Controller
                 'Merek Dagang' => (int) ($iprTypeCounts['merek'] ?? 0) + (int) ($iprTypeCounts['trademark'] ?? 0),
             ];
 
-            // Sebaran Capaian per Fakultas
-            $faculties = \App\Models\Faculty::with(['departments.lecturers:id,department_id'])->get();
+            // Sebaran Capaian Terverifikasi per Fakultas (2 query SQL agregasi, tanpa loop 2×N)
+            $pubFacultyCounts = DB::table('publications')
+                ->join('publication_authors', 'publications.id', '=', 'publication_authors.publication_id')
+                ->join('lecturers', 'publication_authors.lecturer_id', '=', 'lecturers.id')
+                ->join('departments', 'lecturers.department_id', '=', 'departments.id')
+                ->where('publications.verification_status', 'approved')
+                ->groupBy('departments.faculty_id')
+                ->selectRaw('departments.faculty_id, COUNT(DISTINCT publications.id) as total')
+                ->pluck('total', 'faculty_id');
+
+            $iprFacultyCounts = DB::table('intellectual_properties')
+                ->join('ipr_inventors', 'intellectual_properties.id', '=', 'ipr_inventors.intellectual_property_id')
+                ->join('lecturers', 'ipr_inventors.lecturer_id', '=', 'lecturers.id')
+                ->join('departments', 'lecturers.department_id', '=', 'departments.id')
+                ->where('intellectual_properties.verification_status', 'approved')
+                ->groupBy('departments.faculty_id')
+                ->selectRaw('departments.faculty_id, COUNT(DISTINCT intellectual_properties.id) as total')
+                ->pluck('total', 'faculty_id');
+
+            $faculties = \App\Models\Faculty::orderBy('name')->get(['id', 'code', 'name']);
             $facultyLabels = [];
             $facultyPublications = [];
             $facultyIpr = [];
 
             foreach ($faculties as $faculty) {
                 $facultyLabels[] = $faculty->code ?? $faculty->name;
-                $lecturerIds = $faculty->departments->flatMap->lecturers->pluck('id');
-
-                if ($lecturerIds->isEmpty()) {
-                    $facultyPublications[] = 0;
-                    $facultyIpr[] = 0;
-                    continue;
-                }
-
-                $pubCount = \App\Models\PublicationAuthor::whereIn('lecturer_id', $lecturerIds)
-                    ->distinct('publication_id')
-                    ->count('publication_id');
-
-                $iprCount = \App\Models\IprInventor::whereIn('lecturer_id', $lecturerIds)
-                    ->distinct('intellectual_property_id')
-                    ->count('intellectual_property_id');
-
-                $facultyPublications[] = $pubCount;
-                $facultyIpr[] = $iprCount;
+                $facultyPublications[] = (int) ($pubFacultyCounts[$faculty->id] ?? 0);
+                $facultyIpr[] = (int) ($iprFacultyCounts[$faculty->id] ?? 0);
             }
 
             // Realisasi Anggaran Insentif (hanya query jika modul insentif aktif)
@@ -225,9 +233,12 @@ class DashboardController extends Controller
                 ];
             }
 
-            // Top 5 Dosen Kontributor
+            // Top 5 Dosen Kontributor (hanya luaran terverifikasi / approved)
             $topLecturers = Lecturer::with(['user', 'department.faculty'])
-                ->withCount(['publications', 'intellectualProperties'])
+                ->withCount([
+                    'publications' => fn ($q) => $q->where('verification_status', 'approved'),
+                    'intellectualProperties' => fn ($q) => $q->where('verification_status', 'approved'),
+                ])
                 ->orderByRaw('(publications_count + intellectual_properties_count) DESC')
                 ->take(5)
                 ->get()

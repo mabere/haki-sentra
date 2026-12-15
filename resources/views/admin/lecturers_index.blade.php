@@ -44,7 +44,7 @@
         <!-- Top Action & Title Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h1 class="text-xl font-bold text-slate-900">Data Dosen & Manajemen Akun SIM-LPPM</h1>
+                <h1 class="text-xl font-bold text-slate-900">Data Dosen & Manajemen Akun</h1>
             </div>
 
             <div class="flex items-center gap-2.5">
@@ -152,149 +152,250 @@
             </form>
         </div>
 
-        <!-- Lecturers Table Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-slate-700">
-                    <thead
-                        class="bg-slate-50 border-b border-slate-200 text-sm font-semibold uppercase tracking-wider text-slate-500">
+        <!-- Lecturers List / Table Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <!-- Mobile Cards (< md) -->
+            <div class="md:hidden divide-y divide-slate-100">
+                @forelse ($lecturers as $index => $lec)
+                    @php
+                        $lecPayload = [
+                            'id' => $lec->id,
+                            'user' => [
+                                'name' => $lec->user?->name ?? '',
+                                'email' => $lec->user?->email ?? '',
+                            ],
+                            'nidn' => $lec->nidn,
+                            'nip' => $lec->nip,
+                            'department_id' => $lec->department_id,
+                            'front_title' => $lec->front_title,
+                            'back_title' => $lec->back_title,
+                            'academic_rank' => $lec->academic_rank,
+                            'phone' => $lec->phone,
+                            'sinta_id' => $lec->sinta_id,
+                            'scopus_id' => $lec->scopus_id,
+                            'google_scholar_id' => $lec->google_scholar_id,
+                            'orcid_id' => $lec->orcid_id,
+                        ];
+                    @endphp
+                    <article class="p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-xs shrink-0 overflow-hidden border border-slate-200">
+                                    @if ($lec->user && $lec->user->photo_url)
+                                        <img src="{{ $lec->user->photo_url }}" alt="{{ $lec->full_name }}" class="w-full h-full object-cover">
+                                    @else
+                                        {{ $lec->user ? $lec->user->initials() : 'DS' }}
+                                    @endif
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-bold text-slate-900 text-sm leading-snug break-words">{{ $lec->full_name }}</p>
+                                    <p class="text-xs text-slate-500 break-all">{{ $lec->user->email ?? '-' }}</p>
+                                </div>
+                            </div>
+                            @if ($lec->user && $lec->user->is_active)
+                                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Aktif</span>
+                            @else
+                                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">Nonaktif</span>
+                            @endif
+                        </div>
+
+                        <div class="text-xs text-slate-600 space-y-1">
+                            <p class="font-mono">NIDN: <strong class="text-slate-800">{{ $lec->nidn ?? '-' }}</strong> &bull; NIP: {{ $lec->nip ?? '-' }}</p>
+                            <p class="break-words">{{ $lec->department->name ?? '-' }} ({{ $lec->department->faculty->name ?? '-' }})</p>
+                            <p>Jabatan: <span class="font-semibold text-slate-800">{{ $lec->academic_rank ?? 'Tenaga Pengajar' }}</span></p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+                            @if ($lec->sinta_id)
+                                <a href="{{ $lec->sinta_url }}" target="_blank" rel="noopener noreferrer"
+                                    class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+                                    @if (($lec->sinta_score_overall ?? 0) > 0 || ($lec->sinta_score_3year ?? 0) > 0)
+                                        SINTA: {{ number_format($lec->sinta_score_overall ?? 0) }} (3Yr: {{ number_format($lec->sinta_score_3year ?? 0) }})
+                                    @else
+                                        SINTA: {{ $lec->sinta_id }}
+                                    @endif
+                                </a>
+                            @endif
+                            @if ($lec->google_scholar_id)
+                                <a href="{{ $lec->scholar_url }}" target="_blank" rel="noopener noreferrer"
+                                    class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-semibold">
+                                    Scholar: {{ $lec->google_scholar_citations ? number_format($lec->google_scholar_citations) : 'ID' }}
+                                </a>
+                            @endif
+                            @if ($lec->scopus_id)
+                                <a href="{{ $lec->scopus_url }}" target="_blank" rel="noopener noreferrer"
+                                    class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Scopus</a>
+                            @endif
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1">
+                            <form method="POST" action="{{ route('admin.lecturers.sync-academic', $lec) }}" class="inline">
+                                @csrf
+                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold text-xs cursor-pointer">Sync</button>
+                            </form>
+                            <button type="button" @click='openEdit(@json($lecPayload))' class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-semibold text-xs cursor-pointer">Edit</button>
+                            <form method="POST" action="{{ route('admin.lecturers.toggle-status', $lec) }}"
+                                data-action="{{ $lec->user && $lec->user->is_active ? 'menonaktifkan' : 'mengaktifkan kembali' }}"
+                                data-name="{{ $lec->user?->name ?? $lec->full_name }}"
+                                onsubmit="return confirm('Yakin ingin ' + this.dataset.action + ' akun ' + this.dataset.name + '?');"
+                                class="inline">
+                                @csrf
+                                <button type="submit" class="px-2.5 py-1 rounded-lg {{ $lec->user && $lec->user->is_active ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-700' }} font-semibold text-xs cursor-pointer">
+                                    {{ $lec->user && $lec->user->is_active ? 'Suspend' : 'Aktifkan' }}
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                @empty
+                    <div class="p-10 text-center text-sm text-slate-400">
+                        Tidak ada data dosen yang sesuai pencarian.
+                    </div>
+                @endforelse
+            </div>
+
+            <!-- Desktop Table (md+) -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full lg:table-fixed text-left text-sm text-slate-700">
+                    <thead class="bg-slate-50 border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="py-3.5 px-4 w-12 text-center">No</th>
-                            <th class="py-3.5 px-4">Nama Lengkap & Kontak</th>
-                            <th class="py-3.5 px-4">NIDN / NIP</th>
-                            <th class="py-3.5 px-4">Program Studi</th>
-                            <th class="py-3.5 px-4">Jabatan Akademik</th>
-                            <th class="py-3.5 px-4 text-center">Sitasi Ilmiah</th>
-                            <th class="py-3.5 px-4 text-center">Status Akun</th>
-                            <th class="py-3.5 px-4 text-right">Aksi</th>
+                            <th scope="col" class="py-3 px-2 w-10 text-center">No</th>
+                            <th scope="col" class="py-3 px-3 w-[23%]">Nama Lengkap &amp; Email</th>
+                            <th scope="col" class="py-3 px-3 w-[13%]">NIDN / NIP</th>
+                            <th scope="col" class="py-3 px-3 w-[16%]">Unit &amp; Jabatan</th>
+                            <th scope="col" class="py-3 px-3 w-[20%] text-center">Profil Sitasi</th>
+                            <th scope="col" class="py-3 px-2 w-[8%] text-center">Status</th>
+                            <th scope="col" class="py-3 px-3 w-[16%] text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @forelse($lecturers as $index => $lec)
+                        @forelse ($lecturers as $index => $lec)
+                            @php
+                                $lecPayload = [
+                                    'id' => $lec->id,
+                                    'user' => [
+                                        'name' => $lec->user?->name ?? '',
+                                        'email' => $lec->user?->email ?? '',
+                                    ],
+                                    'nidn' => $lec->nidn,
+                                    'nip' => $lec->nip,
+                                    'department_id' => $lec->department_id,
+                                    'front_title' => $lec->front_title,
+                                    'back_title' => $lec->back_title,
+                                    'academic_rank' => $lec->academic_rank,
+                                    'phone' => $lec->phone,
+                                    'sinta_id' => $lec->sinta_id,
+                                    'scopus_id' => $lec->scopus_id,
+                                    'google_scholar_id' => $lec->google_scholar_id,
+                                    'orcid_id' => $lec->orcid_id,
+                                ];
+                            @endphp
                             <tr class="hover:bg-slate-50/70 transition">
-                                <td class="py-3.5 px-4 text-center text-slate-400 font-medium">
+                                <td class="py-3.5 px-2 text-center align-top text-slate-400 font-semibold tabular-nums">
                                     {{ $lecturers->firstItem() + $index }}
                                 </td>
 
-                                <!-- Nama & Kontak -->
-                                <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <div class="flex items-center gap-3">
-                                        <div
-                                            class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-sm shrink-0 overflow-hidden border border-slate-200">
+                                <td class="py-3.5 px-3 align-top">
+                                    <div class="flex items-start gap-2.5 min-w-0">
+                                        <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-xs shrink-0 overflow-hidden border border-slate-200 mt-0.5">
                                             @if ($lec->user && $lec->user->photo_url)
-                                                <img src="{{ $lec->user->photo_url }}" alt="{{ $lec->full_name }}"
-                                                    class="w-full h-full object-cover">
+                                                <img src="{{ $lec->user->photo_url }}" alt="{{ $lec->full_name }}" class="w-full h-full object-cover">
                                             @else
                                                 {{ $lec->user ? $lec->user->initials() : 'DS' }}
                                             @endif
                                         </div>
-                                        <div>
-                                            <span class="font-bold text-slate-900 block">{{ $lec->full_name }}</span>
-                                            <span
-                                                class="text-sm text-slate-500 block">{{ $lec->user->email ?? '-' }}</span>
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-slate-900 leading-snug break-words">{{ $lec->full_name }}</p>
+                                            <p class="text-xs text-slate-500 break-all mt-0.5">{{ $lec->user->email ?? '-' }}</p>
                                         </div>
                                     </div>
                                 </td>
 
-                                <!-- NIDN / NIP -->
-                                <td class="py-3.5 px-4 whitespace-nowrap font-mono text-sm">
-                                    <span class="font-bold text-slate-800 block">NIDN: {{ $lec->nidn ?? '-' }}</span>
-                                    <span class="text-slate-400 block">NIP: {{ $lec->nip ?? '-' }}</span>
+                                <td class="py-3.5 px-3 align-top font-mono text-xs space-y-0.5">
+                                    <p class="font-bold text-slate-800 break-all">{{ $lec->nidn ?? '-' }}</p>
+                                    <p class="text-slate-400 break-all">{{ $lec->nip ? 'NIP: ' . $lec->nip : '-' }}</p>
                                 </td>
 
-                                <!-- Prodi -->
-                                <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <span
-                                        class="font-semibold text-slate-900 block">{{ $lec->department->name ?? '-' }}</span>
-                                    <span
-                                        class="text-sm text-slate-400 block">{{ $lec->department->faculty->name ?? '-' }}</span>
-                                </td>
-
-                                <!-- Jabatan Akademik -->
-                                <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <span
-                                        class="px-2.5 py-1 rounded-full text-[10px] sm:text-sm font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                <td class="py-3.5 px-3 align-top">
+                                    <p class="font-semibold text-slate-900 leading-snug break-words text-xs">{{ $lec->department->name ?? '-' }}</p>
+                                    <p class="text-[11px] text-slate-500 leading-snug break-words mt-0.5">{{ $lec->department->faculty->name ?? '-' }}</p>
+                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                                         {{ $lec->academic_rank ?? 'Tenaga Pengajar' }}
                                     </span>
                                 </td>
 
-                                <!-- Profil Sitasi SINTA & Scopus & Scholar -->
-                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                                    <div class="flex flex-col items-center gap-1 font-mono text-[10px] sm:text-sm">
-                                        <div class="flex items-center gap-1.5">
-                                            @if ($lec->sinta_id)
-                                                <a href="{{ $lec->sinta_url }}" target="_blank"
-                                                    class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold hover:bg-emerald-100 transition"
-                                                    title="SINTA ID: {{ $lec->sinta_id }} (Overall: {{ number_format($lec->sinta_score_overall ?? 0) }}, 3Yr: {{ number_format($lec->sinta_score_3year ?? 0) }})">
-                                                    @if (($lec->sinta_score_overall ?? 0) > 0 || ($lec->sinta_score_3year ?? 0) > 0)
-                                                        SINTA: {{ number_format($lec->sinta_score_overall ?? 0) }} <span class="text-emerald-600/80">(3Yr: {{ number_format($lec->sinta_score_3year ?? 0) }})</span>
-                                                    @else
-                                                        SINTA: {{ $lec->sinta_id }}
-                                                    @endif
-                                                </a>
-                                            @endif
-                                            @if ($lec->google_scholar_id)
-                                                <a href="{{ $lec->scholar_url }}" target="_blank"
-                                                    class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-semibold hover:bg-blue-100 transition"
-                                                    title="Google Scholar: {{ $lec->google_scholar_citations }} sitasi, h-index {{ $lec->google_scholar_h_index }}">
-                                                    Scholar: {{ $lec->google_scholar_citations ? number_format($lec->google_scholar_citations) : 'ID' }}
-                                                </a>
-                                            @endif
-                                            @if ($lec->scopus_id)
-                                                <a href="{{ $lec->scopus_url }}" target="_blank"
-                                                    class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100 transition"
-                                                    title="Scopus Author ID: {{ $lec->scopus_id }}">
-                                                    Scopus
-                                                </a>
-                                            @endif
-                                        </div>
-                                        @if (!$lec->sinta_id && !$lec->scopus_id && !$lec->google_scholar_id)
-                                            <span class="text-slate-400 italic text-sm">-</span>
+                                <td class="py-3.5 px-3 text-center align-top">
+                                    <div class="flex flex-wrap justify-center gap-1 font-mono text-[11px]">
+                                        @if ($lec->sinta_id)
+                                            <a href="{{ $lec->sinta_url }}" target="_blank" rel="noopener noreferrer"
+                                                class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold hover:bg-emerald-100 transition"
+                                                title="SINTA ID: {{ $lec->sinta_id }} (Overall: {{ number_format($lec->sinta_score_overall ?? 0) }}, 3Yr: {{ number_format($lec->sinta_score_3year ?? 0) }})">
+                                                @if (($lec->sinta_score_overall ?? 0) > 0 || ($lec->sinta_score_3year ?? 0) > 0)
+                                                    SINTA: {{ number_format($lec->sinta_score_overall ?? 0) }} <span class="text-emerald-600/80">(3Yr: {{ number_format($lec->sinta_score_3year ?? 0) }})</span>
+                                                @else
+                                                    SINTA: {{ $lec->sinta_id }}
+                                                @endif
+                                            </a>
                                         @endif
-                                        @if ($lec->last_synced_at)
-                                            <span class="text-[9px] text-slate-400 font-sans">Sync: {{ $lec->last_synced_at->format('d/m/y') }}</span>
+                                        @if ($lec->google_scholar_id)
+                                            <a href="{{ $lec->scholar_url }}" target="_blank" rel="noopener noreferrer"
+                                                class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-semibold hover:bg-blue-100 transition"
+                                                title="Google Scholar: {{ $lec->google_scholar_citations }} sitasi, h-index {{ $lec->google_scholar_h_index }}">
+                                                Scholar: {{ $lec->google_scholar_citations ? number_format($lec->google_scholar_citations) : 'ID' }}
+                                            </a>
+                                        @endif
+                                        @if ($lec->scopus_id)
+                                            <a href="{{ $lec->scopus_url }}" target="_blank" rel="noopener noreferrer"
+                                                class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100 transition"
+                                                title="Scopus Author ID: {{ $lec->scopus_id }}">
+                                                Scopus
+                                            </a>
+                                        @endif
+                                        @if (!$lec->sinta_id && !$lec->scopus_id && !$lec->google_scholar_id)
+                                            <span class="text-slate-400 italic font-sans">-</span>
                                         @endif
                                     </div>
+                                    @if ($lec->last_synced_at)
+                                        <p class="text-[10px] text-slate-400 mt-1 tabular-nums">Sync: {{ $lec->last_synced_at->format('d/m/y') }}</p>
+                                    @endif
                                 </td>
 
-                                <!-- Status Akun -->
-                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                <td class="py-3.5 px-2 text-center align-top">
                                     @if ($lec->user && $lec->user->is_active)
-                                        <span
-                                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-sm font-bold bg-emerald-100 text-emerald-800">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            Aktif
                                         </span>
                                     @else
-                                        <span
-                                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-sm font-bold bg-rose-100 text-rose-800">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Nonaktif
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                            Nonaktif
                                         </span>
                                     @endif
                                 </td>
 
-                                <!-- Aksi -->
-                                <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
+                                <td class="py-3.5 px-3 text-right align-top">
+                                    <div class="inline-flex flex-wrap items-center justify-end gap-1">
                                         <form method="POST" action="{{ route('admin.lecturers.sync-academic', $lec) }}" class="inline">
                                             @csrf
                                             <button type="submit"
-                                                class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-sm transition cursor-pointer flex items-center gap-1"
+                                                class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition cursor-pointer inline-flex items-center gap-1"
                                                 title="Sinkronkan SINTA & Scholar dosen ini">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                                                 <span>Sync</span>
                                             </button>
                                         </form>
 
-                                        <button type="button" @click='openEdit(@json($lec))'
-                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-sm transition cursor-pointer">
+                                        <button type="button" @click='openEdit(@json($lecPayload))'
+                                            class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-xs transition cursor-pointer">
                                             Edit
                                         </button>
 
                                         <form method="POST" action="{{ route('admin.lecturers.toggle-status', $lec) }}"
+                                            data-action="{{ $lec->user && $lec->user->is_active ? 'menonaktifkan' : 'mengaktifkan kembali' }}"
+                                            data-name="{{ $lec->user?->name ?? $lec->full_name }}"
+                                            onsubmit="return confirm('Yakin ingin ' + this.dataset.action + ' akun ' + this.dataset.name + '?');"
                                             class="inline">
                                             @csrf
                                             <button type="submit"
-                                                class="px-2.5 py-1 rounded-lg {{ $lec->user && $lec->user->is_active ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }} font-semibold text-sm transition cursor-pointer"
+                                                class="px-2 py-1 rounded-lg {{ $lec->user && $lec->user->is_active ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }} font-semibold text-xs transition cursor-pointer"
                                                 title="{{ $lec->user && $lec->user->is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}">
                                                 {{ $lec->user && $lec->user->is_active ? 'Suspend' : 'Aktifkan' }}
                                             </button>
@@ -304,7 +405,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="py-12 text-center text-sm text-slate-400">
+                                <td colspan="7" class="py-12 text-center text-sm text-slate-400">
                                     Tidak ada data dosen yang sesuai pencarian.
                                 </td>
                             </tr>
@@ -318,18 +419,18 @@
                     {{ $lecturers->links() }}
                 </div>
             @endif
-        </div>
+        </section>
 
         <!-- MODAL TAMBAH DOSEN BARU -->
-        <div x-show="createModalOpen"
+        <div x-show="createModalOpen" x-cloak role="dialog" aria-modal="true" @keydown.escape.window="createModalOpen = false"
             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
             style="display: none;">
             <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
                 @click.outside="createModalOpen = false">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
                     <h3 class="text-sm font-bold text-slate-900">Tambah Dosen &amp; Akun Pengguna Baru</h3>
-                    <button @click="createModalOpen = false"
-                        class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+                    <button type="button" @click="createModalOpen = false" aria-label="Tutup modal"
+                        class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">&times;</button>
                 </div>
 
                 <form method="POST" action="{{ route('admin.lecturers.store') }}" class="space-y-4 text-sm">
@@ -448,15 +549,15 @@
         </div>
 
         <!-- MODAL EDIT DOSEN -->
-        <div x-show="editModalOpen"
+        <div x-show="editModalOpen" x-cloak role="dialog" aria-modal="true" @keydown.escape.window="editModalOpen = false"
             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
             style="display: none;">
             <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
                 @click.outside="editModalOpen = false">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
                     <h3 class="text-sm font-bold text-slate-900">Perbarui Data Dosen</h3>
-                    <button @click="editModalOpen = false"
-                        class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+                    <button type="button" @click="editModalOpen = false" aria-label="Tutup modal"
+                        class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">&times;</button>
                 </div>
 
                 <form method="POST" :action="`{{ url('admin/dosen') }}/${editData.id}`" class="space-y-4 text-sm">
