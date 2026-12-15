@@ -276,15 +276,32 @@
     </form>
 </div>
 
+@php
+    $initialAuthors = old('authors');
+    if (! is_array($initialAuthors) || empty($initialAuthors)) {
+        $initialAuthors = $publication->authors->map(fn ($a) => [
+            'name' => $a->author_name,
+            'type' => $a->author_type,
+            'role' => $a->author_role,
+            'affiliation' => $a->affiliation ?? 'Universitas',
+        ])->values()->all();
+    } else {
+        $initialAuthors = array_values($initialAuthors);
+    }
+    if (empty($initialAuthors)) {
+        $initialAuthors = [[
+            'name' => $publication->user?->name ?? '',
+            'type' => 'internal_lecturer',
+            'role' => 'first_author',
+            'affiliation' => 'Universitas',
+        ]];
+    }
+@endphp
+
 <script>
     function publicationEditForm() {
         return {
-            authors: @json($publication->authors->map(fn($a) => [
-                'name' => $a->author_name,
-                'type' => $a->author_type,
-                'role' => $a->author_role,
-                'affiliation' => $a->affiliation ?? 'Universitas',
-            ])),
+            authors: @json($initialAuthors),
             addAuthor() {
                 this.authors.push({ name: '', type: 'internal_lecturer', role: 'co_author', affiliation: 'Universitas' });
             },

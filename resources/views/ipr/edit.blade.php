@@ -290,17 +290,34 @@
         </form>
     </div>
 
+    @php
+        $initialInventors = old('inventors');
+        if (! is_array($initialInventors) || empty($initialInventors)) {
+            $initialInventors = $intellectualProperty->inventors->map(fn ($i) => [
+                'name' => $i->inventor_name,
+                'type' => $i->inventor_type,
+                'role' => $i->role,
+                'contribution_percentage' => $i->contribution_percentage,
+                'affiliation' => $i->affiliation ?? 'Universitas',
+            ])->values()->all();
+        } else {
+            $initialInventors = array_values($initialInventors);
+        }
+        if (empty($initialInventors)) {
+            $initialInventors = [[
+                'name' => $intellectualProperty->user?->name ?? '',
+                'type' => 'internal_lecturer',
+                'role' => 'inventor_utama',
+                'contribution_percentage' => 100,
+                'affiliation' => 'Universitas',
+            ]];
+        }
+    @endphp
+
     <script>
         function iprEditForm() {
             return {
-                inventors: @json(
-                    $intellectualProperty->inventors->map(fn($i) => [
-                            'name' => $i->inventor_name,
-                            'type' => $i->inventor_type,
-                            'role' => $i->role,
-                            'contribution_percentage' => $i->contribution_percentage,
-                            'affiliation' => $i->affiliation ?? 'Universitas',
-                        ])),
+                inventors: @json($initialInventors),
                 addInventor() {
                     this.inventors.push({
                         name: '',

@@ -333,4 +333,50 @@ class AuditRemediationTest extends TestCase
         $this->actingAs($dosen)->get(route('verification.lppm-signature'))->assertStatus(403);
         $this->actingAs($admin)->get(route('verification.lppm-signature'))->assertStatus(200);
     }
+
+    public function test_publication_and_ipr_edit_views_render_without_blade_json_parse_error(): void
+    {
+        [$dosen] = $this->createDosenWithLecturer();
+
+        $publication = Publication::create([
+            'user_id' => $dosen->id,
+            'title' => 'Artikel Uji Edit Blade',
+            'publication_type' => 'jurnal_nasional_sinta',
+            'journal_name' => 'Jurnal Uji',
+            'publication_year' => 2026,
+            'verification_status' => 'pending',
+        ]);
+        $publication->authors()->create([
+            'author_name' => 'Dr. Penulis Utama',
+            'author_type' => 'internal_lecturer',
+            'author_role' => 'first_author',
+            'affiliation' => 'UPS Bekasi',
+        ]);
+
+        $ipr = IntellectualProperty::create([
+            'user_id' => $dosen->id,
+            'title' => 'Karya Cipta Uji Edit Blade',
+            'ipr_type' => 'hak_cipta',
+            'djki_status' => 'submitted',
+            'rights_holder' => 'Universitas',
+            'verification_status' => 'pending',
+        ]);
+        $ipr->inventors()->create([
+            'inventor_name' => 'Dr. Inventor Utama',
+            'inventor_type' => 'internal_lecturer',
+            'role' => 'inventor_utama',
+            'contribution_percentage' => 100,
+            'affiliation' => 'UPS Bekasi',
+        ]);
+
+        $this->actingAs($dosen)
+            ->get(route('dosen.publications.edit', $publication))
+            ->assertOk()
+            ->assertSee('Dr. Penulis Utama');
+
+        $this->actingAs($dosen)
+            ->get(route('dosen.ipr.edit', $ipr))
+            ->assertOk()
+            ->assertSee('Dr. Inventor Utama');
+    }
 }
